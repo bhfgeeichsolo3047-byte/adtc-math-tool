@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADTC v2 数学实验室 · 素数塔标度 / ADPC-v2 反例击破 / 欠定断层重构 / PDE 临界相变</title>
+<script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)]">
+<main class="max-w-[1440px] mx-auto px-4 py-5 flex flex-col gap-4">
+  <header class="flex flex-col gap-1.5">
+    <h1 class="text-[22px] font-semibold tracking-tight">ADTC v2 数学实验室 · 四个问题的精确数值证据</h1>
+    <p class="text-[13px] text-[var(--muted-foreground)]">数据来自 prime_tower_results.json（实验 1、2）与 inverse_pde_results.json（实验 3、4），全部数字动态读取自页面内联 JSON；画布配色由 getComputedStyle(document.documentElement) 实时解析主题变量，并监听 themechange 与 resize 事件重绘。</p>
+  </header>
+  <nav class="flex flex-wrap gap-2" aria-label="问题切换">
+    <button id="btnTab1" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">问题 1 · 素数塔数论标度</button>
+    <button id="btnTab2" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">问题 2 · ADPC-v2 反例击破</button>
+    <button id="btnTab3" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">问题 3 · 欠定断层重构实验室</button>
+    <button id="btnTab4" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">问题 4 · PDE 临界相变播放器</button>
+  </nav>
+  <section id="panel1" class="flex flex-col gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">Ulam 素数螺旋 · 最高素数塔 SL2 峰均比 P/M</div>
+        <div id="t1k1" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t1k1s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">Rule 30 · 最高素数塔手性比值 A_LR / 白噪声</div>
+        <div id="t1k2" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t1k2s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">Burnside 闭式 · 实测最大绝对误差</div>
+        <div id="t1k3" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t1k3s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">伪随机对象 · max|SL2_Z|</div>
+        <div id="t1k4" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t1k4s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">SL(2, F_p) 峰均比 P/M 随素数塔高度 p 的标度</h2>
+          <span id="t1aSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[300px] w-full"><canvas id="cvT1a" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">实线为确定性对象，虚线为白噪声均值基线；P/M 越大说明 SL(2, F_p) 24 方向谱越尖锐。</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">白噪声实测 B_D4 / B_mirror_x vs 理论闭式</h2>
+          <span id="t1bSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[300px] w-full"><canvas id="cvT1b" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">圆点为 15 次白噪声实测均值（误差棒为标准差），实线为闭式 (7p+3)/(8(p+1)) 与 p/(2(p+1))。</p>
+      </div>
+    </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">Rule 30 手性攀升：A_LR(Rule 30) / A_LR(白噪声)</h2>
+          <span id="t1cSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[220px] w-full"><canvas id="cvT1c" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">比值随素数塔高度 p 攀升即说明 Rule 30 的左右手性破缺随尺度放大；虚线为白噪声基线 1.0。</p>
+      </div>
+  </section>
+  <section id="panel2" class="flex flex-col gap-4 hidden">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">single_sine_wave · ADPC_v2 相对 v1 降幅</div>
+        <div id="t2k1" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t2k1s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">rule110_ca · ADPC_v2</div>
+        <div id="t2k2" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t2k2s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">shock_vortex_field · ADPC_v2</div>
+        <div id="t2k3" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t2k3s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-1">
+        <div class="text-[12px] text-[var(--muted-foreground)]">random_white_noise · ADPC_v2</div>
+        <div id="t2k4" class="text-[24px] font-semibold font-mono leading-tight">—</div>
+        <div id="t2k4s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+      </div>
+    </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">11 类对象 ADPC_v1 vs ADPC_v2 分组柱状对照</h2>
+          <span id="t2aSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[320px] w-full"><canvas id="cvT2a" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">ADPC-v2 在全部 11 类对象上均不高于 v1（v2/v1 < 1），即反例被击破而真结构未被压平。</p>
+      </div>
+    <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+      <div class="flex items-baseline justify-between gap-2">
+        <h2 class="text-[14px] font-semibold">实验 1 完整对比表（p = 23）</h2>
+        <span id="t2tSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-[12px] border-collapse">
+          <thead id="t2thead"></thead>
+          <tbody id="t2tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <section id="panel3" class="flex flex-col gap-4 hidden">
+    <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[12px] text-[var(--muted-foreground)]">对象</span>
+        <button id="btnObj0" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">shock_vortex_field</button>
+        <button id="btnObj1" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">structured_scene</button>
+        <span class="text-[12px] text-[var(--muted-foreground)] ml-2">视角数 k</span>
+        <button id="btnK4" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">k = 4</button>
+        <button id="btnK8" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">k = 8</button>
+        <button id="btnK12" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">k = 12</button>
+        <button id="btnK24" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">k = 24</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div class="border border-[var(--border)] rounded-lg p-2.5 flex flex-col gap-1">
+          <div class="text-[12px] text-[var(--muted-foreground)]">双零点对极三角重构 · 最大欧氏误差</div>
+          <div id="t3b1" class="text-[18px] font-semibold font-mono">—</div>
+          <div id="t3b1s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+        </div>
+        <div class="border border-[var(--border)] rounded-lg p-2.5 flex flex-col gap-1">
+          <div class="text-[12px] text-[var(--muted-foreground)]">满视角（24 方向）精确逆变换 · 最大绝对误差</div>
+          <div id="t3b2" class="text-[18px] font-semibold font-mono">—</div>
+          <div id="t3b2s" class="text-[12px] text-[var(--muted-foreground)]">—</div>
+        </div>
+      </div>
+      <div id="t3views" class="text-[12px] text-[var(--muted-foreground)]"></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">原图（真值场）</h2>
+          <span id="t3cap1" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[260px] w-full"><canvas id="cvT3a" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">23×23 周期环面真值场，三图共用同一色标。</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">min_norm 伪逆重构</h2>
+          <span id="t3cap2" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[260px] w-full"><canvas id="cvT3b" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">仅用 k 个视角的最小范数伪逆解，幽灵维数未被约束。</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">POCS-ADTC 扩散张量重构</h2>
+          <span id="t3cap3" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[260px] w-full"><canvas id="cvT3c" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">在数据一致性投影之间插入 ADTC 扩散张量先验。</p>
+      </div>
+    </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">4 类场在 k = 2..24 的相对 L2 误差相变曲线</h2>
+          <span id="t3dSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[260px] w-full"><canvas id="cvT3d" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">纵轴为对数刻度；k = 24 时满视角精确复原（误差 ≈ 1e-16，图中截断到轴底并以空心点标注）。</p>
+      </div>
+  </section>
+  <section id="panel4" class="flex flex-col gap-4 hidden">
+    <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+      <div class="flex flex-wrap items-center gap-2">
+        <span class="text-[12px] text-[var(--muted-foreground)]">模型</span>
+        <button id="btnModel0" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">2D Burgers 激波陡化</button>
+        <button id="btnModel1" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--secondary)] text-[var(--secondary-foreground)]">2D Swift–Hohenberg Turing 斑图</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-3">
+        <label for="rngFrame" class="text-[12px] text-[var(--muted-foreground)]">时间帧</label>
+        <input id="rngFrame" type="range" min="0" max="39" step="1" value="0" class="grow min-w-[180px] accent-[var(--primary)] cursor-pointer">
+        <span id="lblFrame" class="text-[13px] font-mono w-[120px] text-right">帧 0</span>
+        <button id="btnPlay" type="button" class="border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer bg-[var(--primary)] text-[var(--primary-foreground)]">▶ 播放演化</button>
+      </div>
+      <div id="t4info" class="text-[12px] text-[var(--muted-foreground)]"></div>
+    </div>
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">当前帧 23×23 场热力图</h2>
+          <span id="t4aSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[310px] w-full"><canvas id="cvT4a" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">色标固定为该模型全 40 帧的取值范围，便于观察演化。</p>
+      </div>
+      <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+        <div class="flex items-baseline justify-between gap-2">
+          <h2 class="text-[14px] font-semibold">多序参量临界跃迁（点击曲线跳转到对应帧）</h2>
+          <span id="t4bSub" class="text-[12px] text-[var(--muted-foreground)]"></span>
+        </div>
+        <div class="h-[310px] w-full"><canvas id="cvT4b" class="w-full h-full block"></canvas></div>
+        <p class="text-[12px] text-[var(--muted-foreground)]">各序参量按自身极值归一化后同轴绘制；竖直游标与左侧热力图同步。</p>
+      </div>
+    </div>
+    <div class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+      <h2 class="text-[14px] font-semibold">当前帧序参量读数</h2>
+      <div id="t4read" class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[12px]"></div>
+    </div>
+  </section>
+  <section class="bg-[var(--card)] border border-[var(--card-border)] rounded-xl p-3 flex flex-col gap-2 min-w-0">
+    <div class="flex items-baseline justify-between gap-2">
+      <h2 class="text-[14px] font-semibold">断言自检（实验 1–4）</h2>
+      <span id="assertSum" class="text-[12px] text-[var(--muted-foreground)]"></span>
+    </div>
+    <div id="assertList" class="flex flex-col gap-1.5 text-[12px]"></div>
+  </section>
+</main>
+<script id="adtc-v2-data" type="application/json">{"enc":{"alpha":"0123456789abcdefghijklmnopqrstuvwxyzABCD","off":400,"scale":10,"base":40,"n":23},"prime":{"meta":{"module":"adtc_v2_complexity","vmax":76.5,"steps":35,"dt":0.12,"k_half":1.0,"elapsed_seconds":8.334,"numpy_version":"2.4.6","python_version":"3.11.9"},"e1":{"p":23,"steps":35,"dt":0.12,"vmax":76.5,"objects":[{"name":"random_white_noise","ADPC_v1":0.04218017,"ADPC_v2":0.01592607,"H_2D_0":0.929065,"lmc_gate_0":0.263614,"mean_H_2D":0.801141,"mean_lmc_gate":0.602293,"mean_FA0":0.312458,"E_fin":0.048205,"SL2_PM":1.98213,"B_D4":0.863789,"B_mirror_x":0.483756,"anisotropy_lr":0.009076,"v2_over_v1":0.377572,"dominant_direction":"c = 13*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"pi_digits","ADPC_v1":0.05514505,"ADPC_v2":0.01665111,"H_2D_0":0.934199,"lmc_gate_0":0.245884,"mean_H_2D":0.834049,"mean_lmc_gate":0.528453,"mean_FA0":0.354879,"E_fin":0.039665,"SL2_PM":2.09591,"B_D4":0.853288,"B_mirror_x":0.472707,"anisotropy_lr":0.055156,"v2_over_v1":0.301951,"dominant_direction":"c = 21*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"ulam_prime_spiral","ADPC_v1":0.11454286,"ADPC_v2":0.08497517,"H_2D_0":0.871666,"lmc_gate_0":0.447458,"mean_H_2D":0.564925,"mean_lmc_gate":0.879146,"mean_FA0":0.440078,"E_fin":0.163466,"SL2_PM":3.51233,"B_D4":0.663269,"B_mirror_x":0.391438,"anisotropy_lr":0.004869,"v2_over_v1":0.741864,"dominant_direction":"c = 1*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"mobius_mu","ADPC_v1":0.05703028,"ADPC_v2":0.02037159,"H_2D_0":0.927791,"lmc_gate_0":0.267979,"mean_H_2D":0.808483,"mean_lmc_gate":0.58669,"mean_FA0":0.346705,"E_fin":0.053589,"SL2_PM":1.81223,"B_D4":0.846754,"B_mirror_x":0.492263,"anisotropy_lr":0.0491,"v2_over_v1":0.357206,"dominant_direction":"c = 8*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"rule30_ca","ADPC_v1":0.1176705,"ADPC_v2":0.07604302,"H_2D_0":0.875522,"lmc_gate_0":0.435933,"mean_H_2D":0.680501,"mean_lmc_gate":0.826504,"mean_FA0":0.584811,"E_fin":0.141553,"SL2_PM":3.01035,"B_D4":0.765629,"B_mirror_x":0.327709,"anisotropy_lr":0.10038,"v2_over_v1":0.646237,"dominant_direction":"c = 22*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"rule110_ca","ADPC_v1":0.16366086,"ADPC_v2":0.13486181,"H_2D_0":0.801318,"lmc_gate_0":0.636831,"mean_H_2D":0.591847,"mean_lmc_gate":0.924349,"mean_FA0":0.657421,"E_fin":0.17501,"SL2_PM":6.14479,"B_D4":0.88314,"B_mirror_x":0.530516,"anisotropy_lr":0.068414,"v2_over_v1":0.824032,"dominant_direction":"c = 22*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"sha256_prng","ADPC_v1":0.05602969,"ADPC_v2":0.02272275,"H_2D_0":0.920475,"lmc_gate_0":0.292802,"mean_H_2D":0.791365,"mean_lmc_gate":0.627374,"mean_FA0":0.374529,"E_fin":0.051678,"SL2_PM":1.52362,"B_D4":0.860743,"B_mirror_x":0.490621,"anisotropy_lr":0.001833,"v2_over_v1":0.405548,"dominant_direction":"c = 4*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"structured_scene","ADPC_v1":0.08014765,"ADPC_v2":0.07706785,"H_2D_0":0.515623,"lmc_gate_0":0.999024,"mean_H_2D":0.395758,"mean_lmc_gate":0.938871,"mean_FA0":0.666032,"E_fin":0.245778,"SL2_PM":11.8762,"B_D4":0.881222,"B_mirror_x":0.48765,"anisotropy_lr":0.03181,"v2_over_v1":0.961573,"dominant_direction":"c = 22*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"shock_vortex_field","ADPC_v1":0.21491578,"ADPC_v2":0.13363976,"H_2D_0":0.240542,"lmc_gate_0":0.730726,"mean_H_2D":0.171292,"mean_lmc_gate":0.563754,"mean_FA0":0.900331,"E_fin":0.351289,"SL2_PM":23.52647,"B_D4":0.965339,"B_mirror_x":0.497952,"anisotropy_lr":0.02973,"v2_over_v1":0.621824,"dominant_direction":"c = 22*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"single_sine_wave","ADPC_v1":0.00332004,"ADPC_v2":0.00133373,"H_2D_0":0.110566,"lmc_gate_0":0.393364,"mean_H_2D":0.114165,"mean_lmc_gate":0.404513,"mean_FA0":1.0,"E_fin":0.441398,"SL2_PM":24.0,"B_D4":0.963605,"B_mirror_x":0.5,"anisotropy_lr":0.0,"v2_over_v1":0.401719,"dominant_direction":"c = 22*r + b (mod 23)","energy_monotone":true,"all_finite":true},{"name":"dual_sine_grid","ADPC_v1":0.02624352,"ADPC_v2":0.01824492,"H_2D_0":0.221131,"lmc_gate_0":0.688929,"mean_H_2D":0.224714,"mean_lmc_gate":0.69686,"mean_FA0":0.632542,"E_fin":0.159234,"SL2_PM":12.0,"B_D4":0.92721,"B_mirror_x":0.463605,"anisotropy_lr":0.000904,"v2_over_v1":0.695216,"dominant_direction":"c = 0*r + b (mod 23)","energy_monotone":true,"all_finite":true}],"replication_max_abs_dev_vs_v1":0.0},"e2":{"primes":[11,23,37,53,71],"white_noise_runs":15,"object_names":["white_noise_mean","pi_digits","ulam_prime_spiral","mobius_mu","rule30_ca","rule110_ca","sha256_prng"],"burnside":[{"p":11,"B_D4_exact":0.8333333333,"B_mirror_x_exact":0.4583333333,"B_D4_measured":0.83209,"B_mirror_x_measured":0.438335,"B_D4_abs_err":0.00124345,"B_mirror_x_abs_err":0.01999861},{"p":23,"B_D4_exact":0.8541666667,"B_mirror_x_exact":0.4791666667,"B_D4_measured":0.855888,"B_mirror_x_measured":0.477696,"B_D4_abs_err":0.00172157,"B_mirror_x_abs_err":0.00147076},{"p":37,"B_D4_exact":0.8618421053,"B_mirror_x_exact":0.4868421053,"B_D4_measured":0.863827,"B_mirror_x_measured":0.481027,"B_D4_abs_err":0.00198523,"B_mirror_x_abs_err":0.00581507},{"p":53,"B_D4_exact":0.8657407407,"B_mirror_x_exact":0.4907407407,"B_D4_measured":0.861512,"B_mirror_x_measured":0.492098,"B_D4_abs_err":0.00422864,"B_mirror_x_abs_err":0.00135761},{"p":71,"B_D4_exact":0.8680555556,"B_mirror_x_exact":0.4930555556,"B_D4_measured":0.865674,"B_mirror_x_measured":0.488926,"B_D4_abs_err":0.00238157,"B_mirror_x_abs_err":0.00412979}],"scales":{"11":{"p":11,"objects":{"white_noise_mean":{"SL2_PM":1.76292,"SL2_Z":0.0,"B_D4":0.83209,"B_mirror_x":0.438335,"anisotropy_lr":0.103615,"ADPC_v2":0.018663,"ADPC_v1":0.042413,"H_2D_0":0.910399,"mean_lmc_gate":0.645952,"dominant_direction":"c = 2*r + b (mod 11)"},"pi_digits":{"SL2_PM":1.40531,"SL2_Z":-1.31415,"B_D4":0.794729,"B_mirror_x":0.456963,"anisotropy_lr":0.010985,"ADPC_v2":0.022129,"ADPC_v1":0.048881,"H_2D_0":0.923496,"mean_lmc_gate":0.702654,"dominant_direction":"c = 1*r + b (mod 11)"},"ulam_prime_spiral":{"SL2_PM":2.13626,"SL2_Z":1.37201,"B_D4":0.609432,"B_mirror_x":0.354579,"anisotropy_lr":0.023984,"ADPC_v2":0.065599,"ADPC_v1":0.09402,"H_2D_0":0.868023,"mean_lmc_gate":0.868381,"dominant_direction":"c = 10*r + b (mod 11)"},"mobius_mu":{"SL2_PM":1.86631,"SL2_Z":0.37997,"B_D4":0.832492,"B_mirror_x":0.520516,"anisotropy_lr":0.136391,"ADPC_v2":0.018922,"ADPC_v1":0.046969,"H_2D_0":0.919404,"mean_lmc_gate":0.677127,"dominant_direction":"c = 5*r + b (mod 11)"},"rule30_ca":{"SL2_PM":2.28132,"SL2_Z":1.90506,"B_D4":0.714698,"B_mirror_x":0.249313,"anisotropy_lr":0.161874,"ADPC_v2":0.036897,"ADPC_v1":0.068836,"H_2D_0":0.891039,"mean_lmc_gate":0.791675,"dominant_direction":"r = b (mod 11)  [斜率无穷]"},"rule110_ca":{"SL2_PM":4.18171,"SL2_Z":8.88877,"B_D4":0.826265,"B_mirror_x":0.452271,"anisotropy_lr":0.114431,"ADPC_v2":0.084336,"ADPC_v1":0.117799,"H_2D_0":0.813852,"mean_lmc_gate":0.857688,"dominant_direction":"c = 10*r + b (mod 11)"},"sha256_prng":{"SL2_PM":1.58475,"SL2_Z":-0.65475,"B_D4":0.774023,"B_mirror_x":0.385131,"anisotropy_lr":0.068119,"ADPC_v2":0.020902,"ADPC_v1":0.045069,"H_2D_0":0.897849,"mean_lmc_gate":0.662658,"dominant_direction":"c = 9*r + b (mod 11)"}}},"23":{"p":23,"objects":{"white_noise_mean":{"SL2_PM":1.66968,"SL2_Z":0.0,"B_D4":0.855888,"B_mirror_x":0.477696,"anisotropy_lr":0.050772,"ADPC_v2":0.018932,"ADPC_v1":0.050031,"H_2D_0":0.929762,"mean_lmc_gate":0.593148,"dominant_direction":"c = 2*r + b (mod 23)"},"pi_digits":{"SL2_PM":2.09591,"SL2_Z":2.25757,"B_D4":0.853288,"B_mirror_x":0.472707,"anisotropy_lr":0.055156,"ADPC_v2":0.016651,"ADPC_v1":0.055145,"H_2D_0":0.934199,"mean_lmc_gate":0.528453,"dominant_direction":"c = 21*r + b (mod 23)"},"ulam_prime_spiral":{"SL2_PM":3.51233,"SL2_Z":9.75974,"B_D4":0.663269,"B_mirror_x":0.391438,"anisotropy_lr":0.004869,"ADPC_v2":0.084975,"ADPC_v1":0.114543,"H_2D_0":0.871666,"mean_lmc_gate":0.879146,"dominant_direction":"c = 1*r + b (mod 23)"},"mobius_mu":{"SL2_PM":1.81223,"SL2_Z":0.75501,"B_D4":0.846754,"B_mirror_x":0.492263,"anisotropy_lr":0.0491,"ADPC_v2":0.020372,"ADPC_v1":0.05703,"H_2D_0":0.927791,"mean_lmc_gate":0.58669,"dominant_direction":"c = 8*r + b (mod 23)"},"rule30_ca":{"SL2_PM":3.01035,"SL2_Z":7.10098,"B_D4":0.765629,"B_mirror_x":0.327709,"anisotropy_lr":0.10038,"ADPC_v2":0.076043,"ADPC_v1":0.11767,"H_2D_0":0.875522,"mean_lmc_gate":0.826504,"dominant_direction":"c = 22*r + b (mod 23)"},"rule110_ca":{"SL2_PM":6.14479,"SL2_Z":23.70278,"B_D4":0.88314,"B_mirror_x":0.530516,"anisotropy_lr":0.068414,"ADPC_v2":0.134862,"ADPC_v1":0.163661,"H_2D_0":0.801318,"mean_lmc_gate":0.924349,"dominant_direction":"c = 22*r + b (mod 23)"},"sha256_prng":{"SL2_PM":1.52362,"SL2_Z":-0.77361,"B_D4":0.860743,"B_mirror_x":0.490621,"anisotropy_lr":0.001833,"ADPC_v2":0.022723,"ADPC_v1":0.05603,"H_2D_0":0.920475,"mean_lmc_gate":0.627374,"dominant_direction":"c = 4*r + b (mod 23)"}}},"37":{"p":37,"objects":{"white_noise_mean":{"SL2_PM":1.57223,"SL2_Z":0.0,"B_D4":0.863827,"B_mirror_x":0.481027,"anisotropy_lr":0.023287,"ADPC_v2":0.016617,"ADPC_v1":0.052357,"H_2D_0":0.941209,"mean_lmc_gate":0.518159,"dominant_direction":"c = 31*r + b (mod 37)"},"pi_digits":{"SL2_PM":1.38199,"SL2_Z":-1.99827,"B_D4":0.872782,"B_mirror_x":0.510611,"anisotropy_lr":0.04975,"ADPC_v2":0.017259,"ADPC_v1":0.055807,"H_2D_0":0.942193,"mean_lmc_gate":0.513716,"dominant_direction":"c = 5*r + b (mod 37)"},"ulam_prime_spiral":{"SL2_PM":5.09564,"SL2_Z":37.0099,"B_D4":0.709369,"B_mirror_x":0.415837,"anisotropy_lr":0.026793,"ADPC_v2":0.091939,"ADPC_v1":0.123244,"H_2D_0":0.873746,"mean_lmc_gate":0.872226,"dominant_direction":"c = 1*r + b (mod 37)"},"mobius_mu":{"SL2_PM":1.37969,"SL2_Z":-2.02248,"B_D4":0.877433,"B_mirror_x":0.493434,"anisotropy_lr":0.047791,"ADPC_v2":0.016955,"ADPC_v1":0.056408,"H_2D_0":0.943814,"mean_lmc_gate":0.513378,"dominant_direction":"c = 7*r + b (mod 37)"},"rule30_ca":{"SL2_PM":4.99741,"SL2_Z":35.97815,"B_D4":0.801305,"B_mirror_x":0.373158,"anisotropy_lr":0.077543,"ADPC_v2":0.093798,"ADPC_v1":0.13612,"H_2D_0":0.865816,"mean_lmc_gate":0.849111,"dominant_direction":"r = b (mod 37)  [斜率无穷]"},"rule110_ca":{"SL2_PM":8.68692,"SL2_Z":74.73286,"B_D4":0.87725,"B_mirror_x":0.500313,"anisotropy_lr":0.060317,"ADPC_v2":0.185591,"ADPC_v1":0.210676,"H_2D_0":0.782411,"mean_lmc_gate":0.941107,"dominant_direction":"c = 36*r + b (mod 37)"},"sha256_prng":{"SL2_PM":1.48051,"SL2_Z":-0.96348,"B_D4":0.880379,"B_mirror_x":0.511339,"anisotropy_lr":0.108561,"ADPC_v2":0.016444,"ADPC_v1":0.055943,"H_2D_0":0.944674,"mean_lmc_gate":0.504727,"dominant_direction":"c = 2*r + b (mod 37)"}}},"53":{"p":53,"objects":{"white_noise_mean":{"SL2_PM":1.4981,"SL2_Z":0.0,"B_D4":0.861512,"B_mirror_x":0.492098,"anisotropy_lr":0.023871,"ADPC_v2":0.015786,"ADPC_v1":0.054222,"H_2D_0":0.947029,"mean_lmc_gate":0.483618,"dominant_direction":"c = 1*r + b (mod 53)"},"pi_digits":{"SL2_PM":1.41823,"SL2_Z":-0.94388,"B_D4":0.870047,"B_mirror_x":0.478889,"anisotropy_lr":0.000616,"ADPC_v2":0.01631,"ADPC_v1":0.054582,"H_2D_0":0.94615,"mean_lmc_gate":0.50246,"dominant_direction":"c = 14*r + b (mod 53)"},"ulam_prime_spiral":{"SL2_PM":6.46911,"SL2_Z":58.74473,"B_D4":0.728291,"B_mirror_x":0.420663,"anisotropy_lr":0.004276,"ADPC_v2":0.090119,"ADPC_v1":0.121072,"H_2D_0":0.871714,"mean_lmc_gate":0.870774,"dominant_direction":"c = 1*r + b (mod 53)"},"mobius_mu":{"SL2_PM":1.53155,"SL2_Z":0.3953,"B_D4":0.866322,"B_mirror_x":0.480737,"anisotropy_lr":0.026818,"ADPC_v2":0.01617,"ADPC_v1":0.057511,"H_2D_0":0.946258,"mean_lmc_gate":0.471295,"dominant_direction":"c = 13*r + b (mod 53)"},"rule30_ca":{"SL2_PM":6.28103,"SL2_Z":56.52213,"B_D4":0.797245,"B_mirror_x":0.378329,"anisotropy_lr":0.061418,"ADPC_v2":0.111433,"ADPC_v1":0.154207,"H_2D_0":0.86699,"mean_lmc_gate":0.860568,"dominant_direction":"r = b (mod 53)  [斜率无穷]"},"rule110_ca":{"SL2_PM":11.50141,"SL2_Z":118.21379,"B_D4":0.889926,"B_mirror_x":0.488754,"anisotropy_lr":0.129062,"ADPC_v2":0.200868,"ADPC_v1":0.22165,"H_2D_0":0.769858,"mean_lmc_gate":0.946854,"dominant_direction":"c = 52*r + b (mod 53)"},"sha256_prng":{"SL2_PM":1.4895,"SL2_Z":-0.10159,"B_D4":0.880925,"B_mirror_x":0.509546,"anisotropy_lr":0.036735,"ADPC_v2":0.015698,"ADPC_v1":0.053955,"H_2D_0":0.94698,"mean_lmc_gate":0.500644,"dominant_direction":"c = 1*r + b (mod 53)"}}},"71":{"p":71,"objects":{"white_noise_mean":{"SL2_PM":1.4705,"SL2_Z":0.0,"B_D4":0.865674,"B_mirror_x":0.488926,"anisotropy_lr":0.014918,"ADPC_v2":0.014325,"ADPC_v1":0.052176,"H_2D_0":0.950538,"mean_lmc_gate":0.458909,"dominant_direction":"c = 9*r + b (mod 71)"},"pi_digits":{"SL2_PM":1.47653,"SL2_Z":0.07286,"B_D4":0.854773,"B_mirror_x":0.491566,"anisotropy_lr":0.026842,"ADPC_v2":0.014594,"ADPC_v1":0.05437,"H_2D_0":0.948918,"mean_lmc_gate":0.448611,"dominant_direction":"c = 28*r + b (mod 71)"},"ulam_prime_spiral":{"SL2_PM":7.59024,"SL2_Z":74.01788,"B_D4":0.73745,"B_mirror_x":0.423355,"anisotropy_lr":0.000974,"ADPC_v2":0.089227,"ADPC_v1":0.121133,"H_2D_0":0.872269,"mean_lmc_gate":0.866451,"dominant_direction":"c = 1*r + b (mod 71)"},"mobius_mu":{"SL2_PM":1.52493,"SL2_Z":0.65827,"B_D4":0.866853,"B_mirror_x":0.49006,"anisotropy_lr":0.02592,"ADPC_v2":0.01574,"ADPC_v1":0.058397,"H_2D_0":0.94928,"mean_lmc_gate":0.454483,"dominant_direction":"c = 44*r + b (mod 71)"},"rule30_ca":{"SL2_PM":8.10116,"SL2_Z":80.19745,"B_D4":0.804494,"B_mirror_x":0.36371,"anisotropy_lr":0.049406,"ADPC_v2":0.128665,"ADPC_v1":0.16812,"H_2D_0":0.855214,"mean_lmc_gate":0.876194,"dominant_direction":"r = b (mod 71)  [斜率无穷]"},"rule110_ca":{"SL2_PM":13.84851,"SL2_Z":149.71135,"B_D4":0.898628,"B_mirror_x":0.500725,"anisotropy_lr":0.184004,"ADPC_v2":0.19555,"ADPC_v1":0.212144,"H_2D_0":0.754526,"mean_lmc_gate":0.950768,"dominant_direction":"c = 70*r + b (mod 71)"},"sha256_prng":{"SL2_PM":1.42365,"SL2_Z":-0.56669,"B_D4":0.870564,"B_mirror_x":0.497616,"anisotropy_lr":0.009724,"ADPC_v2":0.014671,"ADPC_v1":0.052125,"H_2D_0":0.948652,"mean_lmc_gate":0.468659,"dominant_direction":"c = 41*r + b (mod 71)"}}}},"cal":{"11":{"p":11,"runs":15,"stats":{"SL2_PM":{"mean":1.762915,"std":0.272119,"min":1.42388,"max":2.462276},"B_D4":{"mean":0.83209,"std":0.057981,"min":0.704851,"max":0.916909},"B_mirror_x":{"mean":0.438335,"std":0.048504,"min":0.329195,"max":0.533272},"anisotropy_lr":{"mean":0.103615,"std":0.073733,"min":0.020689,"max":0.276508},"ADPC_v2":{"mean":0.018663,"std":0.006567,"min":0.010328,"max":0.038408},"ADPC_v1":{"mean":0.042413,"std":0.010203,"min":0.026166,"max":0.063215},"H_2D_0":{"mean":0.910399,"std":0.012461,"min":0.890844,"max":0.929698},"mean_lmc_gate":{"mean":0.645952,"std":0.05953,"min":0.552601,"max":0.80189}},"mode":"c = 2*r + b (mod 11)"},"23":{"p":23,"runs":15,"stats":{"SL2_PM":{"mean":1.669681,"std":0.188801,"min":1.296487,"max":2.049272},"B_D4":{"mean":0.855888,"std":0.025443,"min":0.805629,"max":0.905654},"B_mirror_x":{"mean":0.477696,"std":0.035656,"min":0.406278,"max":0.544793},"anisotropy_lr":{"mean":0.050772,"std":0.044082,"min":0.004221,"max":0.152752},"ADPC_v2":{"mean":0.018932,"std":0.002209,"min":0.014661,"max":0.023481},"ADPC_v1":{"mean":0.050031,"std":0.003458,"min":0.04218,"max":0.055924},"H_2D_0":{"mean":0.929762,"std":0.00687,"min":0.914904,"max":0.940097},"mean_lmc_gate":{"mean":0.593148,"std":0.032991,"min":0.513261,"max":0.654946}},"mode":"c = 2*r + b (mod 23)"},"37":{"p":37,"runs":15,"stats":{"SL2_PM":{"mean":1.572232,"std":0.095202,"min":1.34573,"max":1.755624},"B_D4":{"mean":0.863827,"std":0.016401,"min":0.837125,"max":0.891754},"B_mirror_x":{"mean":0.481027,"std":0.021211,"min":0.444209,"max":0.526958},"anisotropy_lr":{"mean":0.023287,"std":0.01359,"min":0.00435,"max":0.051006},"ADPC_v2":{"mean":0.016617,"std":0.001645,"min":0.014281,"max":0.019889},"ADPC_v1":{"mean":0.052357,"std":0.004152,"min":0.043479,"max":0.059159},"H_2D_0":{"mean":0.941209,"std":0.002958,"min":0.933696,"max":0.945409},"mean_lmc_gate":{"mean":0.518159,"std":0.015846,"min":0.489868,"max":0.552908}},"mode":"c = 31*r + b (mod 37)"},"53":{"p":53,"runs":15,"stats":{"SL2_PM":{"mean":1.498097,"std":0.084621,"min":1.345264,"max":1.627509},"B_D4":{"mean":0.861512,"std":0.007583,"min":0.848133,"max":0.877855},"B_mirror_x":{"mean":0.492098,"std":0.012577,"min":0.468863,"max":0.517321},"anisotropy_lr":{"mean":0.023871,"std":0.015606,"min":0.002789,"max":0.060646},"ADPC_v2":{"mean":0.015786,"std":0.000879,"min":0.0144,"max":0.017569},"ADPC_v1":{"mean":0.054222,"std":0.001961,"min":0.050279,"max":0.058548},"H_2D_0":{"mean":0.947029,"std":0.001357,"min":0.944699,"max":0.949478},"mean_lmc_gate":{"mean":0.483618,"std":0.011338,"min":0.46987,"max":0.50542}},"mode":"c = 1*r + b (mod 53)"},"71":{"p":71,"runs":15,"stats":{"SL2_PM":{"mean":1.470504,"std":0.082679,"min":1.330223,"max":1.609493},"B_D4":{"mean":0.865674,"std":0.009532,"min":0.843768,"max":0.878796},"B_mirror_x":{"mean":0.488926,"std":0.012758,"min":0.470599,"max":0.514113},"anisotropy_lr":{"mean":0.014918,"std":0.01235,"min":0.000331,"max":0.035452},"ADPC_v2":{"mean":0.014325,"std":0.000752,"min":0.012883,"max":0.015457},"ADPC_v1":{"mean":0.052176,"std":0.002204,"min":0.047709,"max":0.055253},"H_2D_0":{"mean":0.950538,"std":0.00126,"min":0.947936,"max":0.952492},"mean_lmc_gate":{"mean":0.458909,"std":0.009516,"min":0.442393,"max":0.475}},"mode":"c = 9*r + b (mod 71)"}}},"assertions":[{"name":"B1_sine_counterexample_eliminated","passed":true,"detail":"single_sine_wave ADPC_v2=0.001334；vs shock_vortex_field 0.133640（比值 0.0100 < 0.35 -> OK）；vs rule110_ca 0.134862（比值 0.0099 < 0.50 -> OK）；较自身 ADPC_v1=0.003320 降幅 59.83% > 55% -> OK；H_2D_0=0.1106, 门控均值=0.4045"},{"name":"B2_noise_suppressed","passed":true,"detail":"random_white_noise ADPC_v2=0.015926（/rule110=0.1181 < 0.35 -> OK；/shock=0.1192 < 0.30 -> OK）；sha256_prng ADPC_v2=0.022723（/rule110=0.1685 < 0.35 -> OK；/shock=0.1700 < 0.30 -> OK）"},{"name":"B3_v2_all_finite","passed":true,"detail":"11 类对象的 110 项指标与逐步轨迹全部有限（无 NaN/Inf）；异常对象=无"},{"name":"B4_burnside_exact_formula","passed":true,"detail":"5 尺度白噪声均值 vs 精确闭式：B_D4 最大绝对误差=0.00423（要求 < 0.03）；B_mirror_x 最大绝对误差=0.02000（要求 < 0.04）"},{"name":"B5_ulam_scaling","passed":true,"detail":"ulam_prime_spiral: SL2_PM(p=71)=7.590 > 1.5×SL2_PM(p=11)=2.136（阈值 3.204 -> OK）；SL2_Z(p=71)=74.02 > 5.0 -> OK"},{"name":"B6_rule30_large_scale_chirality","passed":true,"detail":"rule30_ca 大尺度左右手性（任一大尺度满足即可）：p=53: A_LR=0.0614 / 白噪声均值 0.0239 = 2.57x (>= 2.8x -> NG)；p=71: A_LR=0.0494 / 白噪声均值 0.0149 = 3.31x (>= 2.8x -> OK)"},{"name":"B7_pseudorandom_null_band","passed":true,"detail":"5 尺度上 pi_digits / sha256_prng 的 |SL2_Z| 最大值=2.258（pi_digits@p=23），要求 < 4.0"}],"summary":{"passed":7,"total":7,"all_passed":true}},"pde":{"meta":{"module":"adtc_v2_inverse_pde","p":23,"grid_size":[23,23],"value_range":[0.0,76.5],"k_list":[2,4,6,8,12,16,24],"pocs_steps":45,"pocs_dt":0.08,"pocs_alpha":0.04,"pocs_sigma":0.6,"pocs_kappa":1.0,"pocs_gamma":0.5,"elapsed_seconds":1.744},"e3":{"exact":{"n_directions":24,"formula":"H(r,c) = sum_{d=0}^{p} R_d H(b_d(r,c)) - p*mean(H)","fields":{"shock_vortex_field":{"n_directions":24,"max_abs_error_exact_inverse":4.902744876744691e-13,"max_abs_error_min_norm_full":1.0658141036401503e-13,"rel_l2_exact_inverse":5.676914540380211e-15},"structured_scene":{"n_directions":24,"max_abs_error_exact_inverse":4.973799150320701e-13,"max_abs_error_min_norm_full":9.947598300641403e-14,"rel_l2_exact_inverse":4.974335099226604e-15},"ulam_prime_spiral":{"n_directions":24,"max_abs_error_exact_inverse":2.2737367544323206e-13,"max_abs_error_min_norm_full":4.263256414560601e-14,"rel_l2_exact_inverse":1.941665912545098e-15},"random_white_noise":{"n_directions":24,"max_abs_error_exact_inverse":5.222489107836736e-13,"max_abs_error_min_norm_full":9.947598300641403e-14,"rel_l2_exact_inverse":4.079147095377831e-15}}},"under":[{"key":"shock_vortex_field","order":[22,1,2,5,18,17,21,16,7,6,10,12,8,14,3,15,20,13,9,4,0,23,11,19],"labels":["c = 22*r + b (mod 23)","c = 1*r + b (mod 23)","c = 2*r + b (mod 23)","c = 5*r + b (mod 23)","c = 18*r + b (mod 23)","c = 17*r + b (mod 23)","c = 21*r + b (mod 23)","c = 16*r + b (mod 23)","c = 7*r + b (mod 23)","c = 6*r + b (mod 23)","c = 10*r + b (mod 23)","c = 12*r + b (mod 23)","c = 8*r + b (mod 23)","c = 14*r + b (mod 23)","c = 3*r + b (mod 23)","c = 15*r + b (mod 23)","c = 20*r + b (mod 23)","c = 13*r + b (mod 23)","c = 9*r + b (mod 23)","c = 4*r + b (mod 23)","c = 0*r + b (mod 23)","r = b (mod 23) [斜率无穷]","c = 11*r + b (mod 23)","c = 19*r + b (mod 23)"],"rows":[{"k":2,"rel_l2_min_norm":0.07558734968290258,"rel_l2_pocs":0.07435806482220782,"psnr_min_norm":27.9624,"psnr_pocs":28.1048,"gain_pct":1.6263,"ghost_dim":484},{"k":4,"rel_l2_min_norm":0.07006185419578541,"rel_l2_pocs":0.06583464519400675,"psnr_min_norm":28.6217,"psnr_pocs":29.1623,"gain_pct":6.0335,"ghost_dim":440},{"k":6,"rel_l2_min_norm":0.06487614756953897,"rel_l2_pocs":0.060787047983138595,"psnr_min_norm":29.2897,"psnr_pocs":29.8551,"gain_pct":6.3029,"ghost_dim":396},{"k":8,"rel_l2_min_norm":0.059668875373878195,"rel_l2_pocs":0.05381902397157843,"psnr_min_norm":30.0164,"psnr_pocs":30.9126,"gain_pct":9.8039,"ghost_dim":352},{"k":12,"rel_l2_min_norm":0.04893014415643062,"rel_l2_pocs":0.044852744465692554,"psnr_min_norm":31.7398,"psnr_pocs":32.4956,"gain_pct":8.3331,"ghost_dim":264},{"k":16,"rel_l2_min_norm":0.03738199187996234,"rel_l2_pocs":0.032261275814513005,"psnr_min_norm":34.0781,"psnr_pocs":35.3577,"gain_pct":13.6983,"ghost_dim":176},{"k":24,"rel_l2_min_norm":7.075624710313451e-16,"rel_l2_pocs":7.075624710313451e-16,"psnr_min_norm":277.6732,"psnr_pocs":277.6732,"gain_pct":0.0,"ghost_dim":0}]},{"key":"structured_scene","order":[22,12,0,23,1,6,17,19,4,14,9,5,18,2,11,21,3,15,20,8,16,10,7,13],"labels":["c = 22*r + b (mod 23)","c = 12*r + b (mod 23)","c = 0*r + b (mod 23)","r = b (mod 23) [斜率无穷]","c = 1*r + b (mod 23)","c = 6*r + b (mod 23)","c = 17*r + b (mod 23)","c = 19*r + b (mod 23)","c = 4*r + b (mod 23)","c = 14*r + b (mod 23)","c = 9*r + b (mod 23)","c = 5*r + b (mod 23)","c = 18*r + b (mod 23)","c = 2*r + b (mod 23)","c = 11*r + b (mod 23)","c = 21*r + b (mod 23)","c = 3*r + b (mod 23)","c = 15*r + b (mod 23)","c = 20*r + b (mod 23)","c = 8*r + b (mod 23)","c = 16*r + b (mod 23)","c = 10*r + b (mod 23)","c = 7*r + b (mod 23)","c = 13*r + b (mod 23)"],"rows":[{"k":2,"rel_l2_min_norm":0.2480529364612357,"rel_l2_pocs":0.24907875543323912,"psnr_min_norm":18.4967,"psnr_pocs":18.4609,"gain_pct":-0.4135,"ghost_dim":484},{"k":4,"rel_l2_min_norm":0.19981029377985313,"rel_l2_pocs":0.20403360327976985,"psnr_min_norm":20.3753,"psnr_pocs":20.1936,"gain_pct":-2.1137,"ghost_dim":440},{"k":6,"rel_l2_min_norm":0.1780536777659577,"rel_l2_pocs":0.1810982684596741,"psnr_min_norm":21.3766,"psnr_pocs":21.2293,"gain_pct":-1.7099,"ghost_dim":396},{"k":8,"rel_l2_min_norm":0.1618042312839022,"rel_l2_pocs":0.1513036086528871,"psnr_min_norm":22.2078,"psnr_pocs":22.7906,"gain_pct":6.4897,"ghost_dim":352},{"k":12,"rel_l2_min_norm":0.13227320585584315,"rel_l2_pocs":0.115212814220404,"psnr_min_norm":23.9582,"psnr_pocs":25.1576,"gain_pct":12.8978,"ghost_dim":264},{"k":16,"rel_l2_min_norm":0.09990104755203476,"rel_l2_pocs":0.08070051943631228,"psnr_min_norm":26.3962,"psnr_pocs":28.2501,"gain_pct":19.2195,"ghost_dim":176},{"k":24,"rel_l2_min_norm":8.207292354041973e-16,"rel_l2_pocs":8.207292354041973e-16,"psnr_min_norm":277.6732,"psnr_pocs":277.6732,"gain_pct":0.0,"ghost_dim":0}]},{"key":"ulam_prime_spiral","order":[1,22,11,8,5,9,4,21,19,20,23,12,18,15,0,13,3,14,10,2,6,7,17,16],"labels":["c = 1*r + b (mod 23)","c = 22*r + b (mod 23)","c = 11*r + b (mod 23)","c = 8*r + b (mod 23)","c = 5*r + b (mod 23)","c = 9*r + b (mod 23)","c = 4*r + b (mod 23)","c = 21*r + b (mod 23)","c = 19*r + b (mod 23)","c = 20*r + b (mod 23)","r = b (mod 23) [斜率无穷]","c = 12*r + b (mod 23)","c = 18*r + b (mod 23)","c = 15*r + b (mod 23)","c = 0*r + b (mod 23)","c = 13*r + b (mod 23)","c = 3*r + b (mod 23)","c = 14*r + b (mod 23)","c = 10*r + b (mod 23)","c = 2*r + b (mod 23)","c = 6*r + b (mod 23)","c = 7*r + b (mod 23)","c = 17*r + b (mod 23)","c = 16*r + b (mod 23)"],"rows":[{"k":2,"rel_l2_min_norm":0.7657382345305492,"rel_l2_pocs":0.7421712024187687,"psnr_min_norm":9.5966,"psnr_pocs":9.8681,"gain_pct":3.0777,"ghost_dim":484},{"k":4,"rel_l2_min_norm":0.7086241143359832,"rel_l2_pocs":0.6485004314968321,"psnr_min_norm":10.2699,"psnr_pocs":11.04,"gain_pct":8.4846,"ghost_dim":440},{"k":6,"rel_l2_min_norm":0.6605956023227069,"rel_l2_pocs":0.5244548355441759,"psnr_min_norm":10.8795,"psnr_pocs":12.884,"gain_pct":20.6088,"ghost_dim":396},{"k":8,"rel_l2_min_norm":0.6116685041879185,"rel_l2_pocs":0.36130630765471217,"psnr_min_norm":11.5479,"psnr_pocs":16.1207,"gain_pct":40.931,"ghost_dim":352},{"k":12,"rel_l2_min_norm":0.5100805445059486,"rel_l2_pocs":0.06302859160191986,"psnr_min_norm":13.1254,"psnr_pocs":31.2875,"gain_pct":87.6434,"ghost_dim":264},{"k":16,"rel_l2_min_norm":0.40362679561169146,"rel_l2_pocs":0.016940299805695613,"psnr_min_norm":15.1586,"psnr_pocs":42.6998,"gain_pct":95.803,"ghost_dim":176},{"k":24,"rel_l2_min_norm":3.79638482134317e-16,"rel_l2_pocs":3.79638482134317e-16,"psnr_min_norm":277.6732,"psnr_pocs":277.6732,"gain_pct":0.0,"ghost_dim":0}]},{"key":"random_white_noise","order":[13,3,11,2,16,7,23,14,15,10,0,19,20,6,17,18,5,8,1,21,4,22,9,12],"labels":["c = 13*r + b (mod 23)","c = 3*r + b (mod 23)","c = 11*r + b (mod 23)","c = 2*r + b (mod 23)","c = 16*r + b (mod 23)","c = 7*r + b (mod 23)","r = b (mod 23) [斜率无穷]","c = 14*r + b (mod 23)","c = 15*r + b (mod 23)","c = 10*r + b (mod 23)","c = 0*r + b (mod 23)","c = 19*r + b (mod 23)","c = 20*r + b (mod 23)","c = 6*r + b (mod 23)","c = 17*r + b (mod 23)","c = 18*r + b (mod 23)","c = 5*r + b (mod 23)","c = 8*r + b (mod 23)","c = 1*r + b (mod 23)","c = 21*r + b (mod 23)","c = 4*r + b (mod 23)","c = 22*r + b (mod 23)","c = 9*r + b (mod 23)","c = 12*r + b (mod 23)"],"rows":[{"k":2,"rel_l2_min_norm":0.43965240888502244,"rel_l2_pocs":0.44658254986399815,"psnr_min_norm":11.5165,"psnr_pocs":11.3807,"gain_pct":-1.5763,"ghost_dim":484},{"k":4,"rel_l2_min_norm":0.4065819788908354,"rel_l2_pocs":0.41927892055506827,"psnr_min_norm":12.1957,"psnr_pocs":11.9286,"gain_pct":-3.1228,"ghost_dim":440},{"k":6,"rel_l2_min_norm":0.3782028734300623,"rel_l2_pocs":0.38453767286373375,"psnr_min_norm":12.8242,"psnr_pocs":12.6799,"gain_pct":-1.675,"ghost_dim":396},{"k":8,"rel_l2_min_norm":0.35168245707872,"rel_l2_pocs":0.35603552510888464,"psnr_min_norm":13.4557,"psnr_pocs":13.3488,"gain_pct":-1.2378,"ghost_dim":352},{"k":12,"rel_l2_min_norm":0.2945691479938721,"rel_l2_pocs":0.31792156144268197,"psnr_min_norm":14.9949,"psnr_pocs":14.3323,"gain_pct":-7.9277,"ghost_dim":264},{"k":16,"rel_l2_min_norm":0.23202013003572358,"rel_l2_pocs":0.24099661338491538,"psnr_min_norm":17.0682,"psnr_pocs":16.7385,"gain_pct":-3.8688,"ghost_dim":176},{"k":24,"rel_l2_min_norm":8.010168107589794e-16,"rel_l2_pocs":8.010168107589794e-16,"psnr_min_norm":277.6732,"psnr_pocs":277.6732,"gain_pct":0.0,"ghost_dim":0}]}],"snap":{"shock_vortex_field":{"orig":"cacacacacacbcecjckcldohzm8njnzo5obococododododcacacacacbcdckcmcpdDirn1nxnpnmnvo4obododododcacacacacacbchcocre9k3pkpvopo4nxnqnAo8ocododcacacacacacaccckcudxjor0s5nAl8mko3o3nzo5ocodcacacacacacacacectdyhDohsDrnkvh4jznqoro5o4obcbcacacacacacacbcmdDi5lxohqDo2s7onlpnCpaojo6c9cbcacacacacbccckdxifmmmrmknunhryt5ogp3prorc7cacbcacacacbcccldwiamvnDn7lrlcmhospaoApAprcnc9cbcbcacacacccldxibmso0oanAmvlplmmoo0pgpCd6cgcacbcbcacacbcldxibmuo1o8oaoao1nonko2oDpld8cocccbcbcbcacbccdxibmuo2obobo9o9oboeokotoBcvckcccbcbcbcacbccclibmuo2obococoboao9oaodofcecccbcbcbcbcbcbcccldxmuo2oaoboaobococoboaoac8c9cacbcbcbcbcbcccldxibo2o9o6o6odojojofododcacacacbcbcbcacbcccldxibmuoao5o3odogoroCowohcacbcacacacacacbcccldxibmuo2o9o1o8n7mjnBokoxcqcccacacacacacbcccldxibmuo2obo8o6o9lhmyryq4c6cncecacacacacbcccldxibmuo2obodo9ofoBmupcnddxbqc8cecacacacbcccldxibmuo2obocodocofprproja0c0b3c1ccc9cacbcccldxibmuo2obocodoeofodoCq8e0ctbeb9c6c9c9cacccldxibmuo2obocodododofogofchcebubjbDcac9cbcccldxibmuo2obocodododododofcfcdc8c5c8cbcbcccecndyicmuo2obocododododododcbcccdcdcccbcdcgchcmdui6mpo0oaocococodododod","k":{"4":{"min_norm":"cycnc8c1cmcDd6cucdcgdfi2n6ono0mCnenvo5nzo1orp2clcabDc7ckcqcyd9czdBifmvo7oenxnnnAo0o7nqo2obcqccbBbpbDclczcwcyefiun4obo7njnyo4o6o7odorogbBc6buc6c1c2c7cncpe1iCo6ozo3n9nbnxobo0odozoAcoc0c2bAcbc2c3c7ccdsiknppopunBn1ndo3o1o8oioeclckcac7c1cac5cbc7dii7mCohp0ovpbolo0nwo8oeo5c1chcec3c0bBclclcedai0mmo2o1nuo2p3pqoDonooohbDc7c7cec2bscachcudphxmqocobmBmBnoojozpppsp3cpc9bxc4c6cec7cicqdyijmzoeoinAn4n1n3nCorpdpfcBcqclcbc3c4cachckdCihn9opodnvnwo5nwnfnColokcgcycwcpcac8c3cdccdphCmwokolnznwnBocobo9olo3cdbCchd4cyc1bwc3cwd1iqmso1oknBnqnunBo3ohozoqc5c2bCccchcCcsc3c3cte8nboqoro5o1ntnmnsolp1omc4bAbBc0c6cbcrcActchdpi9odogo5o4ojoqnCo6oyozc9bubvc8c4bxbAcacrdidyi7msnBnnnoo6ofomp3p8otcecdbCc4cdcdbsbfbCd1eliyn1nrnvnangnnnxoepbp8d2cncccbc7cbccccbzc4dxiAnhoro4o7nxnmmwnloDovcechcectcrcdc9c7cicqdni3mCovowoooCooo2nooeo4chbAbmbDcxcycqccc3ckdzidmzo3ofo8oeovoAozp0ofbAbCbxbsc2cgcochc7csedimmxnCnwnlnxodo2oppup8cic5bvbvccbuc1cdclcje4iznvoknun8nonxnDnpowpjdjclbvbsc1c4c1c6bxcme1ihn7owoyo4nCnCnDnhoaohcvd5cxbDbwc7c8bCbDbAdsi6mDoiodo0ocogorobo5oAc5c5cecyd0cncac9bxbvdkihmzo9nrndnuo6ocojoqpe","pocs":"cxcpcgc7ckd1d9clcecfddi1n4oho3n0nco2ofo6o6okoDcqcac2cacjcqcwd0cue3idmso8o7ningo4o7o7nwo6ofcqc7bCbCc1clcAcxcte9iynjokodnfnvo6o9o1o0ojojbCc7bBc5c0c3c7crcje2j3nroDo7nbndnBolo1oaovoxcjbyc9c0c8c3c4c8cddkijnnpfpzo1m4n5o7o8o9ojoecmckc7c9c5c9c4cdc8dji5n3opoAoCquojncnqo2obo7c4cjc9c3c7c4cccgcgd8hDmnojo2nqo8plqwopofoAohc3c7c8c9c6c5c7cccrdlhxmmo8ogmvm6niopp2ptpjp8cncabCc7c3ccc9cacpdziemBodojo0n0mhmao0oBp0owcwcuclc7c2c8c8cecmdzignbolobnwo0ojnqn5nBoqoicjcmcrcjc8cbc2cccddui0muokoknwnznDoeo9o6owoccbc1cecwd3c0bpc7cnd1iomso4onnznknzo2o1odovooc4c1bCc8cfdad0c5c7cwe5n7ogoqococnqnjnvohp2oqc7bBc2c1bCc3cocwcwctdsi6ogo8o5obomotnvodoCoxcabybDc8c0btbwcacqdadxibmxnAnfnkoaofopoxpaoycac8c0c9c8cgbxblc3d8epiyn4nyo1mBmyneo0ohp4p1cycdccc8c3c8c9cebCcjdCiAnfo8o3oknBnamAnyp2oucoclc7crcrcdccccchcidmi2myoloooqp6oto5nxoyodchc3bnbCd3cAcqchc5cldvicmzo9ogo5orp2ouowp2okbybAbsbubtcecycpcbcqeliun2o5nznsnro9oaolpep0cuc8bAbzc5bsbxcachcde5iBnmoenynknknonro1oyphd9ctbzbAbzbDc1c5bxcidzidn4onoko1nDnAnCntokoocwcAcpc5boc2c3c1c2bAdzi7n5omofnxoboeomo0o5oBc7c7cbcqdeccc2c5c0bzdliin0oknBncnoo8ocogobp9"},"8":{"min_norm":"cDd2clbycccBdhd5cpc7d8hBmtoeo4nbnsnto6ntngojp1ckcpc1c9c9cdcxd6d0dghBmrolozo5nwo4o0o1nCnAo0clbBbtbabAchckd2d0ecj1nqosoonCo3o9nxo3nqonotbybsbzcic9cdcmcnckecjhp7ptnCmomvnuornAnpnwodccc8bvc6clchcqcdcadeiio2qoq6n5lbmfnso4ohofoacncpcqcebvbCcbcqcgdlhnmenDpboeppo8nlnzobohogcncBcmccc2bhc7chctdrimmunmn7nznBpkqhoBoiolodc4cnckc7bpbfcmcucsdxi8n6o6o9mqmqnoolp4pqphoqc8c3c2c1c3bDcncAcDdBijmjo6nAnzn8mnminhovpwptcqcocmc3c4cfcsd3c2dzibn5o0njnqo3oqnpn2nsopozd9cocnctcecwcCcqbBcwhun2okoongnlocoioio5okohcwccc2cncqcmcccrcpcfi8m4o8odo2nrnzoio3o9onogc6cdc5ctcmcycsc4c5cue9neo6ojnvnvnvo0o1oxoCodbAbqc7ccd4d9ccc6bCc9doisoqowo6o2o9oso4oaowpbckc1byc1c4cbc7buc3cudmhCmvo8ocnBo6odolp4p9oncocubDcebCbub9b9c9ddeqihminjo6o2nnn0ndo5pcppdacdcucockbCbxbibncjeqiyncoenwofo1nmmhncprpkcqckbzcmcrcic3c7c7cadoipmDonohobp8omo1nvp0o7cAbvbsbscocicbcac6cedgi9n4oboko3odoyp2pppuoubcbgb0bvc8cdcccac6cleginmAoanDnpnpo6o7ojpDpscrbxbcb6bDbocccdckcwdtiynyounsnqnwnrnCnBo6orcCcrc7bubjbobqc5ccczehiemzosoAnvo0oeoAo5o8nhbtcrcwcqbDc2bvbobBcfe2i9n5oioroeoao3okp3ovonbybvbDcsdccwctchbzbAdxilmknxo2nyo5o5nuo1oApg","pocs":"cucAczc1c9cwdad3ctcgd8hAmko3oanpnynCobo3nxokotcrcibzcdcackcuczcrdji0mko9oCo0njnDnAo4nqo2oicnbDbxbac4chcjd2d0eaj9o7ozownDoio9nAo2niocoqc2bAbCcbc1cjcjcqcie8j6okpuo0mdmCnDoBo0nxnBooc6c5bBc2clchcocdc8dcihnsqvqcnejwlontobo3o8oacocqckcabBc3c9ckc9dphomso5p7prrooclBneoho4odcjcxcpccc6bsc6ckcqdlifmrnCn7njobpDrnomokoyobc4cqckc0bsbtcicocvdridn1nxnymdm2neoop9pApep2cdc4ccbxbBbxckcvcvdxicmpoanqo3nllvlznloupdoDcmcocncfc7cecrd8c7dvign4o7nwndo5pfnqmvneoDoxd6clcucycmcvcucwcad4hyn3ofoenhnjo5osoqo2owoucvcabzckcqcncecmcdcfi4mgo9oenznoo1oro6oeoeofc6c7bAcuchckcmclc8coe0n2o1ounzo1nBocnDoooDojbDbwcec9d3d4cecac3ckdriiofoio1o0o3oho4oloBoCcjc6c4c8c5cdbDbmbCctdwi5mwoenDnfoaobodorp9ouckcjbAccbzbrbebac3ddeqifmrnvonnAncn8nfo4pbpid5c8ckcdcfc1bnbjbxcsesitn8o4o1oonCnemgnzpApmcBcpbtcjcjciccc8cbcddrimmwomo7ocpcoro1o2pkolcBbvbpbscocicfcgc7chdhidn8o7oinvocowoxpdpzoBblbiaybocdcgcdcfc9cieeisn8ofo0nvnbo7olodplp6cqbzbibhc1bmc7c0chctdDiBnoownCnto2ntnuojocotcocjc5bAbcbnbqc4c8cveeihn2oiojnlnAoupao8odnvbDcjcmcqc4c0bsbsc1cbe3ien8ogoto7o0nCocoAopobbzc5c3cqdpd2ctccc0c7duikmpoao9nwnCo5nzo8onoC"},"12":{"min_norm":"csd1cAc2cnczcvczcycgcChpmio9o3nsnxn4ntnuohp0oBclcmcfciccc2cfdfd4dyiemyololnpnxo4nynqnwo3o9cebwbebac5cqbDcocDejjdogp1omo9nAnonvodnrodocc6bCbAbBc1c6cfc2c0dBjhpqqwnxm0mvo9oinznwnwogcsckcacncocpclc8cgd3i9o5r8qpmkk1lso0oiopo9nBcdcCcwd2bxbBc3chche0humeo3plogqqo9monsoiosodbyc8cncgcbbvbCbic6dBj2mAnnmunlnpqcr8ohoioBoscjcic1bvbxbld6cCcdduian8o0o3mflBmzovpvptpfoDcdc8bBbrbucfd0d4dne7iymqnAo0nxn1mkmcnfoBq2pmcgc8cfc8bAbBcxd5c8duiemAo7nynznvo7ntndnop5pydhc0cdcmc6cmcjcmc2d2htmunDo8nznCnqnsocokouoBd8cgbDcpcmcrcfcjcrcji6mwooobnnnwnCobntnronopc9c1bzcictcBd0chcacye0n1oboDomo0nonwoppaojo3c3c4c2bAcAcscccnc9cbd2hCoborodocoeobntovp9oBcfbBbyc7c7csc5bBclcud4hnmso9obnvo4ototoBp5opctcpbsbxbtc5bobycmdgemhDm0nqoco3nDnanboip3pacBcecrcbcfc3brbmc2cxepiymAnCo0omoenDm0msqlq6cjcoc1c7cacncic4c7bDdrianbopnAo1pdoBo9neornvdjbzbDbyc4cccoc7cfcodjiimvocolnqo2oroypjpwoianbAbec2c7cdcbc7bvcleiizmDo4nso0o1o9o0nyp5q6d1bubiboc0bec0c3ced2dyionnopoenqo3o5o7nBo4oacycuc4c9chbibibBbCcmeviomho0oyocohofoxobnxnmbxcncucxcgcbbCbtbCc7dDikn1o7ocoboloConooo3nzbtbBc7ctd7cgc5czc6bwdziimrnxoho2nqoeodopoAoq","pocs":"cmcwdbc6coczctcwcscgd5hsmao8oantnqn8nAnuofomopcxckc8cec7c3cdd4csdAiomzofoxnonno0nzo0nyocohcrc9btb1c4cibzcxd4efjfp1p6ogo1odnknuoknvomo7cbchc2bDc1cbcgcacbe2j9oAqonvlkn1opojo1o1nvoic9c2c5c8ckcsclc2c8d4icntrcqtn0ijl3oaonolo5nxcicDcdcvbwbDc0cgc1dChAmuogpqpssjo2lcndodo6o5bAcjcwcdcibCc5bBcfdxiwmxnrmtnjnAqqs7ofonp4orcccfcbbxbzbzcxcqcoe1ipn0nvnplwldmwospwpzplphcec5bBbibvc3cncyd6dAipmtnsnxnCnam8lunaosplpackc7cacabDc0cxd7cfdpi6mAo3nznsntotnxn0nhpjprdec0clcycecscmcDcmdbhyn1ogo7nwo0nnnwocogp0pad3c4bycpchcscmcececdhDmBojoenwnzo1odnCo0oqorcebDbhcccqckczcycdcldnmAobovo8oanxo1onp2ooomc4c3bDbvctcycfcqccckd3hkocooo1o9obobo0p6oCodccc5c2cacbcuc0c0cgcrdghqmqogo7n7o7opomoupfosckcebwc0bxc8bpbpcndde4i0mfnyomo6nrnfn4nBoBpacwcichc3cec2bkbic4d5epikmyo2o6onopnsm0njqlq0crcpbBc5ccchcpc2cdc4dyi9mCoqo2nDp9p5o5nmpfoadcbBc2bCc5cbckcacdcpdiipmDoao6nknAonorp4puouaubxb4c1c6cbc6c7brcsefiBn3odo4o0nzocofnDosphd2bxbybqcgbhc1bvc6cxeciAn7o4ocnAofo4odo0o6oacmcmc9ccc1bgbyc2c2cieoipmxo1oco2ojomozodo0nBc5cgcdcxchccbAbwc0c2e4irmDo6ouogo7otogooo2nyc0cicdclddcsc7czc5cddtidmqnwoeo1nxobohogojoi"},"24":{"min_norm":"cacacacacacbcecjckcldohzm8njnzo5obococododododcacacacacbcdckcmcpdDirn1nxnpnmnvo4obododododcacacacacacbchcocre9k3pkpvopo4nxnqnAo8ocododcacacacacacaccckcudxjor0s5nAl8mko3o3nzo5ocodcacacacacacacacectdyhDohsDrnkvh4jznqoro5o4obcbcacacacacacacbcmdDi5lxohqDo2s7onlpnCpaojo6c9cbcacacacacbccckdxifmmmrmknunhryt5ogp3prorc7cacbcacacacbcccldwiamvnDn7lrlcmhospaoApAprcnc9cbcbcacacacccldxibmso0oanAmvlplmmoo0pgpCd6cgcacbcbcacacbcldxibmuo1o8oaoao1nonko2oDpld8cocccbcbcbcacbccdxibmuo2obobo9o9oboeokotoBcvckcccbcbcbcacbccclibmuo2obococoboao9oaodofcecccbcbcbcbcbcbcccldxmuo2oaoboaobococoboaoac8c9cacbcbcbcbcbcccldxibo2o9o6o6odojojofododcacacacbcbcbcacbcccldxibmuoao5o3odogoroCowohcacbcacacacacacbcccldxibmuo2o9o1o8n7mjnBokoxcqcccacacacacacbcccldxibmuo2obo8o6o9lhmyryq4c6cncecacacacacbcccldxibmuo2obodo9ofoBmupcnddxbqc8cecacacacbcccldxibmuo2obocodocofprproja0c0b3c1ccc9cacbcccldxibmuo2obocodoeofodoCq8e0ctbeb9c6c9c9cacccldxibmuo2obocodododofogofchcebubjbDcac9cbcccldxibmuo2obocodododododofcfcdc8c5c8cbcbcccecndyicmuo2obocododododododcbcccdcdcccbcdcgchcmdui6mpo0oaocococodododod","pocs":"cacacacacacbcecjckcldohzm8njnzo5obococododododcacacacacbcdckcmcpdDirn1nxnpnmnvo4obododododcacacacacacbchcocre9k3pkpvopo4nxnqnAo8ocododcacacacacacaccckcudxjor0s5nAl8mko3o3nzo5ocodcacacacacacacacectdyhDohsDrnkvh4jznqoro5o4obcbcacacacacacacbcmdDi5lxohqDo2s7onlpnCpaojo6c9cbcacacacacbccckdxifmmmrmknunhryt5ogp3prorc7cacbcacacacbcccldwiamvnDn7lrlcmhospaoApAprcnc9cbcbcacacacccldxibmso0oanAmvlplmmoo0pgpCd6cgcacbcbcacacbcldxibmuo1o8oaoao1nonko2oDpld8cocccbcbcbcacbccdxibmuo2obobo9o9oboeokotoBcvckcccbcbcbcacbccclibmuo2obococoboao9oaodofcecccbcbcbcbcbcbcccldxmuo2oaoboaobococoboaoac8c9cacbcbcbcbcbcccldxibo2o9o6o6odojojofododcacacacbcbcbcacbcccldxibmuoao5o3odogoroCowohcacbcacacacacacbcccldxibmuo2o9o1o8n7mjnBokoxcqcccacacacacacbcccldxibmuo2obo8o6o9lhmyryq4c6cncecacacacacbcccldxibmuo2obodo9ofoBmupcnddxbqc8cecacacacbcccldxibmuo2obocodocofprproja0c0b3c1ccc9cacbcccldxibmuo2obocodoeofodoCq8e0ctbeb9c6c9c9cacccldxibmuo2obocodododofogofchcebubjbDcac9cbcccldxibmuo2obocodododododofcfcdc8c5c8cbcbcccecndyicmuo2obocododododododcbcccdcdcccbcdcgchcmdui6mpo0oaocococodododod"}}},"structured_scene":{"orig":"j4ktl3kqkik9k4kpkBkgkaktk9hCeBcdaraab9defogyhokDm3m6lClkkwk1jpjwjtiBi4hqh5g2eqdhcycCdlekg7iplwmun9n4mcl8k4j2ifiai4higffbe9d8ccbvbAcBeAhmk3m4nio4nymBlqkbiChsgxgkgigafteBe3dfd6dneugkijkfmlnzoiobnlmckwj9htggfkf6f9fiflfff6f1f9fzh3itkqmenpohomo3n7lzk6i5gdfcf1f8fkfvfCg1g7glhbifjrl0mcn2nyohojo3n3laj4h8fteqedexfygxhhhohnhviljylalqmjmCnsofolnwmdkhhCfee2ergjiejukpl1kBkejojgkcjAl6lBmknjo2nxmDkwhmfiflgjh4hrikjgk7kBlqlvkujoisiAkal0lxmrn4mgjvhjgDg8esevh0jtljlsksjtk4l3keiqgDhvj5jxkwlnkliridgBdBeaiimioppAquqenijhi9jjhrg4fdgzhyizjmiminieezehiDkzjcimjckqn3plnkhxgef5fhdoepg3h9hqhliCh6eqiqjtffg7l8o5n5jljdn8ktescpedcrcxesg1gihnj9gehcl3fwfyonrlret5rbithyliflbbd3c7btdxfgg2iajngzkkkwemm9ozgBfki3qsnweBj9gtawccbDbadjfag9j6kbi8mykmfDpfj6fcoffBjBpjenh1h5ascdc1bddpfmgvjDlgjko7lsgtpoivefn1egiio8dpghgxb0d5cdbBe7g6hiklmtkpofo6gvmynue7bodpmdk3c6hjfzc7eecxd0f2gAibktnwlCn8qaj9gwmun7l6m3kfcxdiire6elfhdreng2hqj7kso0nulxp3o1gldvfmg5e0aobrhlh5cAgCfDf7ggh3idk0kwn4oAmhlgnsm4gkc1a2a4cugtgCdsebhyguhei3i5iAkhl6lynCo0kuiDjqjihsg4fofhe5cjdyhahziljmjhjajlkelblalsn1mfj3fxe0cBbyaua0andcgvi6","k":{"4":{"min_norm":"i8jAkkk8kflrlfkulqkskslaiwhBgedhcybkb6c1cBf9gvk7l0l1mjmflmlckAktjmjAkti3gwgresclb4ceczd0fkhzk0lklDnemukCkykcj1iciqi9gjgng6e9ccbbd5cwcnggilk1nanonandm0kmjyiChshdgpgahdfqe8edcxdve2ebhBiCl2o7o1n2nwmvk6jujaggfxgafwgAfqf0gceaeng9g9iajflBnlo2nsnlmBkBjuimfifkgeevgdh4gehbgbgBibhnixkplomrnznxmvn2lBiDhkfBfkfddBgiihhai0iBjqj4imkhlelgmAndnsnjnem4j9i3gCfheBf0hmj6j1kglpm3kpkqmmlmkolxllmtnflykyjCi8fCf0f4fch8ivkom8lAn4mnlhmdkyj4jsjDl0lkk7jBk2hleqf9ffehgwj6l9mnluo2nDkvl7kkikj6jtjjk8kzkejAigg0gngjf5igkuljnnnwpdoyljlkkoh0h2gjg7hxjlifhsicgafgfwfbi1jljzn2nunnn6l1jui5g2ezdteygfhjhehkiqgwfhgpgjhkisjymimtmmm5keirgxfgeodDf4fugxiwjijmiwimiBhDiqk6l9mammnomakck2hjcrddcpcddjfjhDixiujdjAiih4iCjkj4jzkelwk7igj3fncsd8c1bddkfvhhjfknkul5jniak3j3hAjfj3kbk4hChzf7dec8blbwdtfqhakkmll8lslxjgjqiwhhi8hgiDjtgvgcfpdfbsbCcAdnfli7l8n1lvmsnfjsiAivgqghgjhxhwfrfCfseje2dvegf3hmkjm5o2ojoqobl8k3j6gCgrgpgBgrgnh8fre3evd6dsfwhrjdkxneodngmfkpj2gxfkf3die1epeBfldxf1fDepfhhxifjelCnznvnimikij8gyfce9bDdleadjf7eAg2hki1i3j5jAl4n8nvn9o8mAk0kai0epdxckdqdwcDg4gCfyhBjfigijkfl1lalzljm7lailj4gqclcobwbjbrc1f9gd","pocs":"i3k8kbkdkslwljknlhktklkCj8i5ggdmcrbmamc4cvffgxk4kCkumdmaltl1l5kAjwk1kki4gsgeelcmb4chdlcAfli1jxlcm7nqmwkjkrkej2iiipi2g4gog7elctb6d5cqcrgfiuk3n3nCn9nwm2kijwiBhAh4gjgjh1fdemelcodndieqi0iDl6o6nrm9nsmxkcjujcgsfigcg2gwg1exg8ejewg8gviaj5lwnwo4mAn3nil2jpilfkfoh7epgghmfAh1gih0i4hpiskklnn8nDnumln8lvj7hwfyfrfidxgiiihehziuj7iyiokklbltmBnanAnhnplCjfhBgmfmeCezhoiuiAkkllm0kAkzmjlkkgltllmznqlCkrjzi8fpezf0fbhdiBkrmAlBn9mjlambkoj3k0jDkklfjwk3k2hpehftfmenh3jflbmtkDo5ojkkkzkiipjcjrjnkskDkzjDi9fbgAgzf5ick8ljndnhpfoklmlukmgAgygigjhvjrirhmi1fbf6g4eChzjlkjn9o1nwn4kBk8i0g7eye2ewfohchqhiizh2f7g9gehsizk0m8n3mimgk9irgufeefdDeAfnh1izjijmjmimimimink1kBm9n2o2mfjpjmhncAd4cjc6dyfjhsiDipjfjli4hpjej6ixk3kamckdiciwfucAdoc6azdhfnhijckul4lqjDhzjwizhkjdipkck2iehBf5dacgb4bBdzfihdk9mrlglDlximjtjch5i4hlj7jDgAgbfhdubsbvdadvfmi8l4mrlnmvn9jmj1j5gwgdgshbhkfagafDese3e6elexhejAlwnnofosoglfk1j2gwgtgvh3h0gwhcfxdCeddedxfphsj9l1nfornbmrktj9h2fkf6dhede6f1f4dmeCfpeofCi0iijilsoanvn4mskpjagBfde2bzdmdxd9f5f3g5hiiaivj4jhl0nmo0nao3mnjsjshyepddcpdae1d8ghhif9huj8ijiokgl8lklxlpm9kBiyj1gncBcnc2bgbtbCfcg2"},"8":{"min_norm":"kdlujyjxl2lvkpkemcktjnkyiaggfgc6bncbbkbkejgph3kBmfkzm8o6n7kojkkjjtj5iugbh3hodnb1budaczdvgehujvlBnlntmql6kojfhagBj0isg9gbfqedcvajc8cqcyi1k5kqo6owmxnemxl4kyiAgmhdgCfDg4d6dmf6bgcDf7dxhykllBqapnnepzorjBkmkjghf7e1ebhdehdpgocDdlgAf4gnjjljocpzoBovn3kdkhisf9gafmdwh4g4evi3frelhahmjll7ktlonuoenqngmjkfhieDgag6dnfyh7g9icj0j9iBiil4m1lBn8mqnvpzpxmfjcjeh8eneDf2gCjmjbipkemCkAizkpkCkzmAltmto9ndlajAkchzeufug2fCihkvkjkdm0l0kylBjxikixjllokfjtmjlvi6fufwggf1fgi2l0mwmrmDlBldlhj5jyhti3l2jzjwmdkthvgyh3gkfzjflBllmnnCpmoskDiDjhi5fDf3h7hAiAishij6ilfDg7gpink9kal8lmmAnwl9i1hjdBe6dyecfthBi0i1k3hsfmihhwfDhwkCn2mklnkukqjofpdsf1ebdgeygoi0jujDhzj1l4ixj3lymbmio1opkaickbgscocubeaDd5dwfujejjj9ljjih4l9lCj1iDkgn9kAgyi2g0bpb6bebrdxf2h7kkkfkem4jbilm0inhtlnimjalAi3gpfccgbocgbhcCfBhpjAkskkmdl9kbmaikhikoh2hDkBgbfafDcmbxc2agbvf4gvjCmnlDnlmAixkhl2hjg3gpk4jmeDg6gjcsdtdkd8eqgmismgolmBo7oBjuiul0jchqi8iwgzgAiqfee5fecCdxfCgxiqkzmqmdmhnolbi6gkg4gkfadmd8g2gydbgofDdmf4gui6k5kgmsoBmAkAkyk6gqdwd8d7ezf9eDfgf1gjg6i0jahhj4mbl9m6okn2kijnkailfddndgfqfjeagfhegwi1kck3haiol2kdkrktkvlkj5h5fwdzdicdb7b3dfgwh6","pocs":"jpljk2k8kwm3m2kDlrksjykahxgcfbbpbncxc6bte0gugkkulhkfmpodn8kajljBjfj2itgvh0hvdraAbrducoe2gxiqk2linpoin3lbkpifguh9ixi8fAgpfhficya0c2cndphqkaklnqoAnpoamzknl1ipg1hmgafAglc5exfqb2cvesejhwkbm0qppkmgoxomkmktkmg7esdnf3hyf6d4gwczdig6eyhbkalxooqwp6o3npkxkqj3eDg8fadfh4gweehifqfbgpgkjal4lpljngp1noncm2koijfdf5gddmfAhfgxifigj1i8ihktlymuncmlnBp0opmbkqjrgkf4f8elg8iojpjfkgn6l5ioktl9kyn0mmmqo7m3kgkmkphzf8g4gcfti0jDkkkBllliktlqkgi6j4jkl6kmjwl9lsirfnfAh4fafjimkhnhnqmflalbl7jej5i7i9kokal6msj6hbhlhkgdfnj0ltl1n5omqbodkCjbithffqf7h1imioj7giirj7fwg0hfiukjkfkzknm1oam1j5hjdndzdue1gchxi2i3kchqeCixinh5hcl2njmrk3l3l2ixfjduf7dzddetgAick9jzh1j3lvi2ihmvn1lop8p7kiiaiugkcvczb6awctefgbjejvi5mlk3golhm2i8i6itnilwhsi7fBcob5b5b6d2f5hik2kbknmtiwi4m3j0hqkni1jom4idh1fCd6c5c3bdcqg2hgjhkvkCmdkkipmqi4hhl7gmhpm4fCfxgqd6brbpapckfigCk6momznglxhBl5m9gkekg9kujhe6gBgpc2dkd6d3evghixmfobmxo4pjj0hylhjvjxjijufyfbj1f6dif2dkeffzguiolcnhmqkBo8m7hgfzh7gufbe3csfqghcqgdg5eifigshdjzkvnmpnlkl5lAjBg0dvdhdee9fmf0exepgtgwhuiuhmiulfkll8oso5l6kkjihwfce1e8fmfvetg4gCgeiljxjghuj7l8krk6kgltlhk1hwg2d9bDbraabzedgAgq"},"12":{"min_norm":"iDl0l1jckllnijjom2k0knkqikibfccjcjbnbAd1emguhsldmvmomdnxn7k1ktlcj9j3hng3hlgcdtbDbcdmdgc5euimkwlgmemtmDlqkkkpi1gliAiwgvfzejdDcoambtc2dkiikBkunpolnhnnm0jxjvi2gthqhohcgedndtetcqcue3fpicjhmfqcqhowq6oDlglgkmgAdAd1eofDebedfCdrdfflfgfni6lqngovnqnBnbkBk5i7fcf6g1fpg1fzg2hrfyeDhkizk7ljkemfp0oao5nsljj8gAfDh1gne9fagtgci7iqi2ilj0l8lBlho2nAn9pzpkmkl1jshnfddedfhijxiwjnkjlqlfirjkkAk6mrkDkno2mxkul4jmgmfffyg5hhiwk2lfkplzmyl4ltkxhak8kClimel5lol6i4fmfugDfceyhfk9mtmrmflikblnjdijhvijkkj9jqmskgiahnfqfsfBiDmvm6msoApCoikAjzjmizf1e3i3gwhokthli8jdfsgqi2isk2j0jClkmlo4m1ici6f9etdfgcggh3j1h7j6iDfyiAi9f7hgkdndnjkijekjiuevcpfad8cjeig4hyj6knijhDkkhjigo5nzn6pupnjgijllftbxdec4avdeeng4jgk3iDl6k5gkl3mrhDgtiwo7lqfCj2guc2bcbwbye2f9gnjhjmkamCjci8nchCgDn4hqjgntgaf9ghcbavbcaxd5g7hwkekxkBnijyijo4iqgmm6gdhfm9fCfagwcbcgc3atclfdgnkrn7l7oanAhCl7m1fzdyfnkxjheggxg6dcedcAd2e6g5hwlcoulzn7q7jBhBlBl2ifjwl3g9fni3edfheic4eyf5hlkrkgn8nolmmtl4gufgh3gveqd6chgjhddnhgf2dph6fjh3l2jglvpsnol7lpkigadtbBbAerfegffzeuh7gohqjqhciiltlpm8n5n8lfjkk1iCgadse0gjf2ebfnfBgnhCjqj8iqknkAlum2jjl0lri3grf9dAdfbnalaldphfh4","pocs":"ickplijxjwldjzkrlmk6l3kqi2hufacvc5bobhdweugkgAkDmtmgmwnsmAk5l6l4ioivhogwhefgd1c6brdfdscqfpiokvl6memxmCmkknkhibh1hxhkh0gCevebcyaoc7cedqhck5kmnep6o9o8mzjCjqhxh4hvgCgnfsece1elc6d3dkfuhoj7m9q6q9oBq5ojl7kxjqgxepdjebfiewehfbdhdcfffrgsjpm4o1p3odo0ndkyjzhBfjewg6fpg0g6gbh4g2fjhoh8jelslAn8otojovn2l5jph4f9gogke5fhgegti9ikigiliqkclilsocnCnspnoqlwl6jmgkffcBdxgrikj2kkl4lxljj9k9lkjmm6lnlmnzm5kol6jggrfxg0gkhoipjgkwlglomhlalAl7h6k3kpl2llkslDlbi7g8gagyftflhrk1n2mzlAkukslajeiiiniajxjml7mcjBi6hyg1fcfuiDmllBn2owqlorkBj9ivikezeeh2hai6kthji1jvfDgvjgk3jsj6j1k4lqoAmdj1gse5e0ddfeh0h8j0h7jnj2fAjliyfvhrkzogmrivi9lAjee5cme9cod2exgmhuj0kahmhslfh3hqodoDn6qiqliuhqlDgaczcCbBb3d8eBgkjsk8hulskggqlCmCgwf3hbopmbfvj3hicqbCb5bndjf2gxjhjljen0jbhinyisgDm6guk1nnh5fqh1cmbdbraacnflhgkgl4kvncjrh4o0hzg9mpgrhrnbfcgrhkcncoc1b9crfhhgkhntlBo2n0gkkCmye6ctfalgkhdDhfghcne9cCcCe2fAielgomm0miqpj4h2mdlyjBkAkDfkeyihebfledckewfigtk6kvomnCk6nim8fmeyh7hlfcd0c4g6gyd8h6fedrgCgah7k7kmmoqgmvkrmcklfddfcAbge2fvglf5efh0gChpizh2isl4knlzndo7mdjajsjeh3e9eyg9eaeaeqgfgwhrj8imi7kxl9kplikem2lhiuhafpdzcBc5acahdqgyh7"},"24":{"min_norm":"j4ktl3kqkik9k4kpkBkgkaktk9hCeBcdaraab9defogyhokDm3m6lClkkwk1jpjwjtiBi4hqh5g2eqdhcycCdlekg7iplwmun9n4mcl8k4j2ifiai4higffbe9d8ccbvbAcBeAhmk3m4nio4nymBlqkbiChsgxgkgigafteBe3dfd6dneugkijkfmlnzoiobnlmckwj9htggfkf6f9fiflfff6f1f9fzh3itkqmenpohomo3n7lzk6i5gdfcf1f8fkfvfCg1g7glhbifjrl0mcn2nyohojo3n3laj4h8fteqedexfygxhhhohnhviljylalqmjmCnsofolnwmdkhhCfee2ergjiejukpl1kBkejojgkcjAl6lBmknjo2nxmDkwhmfiflgjh4hrikjgk7kBlqlvkujoisiAkal0lxmrn4mgjvhjgDg8esevh0jtljlsksjtk4l3keiqgDhvj5jxkwlnkliridgBdBeaiimioppAquqenijhi9jjhrg4fdgzhyizjmiminieezehiDkzjcimjckqn3plnkhxgef5fhdoepg3h9hqhliCh6eqiqjtffg7l8o5n5jljdn8ktescpedcrcxesg1gihnj9gehcl3fwfyonrlret5rbithyliflbbd3c7btdxfgg2iajngzkkkwemm9ozgBfki3qsnweBj9gtawccbDbadjfag9j6kbi8mykmfDpfj6fcoffBjBpjenh1h5ascdc1bddpfmgvjDlgjko7lsgtpoivefn1egiio8dpghgxb0d5cdbBe7g6hiklmtkpofo6gvmynue7bodpmdk3c6hjfzc7eecxd0f2gAibktnwlCn8qaj9gwmun7l6m3kfcxdiire6elfhdreng2hqj7kso0nulxp3o1gldvfmg5e0aobrhlh5cAgCfDf7ggh3idk0kwn4oAmhlgnsm4gkc1a2a4cugtgCdsebhyguhei3i5iAkhl6lynCo0kuiDjqjihsg4fofhe5cjdyhahziljmjhjajlkelblalsn1mfj3fxe0cBbyaua0andcgvi6","pocs":"j4ktl3kqkik9k4kpkBkgkaktk9hCeBcdaraab9defogyhokDm3m6lClkkwk1jpjwjtiBi4hqh5g2eqdhcycCdlekg7iplwmun9n4mcl8k4j2ifiai4higffbe9d8ccbvbAcBeAhmk3m4nio4nymBlqkbiChsgxgkgigafteBe3dfd6dneugkijkfmlnzoiobnlmckwj9htggfkf6f9fiflfff6f1f9fzh3itkqmenpohomo3n7lzk6i5gdfcf1f8fkfvfCg1g7glhbifjrl0mcn2nyohojo3n3laj4h8fteqedexfygxhhhohnhviljylalqmjmCnsofolnwmdkhhCfee2ergjiejukpl1kBkejojgkcjAl6lBmknjo2nxmDkwhmfiflgjh4hrikjgk7kBlqlvkujoisiAkal0lxmrn4mgjvhjgDg8esevh0jtljlsksjtk4l3keiqgDhvj5jxkwlnkliridgBdBeaiimioppAquqenijhi9jjhrg4fdgzhyizjmiminieezehiDkzjcimjckqn3plnkhxgef5fhdoepg3h9hqhliCh6eqiqjtffg7l8o5n5jljdn8ktescpedcrcxesg1gihnj9gehcl3fwfyonrlret5rbithyliflbbd3c7btdxfgg2iajngzkkkwemm9ozgBfki3qsnweBj9gtawccbDbadjfag9j6kbi8mykmfDpfj6fcoffBjBpjenh1h5ascdc1bddpfmgvjDlgjko7lsgtpoivefn1egiio8dpghgxb0d5cdbBe7g6hiklmtkpofo6gvmynue7bodpmdk3c6hjfzc7eecxd0f2gAibktnwlCn8qaj9gwmun7l6m3kfcxdiire6elfhdreng2hqj7kso0nulxp3o1gldvfmg5e0aobrhlh5cAgCfDf7ggh3idk0kwn4oAmhlgnsm4gkc1a2a4cugtgCdsebhyguhei3i5iAkhl6lynCo0kuiDjqjihsg4fofhe5cjdyhahziljmjhjajlkelblalsn1mfj3fxe0cBbyaua0andcgvi6"}}}},"dual":{"n_vertices":20,"O1":[0.0,0.0,0.0],"O2":[23.0,0.0,0.0],"plane_z":90.0,"scale":15.0,"center":[11.5,11.5,40.0],"max_error":8.987733679556355e-14,"mean_error":3.607515317531342e-14,"max_epipolar_residual":3.696359138182859e-14,"errors":[1.674046e-14,4.474516e-14,2.179659e-14,3.098457e-14,2.403421e-14,3.629869e-14,2.131628e-14,1.628058e-14,5.34754e-15,1.61101e-14,7.04522e-14,5.687117e-14,4.067237e-14,8.064347e-14,8.88178e-15,4.618528e-14,6.36521e-14,8.987734e-14,2.040879e-14,1.020439e-14]}},"e4":{"burgers":{"params":{"grid_fine":[138,138],"grid_record":[23,23],"nu":0.004,"t_end":0.4,"cfl":0.25,"dt":0.0005698,"substeps_per_frame":18,"all_finite":true,"initial_max_grad":10.50366884,"peak_max_grad":59.35039202,"max_grad_gain":5.65044395,"shock_time":0.092308,"initial_mean_abs_K":0.04492734,"peak_mean_abs_K":0.22672999,"mean_abs_K_gain":5.04659297,"final_max_grad":24.86340544,"final_mean_abs_K":0.18040227},"n_frames":40,"t":[0.0,0.010256,0.020513,0.030769,0.041026,0.051282,0.061538,0.071795,0.082051,0.092308,0.102564,0.112821,0.123077,0.133333,0.14359,0.153846,0.164103,0.174359,0.184615,0.194872,0.205128,0.215385,0.225641,0.235897,0.246154,0.25641,0.266667,0.276923,0.287179,0.297436,0.307692,0.317949,0.328205,0.338462,0.348718,0.358974,0.369231,0.379487,0.389744,0.4],"series":[{"key":"max_grad","values":[10.50366884,12.86041498,16.47487173,21.84446332,29.43995627,38.69108132,47.19326066,54.47759006,58.34376776,59.35039202,58.53259378,57.32559919,56.0552692,54.31806343,52.2605188,51.33956526,50.48989965,49.491862,48.23429794,46.66733143,44.87738535,42.94035804,40.93330153,38.91446267,37.03870414,36.11242695,35.18245724,34.22754167,33.24324563,32.23398992,31.18980879,30.14245922,29.08421488,28.01758825,26.9503159,26.38178581,26.09194584,25.73711268,25.3251807,24.86340544]},{"key":"mean_abs_K","values":[0.04492734,0.04422148,0.0448784,0.06025583,0.03507911,0.03199095,0.04098821,0.04057362,0.0699228,0.1290526,0.19497174,0.22672999,0.22205649,0.20910045,0.19781506,0.18702616,0.17560752,0.16487379,0.15787314,0.15284526,0.14552906,0.1420215,0.14125452,0.14225827,0.14456655,0.14794161,0.15224254,0.15735502,0.16308072,0.16909992,0.17522279,0.18136471,0.18739878,0.19300698,0.1976554,0.20052275,0.20071689,0.19750547,0.19058765,0.18040227]},{"key":"mean_FA","values":[0.77653388,0.77512551,0.77249641,0.76848948,0.76335942,0.75866087,0.75770129,0.75916351,0.76072373,0.76178944,0.76265298,0.76376647,0.7648829,0.76581737,0.76662677,0.76711254,0.76720165,0.76680713,0.76591848,0.76462138,0.76303673,0.76128429,0.75944068,0.75758317,0.75580522,0.75405795,0.75233118,0.7505612,0.74868937,0.7467464,0.74476129,0.7427796,0.74080055,0.73884225,0.73689539,0.73498957,0.73313428,0.73133782,0.72961319,0.72797209]},{"key":"SL2_PM","values":[16.10738255,16.08993232,16.02227415,15.89722892,15.69989878,15.41189458,15.04524405,14.65326125,14.29315046,13.98717634,13.73164755,13.51652097,13.33163167,13.16577661,13.0116276,12.86285469,12.71928648,12.58121644,12.45494316,12.3476439,12.26227479,12.19948223,12.15741249,12.13342027,12.1278125,12.13253973,12.1446611,12.16128673,12.17884135,12.19639047,12.21299097,12.22663692,12.23605458,12.24166072,12.24309979,12.24053516,12.23475894,12.22667008,12.21730562,12.20726474]},{"key":"B_D4","values":[0.97557373,0.97507906,0.97353363,0.97062698,0.96579862,0.95851421,0.94958255,0.94147907,0.9352041,0.93026017,0.92600155,0.92197098,0.91807579,0.91438133,0.9113942,0.9092762,0.90824282,0.90822023,0.90921058,0.91079751,0.91258901,0.91444725,0.91623267,0.91782396,0.91924885,0.92040153,0.92121563,0.92169446,0.92195091,0.92205032,0.92204048,0.92193783,0.92183237,0.92174524,0.92169805,0.92168711,0.92173393,0.92184335,0.92201959,0.92226064]},{"key":"H_2D","values":[0.21153202,0.21877483,0.23455941,0.25654727,0.28475229,0.32006981,0.35991409,0.39676808,0.42534188,0.44586371,0.46100837,0.47310717,0.48349692,0.49305068,0.50164749,0.5094204,0.5160784,0.5216004,0.52556206,0.52784191,0.5287792,0.52860211,0.52765465,0.52622287,0.52422618,0.52218116,0.52020688,0.51841237,0.5168825,0.51557654,0.51452424,0.51382266,0.51345782,0.51333615,0.51342447,0.51368799,0.51404101,0.51443501,0.51480894,0.51513966]},{"key":"inst_complexity","values":[0.31929857,0.31559587,0.30834847,0.3019027,0.28224743,0.26591349,0.25204511,0.23790396,0.23286279,0.23519297,0.23906638,0.2384004,0.23342521,0.22768538,0.22257234,0.21781187,0.21336179,0.20938101,0.20646343,0.20444341,0.20261873,0.20174826,0.20155865,0.20181331,0.20250565,0.20336868,0.2043282,0.20530278,0.2062106,0.20703208,0.20773589,0.20828132,0.20865748,0.20886969,0.20886477,0.20856817,0.20791466,0.20684047,0.20533496,0.20345441]}],"fields":["jmm6omqns3sCt5sorgponfkziafudlbtala0a7b2cmengDk1mkouqprDsssus4qyp1mxkfhyfjdfbuatadapbnd5f6hkkimponq6rarurrqDpuo2m1jwhnfkdscfbmbdbtcse7g2i8kwmlo1p8pCq9q0pdo8mtl1j9hifxejdkcDcCdgedfph9j0l3m8n5nwo7o7nyn9mcl7jCirhjghfpf4eAf2fmgehfimjxl9lrm0m5m2lwlgkyk8jkixi7hqhbh2h1h7hki0iojbjDkplal0krk9jujbiwifi2hyhuhwhDibirj5jpk4kmkBl8lelfl6k9jaichigugag0g1gcgxhmihjfkelbm2mqn1n6n0molDkCjghzgjfcehdCdAeaf0g4hiiCkklDnbocoDpap4omnpmfkpingoeydickc3c8cze2fphkjllmnhp1q8qAr2qqptoemok9hyfndoc3b4aub2c0dkfihsk4miooqerpsbscrrqiosmnjwh9excvb9aca3ambrdgfni2kpn5pfr7sht1sAs4qqosmejdgvehcjb1a9a4asbCdug0ikl3nmptrisnt2sxrAqeoclAiAgmehcrbiaxaybkcvelgrj1lhnrppr5s3sfs1r2plnmlbikglevdgcjc3c9cBe4fshnjolpnkp3qaqBr2qpprobmlkmi7gufkene1dze6exfyh6ipk7lrn1o5ozp9p7osnxmqlajthDh6glg5fDg4gjh3hyivjukslnmcmxn4n5mzmflrkxjziAhzhuhvhBi8inj1jkk0kikyl6ldlflbl3kukdjyjfiAiii5hAikj6jykll5lplCm4m3lyljkCkcjpiBibhthdh3h0h5hii2jcknlumvnno3o9o1nkmslqkij7hCgxfAfbeCeCfdg0gBidk5lAnkowptq7q6ppoqnclrjAi4ggeBdwd5cAd7dCf4goirkBn3oCqhrgrwrnquphnplmjdh4f3dfc6bibfbzcDemgkj4lpnDq0rmskswsgrfpunqlbiugce4cbb1afahb6ckefgp","jmltnwpqr9sgt1t0s9qpo9l9hAeAckaAa5a4atbAdjfdhgjBm1o0pvr9sbsvsorqpAnikkhgerckb4aiakb7cfdCfvhwkbm7nCplqurmrxrhqdonmcjth7eBd6c0bjbmc8dceugiicknm8nqoApwqaq9poohmxkDj0h7fneddjd3d6dsepfyhdiBkym2n3nzoeogo2nam7kBjqihhfgkfwfef5f9fpgdhaifjol3ltm9mjmhm4ljkrjxj2iii1hthmhihghihohAidiAjokel9l9l3ksk6jhiqi1hphihkhvi7ipj3jkjzk6kfknkukCl5lbkljqiphpgsg1fsfug5gwhriqjqkpljm6momxmxmqmdlzl7jqi1gjf7e9dvdwecf7gdhrj5kolDn7o6owp3oCojnqmlkAioggejd1c8c1cgdbemg3hwjolgn4onpvqoqCquq1oun0kjhneCcybiawazbmcseag2i0k3m3nCppqDrAscs2r4pin7jAgsdBbxama4aeb9cmeag8ickjmnomqcrssqt0srrnpqn0j9g5djbmaia5ajbhcxengmiqkxmBozqnrAsvt1snrcp8mhiqfCdrc1b3axb9c6dkf7h2j2l5n3ozqhrnsasdrrqbo7lmi9g5efd4cfc7cldeemg1htjlldn2onpyqtr4qBq4oqmtklhCgofjeqe7e2edeDfCh6ilk0limwnCoxpdpeoAnCmql4jjhyhagwgjgcgcglgDhqikjjkjlimdn0nfnhn4mhlkkkjjiohAi0i7ifimiuiDjajpk2kkkClelplrlkl4kjjsiDihi2hAi2ivjlk9kwl9lllrltlrlnlgl4krk3jciihqh1gsgqgAhgibjlkulzmwnknAo0nvndmpluksjji8gCfzf3etevfag2h3imk8lwnbokphpDq2pqownmlCk5i6gcesdlcAczdde9fjgBiykxmrofpxqBrnrqr5pDo8lCjggxemcwbsbcbncfdof7gCj8ldnep7qurCspsrs1qpoiltipfrd9bjalaeaybAdef5h4","jmlhn9oBqirtsrt5sArtpflvhedubga9a0aibgcre8fAhsjzlrnhp2qkrssmsysgqBobkrgvdsbqaoahazbwd4eogai1k6lxnioBq9r9rwrwqCp7mojmgseecsbubkbycrdxf9gvihkhlAnbolplq8qgpBotmAkwitgDfiebdkd7dedDeAg3hhiAkrlymBnwohopodnfm1knjai9hggsg3fofcfdfrgdh9ibjikBlrmcmsmvmhlpkjjfioi6hChAhzhyhvhrhqhvi4ipjdk4l5lelgl6knjqijhqh8h6hfhxifiBjijyk4k8k9kakfknkylbkwk3j2hwgofufhfog4gzhxixjykxlpm9momsmmmcm0lqlejCicgmf0dCdndweifhgohAjakplBn2o0oqoBoxodnlmll9itg8e2cnbCc3ctduf1gji2jrlbmwo7pfqbqvqvq8p1nekxhbe8c1aAasb7c5dfezgki9k1lvnip0qerhs4s9rqq9nAk4fBcuaya4a7aybCddeBgqijkem7nBpmqDs4syt0sgqvnCj1f7ceata5abb1c6dnf8gCivkqmjo8pwr7sbsCt1sbqfn8icf9cAbjaAb1bscve5frhej4kAmpoapur0rCshs9r4oBlyhAfve4cBcececydueCgdhyjil3mqo4pfqgr2r7qmp3mBkghvgofoewece8ejf5g3h8ikjzl9mlnsorpdpmp7o5mnkxj7hyhjh5gxgnghglgAhkicjbkclcman1nlnsnfmlldk3j2idi0ibimiuiziAiBj1jbjrk8kulclulDlBljkqjjimhDhthvi8j1jwkkl1leljlilelblal9l7kDkljuiqhkgsgeghgxhiiijrkylAmwninwnxnln2mhltkAjzimh4fuewekesfdg8hbisk9lsn2o9p6pvpCppoynrm6kgidg9egd8ctcBdoeofyh9iDksmenApcqirbrprfqhovmhjngldCc7bdbdbAcAe8frhcjal4mzolq1rdsassslrjphmeiieyc8atabanbhcpe3fshi","jml8mwodpvr3s7sDtbsuqzmvgecaaf9ya6aCc2deewgdhBjxlhmDoipyr4s5sxsCs3pikyfzcoaAaeaobechdtf5gpi7k2lmn1ogprqvros0ropAmyjagadAcdbpbpc8d6ecfph1ikkclqmCo6p8q1qjqdp3mAkjiigAfkeddldbdle9f7gchmiAkllqmtnqofovopnolyk5izi4hlgDggfxfhfffsgeh9iajekulnmcmxn2mwlyk9izi7hBhCi3i8i9i5hzhqhqhBihj4jBl0lflolml2jBi9h9gygDhfhBinj8juk6kdkbk4jCk0k9knl9kDkkjmi1gffgf9fmg8h1hDiDk0kBltmcmpmomdlClplglhkbisgqetdpdjdBesftgyi3jekplxmBnyoloyoso6ncmglkj0g3dlc4bycbd5e8figxi9jsl6mlnxoDpCqoqvqdp8nmldgCd9b6amaybpcsdDffgzigk0lmn2ojpvqBrws9s1qBorkierbea39CajbhcpdDfih0iokblznhoAqcrksjt2t0rBpbirdyb8a5a3aqbpcxe9fshaiyklm5nrp6qkrssqt7t2rvoihweic8b4aAbdc8deeqg3hnj5ktmanup6qhrksbsnrDpAm7hpfndBcwcecld7e6fcgohDjhkAmcnroBq0qyrbr1pon2k5hsgtfxeDehebeofbg8hcikjvl2mbngohp8pqpkogmjkhiyhAhthkh7gwglgkgxhgi8j5k6l6m4mBnnnAntmul4jnipi6i5imiAj5j7j1iyiwiDjfjBkml8lum6mblAkAj8i3hnhlhuifj8k1ksl8ljljlal0kAkBl2l7l8kCkaiAhbgdg3gcgxhmiojvkzlAmvnhnunsncmtm6lol1kaj0hbflekeeeufjgghjixk9lnmxnCoApopypoownpm9kriqg9e2cwcqd4dBeDg7hjj3kpm4nkoxpDqBrkrkqwp9mzjzgbd9blb5blcedietg4hnjckCmko0pgqsrvslsvs9qlnaibdrb2a7acb0c1dberg6hs","jml1minxp7qirpsotdtkslonemao9p9walbkcrdCfcgri4jvl9monDpbqkrpsmt6t3r2l0ewbnaeadaBbyd0eafmgBidjDlemrnCp7qcrbrDs5qwn2iAfCdnc2bmbxcndnetfChaink8lhmqnwoypvqiqqpomxk1iagDfrehdmdddtejfhglhriAkgljmknioaowoAnDlqjnimi2hthdgug1fjfffughhbiajckplim8myn9n6m8jAifhyhxi1icilioiii2hphlhvibiDjvkyldlslxlkkbhzgxgpgAhhi2itjgjDkgkmkfjCjrjrjCkel4l3kyk4icg1f4f5fogdh8i5j4k3kDlvmemrmnm5lolal5lfkmj8gweddedke5eDg0h4iajhkpltmvnrogowoqnDn1m6lrjgg1cybsbAcodmeqfxh4ifjtl1mcnkoppoqfqtqgpbnmlygpc1ahakb7c5dbekfwh6iljDlfmto1pbqhrhs4sbrkpel7csa09pa4aCc1d9elfAhbisk8lpn1ofpsqBs0sytcsCqAhCc9a79xabb5c8dheug4hkiBkhlyn9oopAr4s7t1tkt5qhhbdvbpayb1bscsdyf4gghuj6kolDndoppyr0rCspssr4mkhifndyctcgcudlekfpgxi4jgkum1ncojpnqlr9rhqbn4jthugDg4f6ejedetfigehgikjskzm1n5o6p0pppvowmdjBini1i0hzhlh0gmgigvhei6j2k1l0lBmwnlo0o1n4kxj1ibi2ibivj7jijij7iuinitj6jtkgl3lsm9mkmclaiyhphchhhwikjek6kylelolkl3krklkokxl4lclbkuj9gBfDfAgbgBhritjxkzlymsnfnunqn4mflwlgl3knjmhjf6e9edezfrgphqiBk9limonsoqpgpwpnosnim6kzj4gcdlcjcrdeebfdgjhsj6kmlzn7ogpmqmrcrnr3pmn7k9g3cdb0b6bycxdCf7gihvjekwm8nnozq5rbs8swsvrmodi5c3a29Danbkcpdyf6glhA","jmkzm7nhorpAr3s6t4txtCrobl979ca1aDc2d9eifsgCiajul2mdnmovpDr4s6t3ttt1l1dwaqa2ajbdcfdkesfBh7ihjBl7mfnnotpxqzrushryn5infAdfbwbnc4cDe0f4gahiiqk4lamfnjokpiqbqwqamrjli6h6fCeldldgdBetfrgshwiBkclcmcn9o2otp4ojlej2idi3hChrh4g9fjfffwgkhdiajakklcm3mvnbnhmpjihBhqhwi4ijiviBiui8hmhfhqi7izjrkslaltm0lzkshigkglgBhki7izjmk6kokukkjwjfjgjsk7kDl4l3kniqfmezf5ftgkheibj8k6l0lvmfmumolClakAkylbktjth1dud7dpeffbgbhcifjjknlpmpnkoaouoqnwmrlxlrjxg2c2bkc4cCdCf1g6hdikjtkBm4n9ocpbq6qrqkpbngm9gjaoa0arbocqdveCg6hgiqjCl9minqoxpCr0rzsfs0pzmca1929nahbicndvf0gahkiwk6lhmsnCp7qfrksktctqsogxal9j9xapbpcudCf7ghhsiDkdlpmzo5peqmrrsstmu3t4gAdab5aubac5d7ecfjgrhAj7kjltmDo7peqjrlsit5slmqhiftdycpcicDdyexfAh1i8jgkplwmDo4p7q7r1rpr3n3jchyhcgifdejefezfpgkhkimjqkulxmynyoupkpCpfm4jgigi6ibi9hzh7glgfguhei5iDjBkylvmpngo0oannkjimi2i1ihiCjhjtjujdipifiliDjnkakClpm8momplrihhah5hghzipjikakCljlulnkBkfk8kekql1ldljl8jrgkfsfygeh2hxixjzkzlwmpndnunqmAm1lil7l2kwk3hveqe1egf3fAgxhxj1k8ldmhniogp8ptpooon7lDkDjogiczcdcydrepfqguhzj8kjlrmzo1p5q6r1rmrdpun9kmg0bbasbfcadcegfmguhCjfkslCn8ohppqurwsqt3sjpdi4a49ga2aDc1d6eefngwi3","jmkvlBn4oapgqmrqsutvuuvh7s8f9eafbjcndtezg1h8iejtkBm3n9oepjqorssutzuzl3d19z9CavbvcydCf3g9hfiljAl1m6naodpgqirhsgsBn3ifg2d9bnbqcfdeeefhgkhoitk2l4m6n7o7p5q0qvqCmij4i6hhgceodidje5eDfAgzhAiCk8l6m4n0nyonp6p1kDipi8i6i6i0higffifgfzgnhgicj9kgl7lCmqnannn3iDhphmhwi8ipj0j8j2ifhihbhni5iwjnknl6lrm3m6l6h1gcgkgDhoicj0jrkbktkBkpjqj5j7jlk1kxl2l8kCj4f3evf9fAgrhlifjbk7l0lumfmvmrlvkBknkpl5kxk6hdd6d7dxeqfmgkhkikjlkmllmjneo5osornrmdlllnk6g9b8blcgdeeeffghhliojtkylBmDo0oDpzqnqppbn5mdgi999Cb0c2d5e8fdgihnitjBl3m9ndoiplqnrnseshqbn47f8r9wazbDd4e9ffglhsizk4lbmhnnotpzr0s3t4tCu2g19397a1b2c5daegfmgshyj1kalhmonuoAq1r6satduivugwcyasavbmcmdoerfwgAi2j8kglmmrnwoBq0r3s5t7tAmrhmg0dyckcmdae6f5g6h8ibjgkllomsnuovpvqtrorBmAiDi0hogwfieiehf0fvgqhoinjokplpmpnnojpcpCpDlwiDicicikimi8hegigeguhfi5iCjykulomin9nAoeo2k1i7hBi3imj4jojCk0jjiki8igiyjik5kxllm6mpmxm4hDgDh2hihDitjmkdl0lmlylrkuk3jBk5kkkBldlnlkk6g2fmfzgjh7hCiBjAkxltmmnantnrmulrl5kDkDkBkki6e4dDemfbg5h1hDj3k7l9man9o6p0pqprolmxlskDk1grc7ced5e0eCfCgDi1j9kgllmpnsovpvqurjrmpAn3kug2a8atbscrdtewfzgDi4jgkolumAo2p7qbreset7taq4i28a9aafbhcldqevfAh2i8","jmkrlumxnAoDq3r7sctkuDyy4b869paxbCd2e6f9gchfiijskwlzmBo0p2q5r9setrw4lfci9da3b5c8dceffhgjhliojykAlBmCnDp0q1r2s7tsmDicgdd4bfbwcsdsesfsgthtivk0kDlCmBnzowpsqprkm8ixi8hsgqeqdfdoeef8g4h2i0iDk6l1lBmvnpogp3phkoiei6iaieichwgkfffhfDgshjidj9kcl3lxmln6noniinhhhkhzidivj7jhjdilheh8hli4ivjlkjl3lpm3mcllgqg8glh3htigj3jvkfkyl3kujjiBj0jfjAksl0lal8jlesewffg3gyhqijjdk7kDltmemxmvlqkokckhkDkykihqcrdbe3eBfwgthqinjmkklhmdn7nCooounnlDl9lgkegfambtcudtesfrgrhrirjtkvlvmuntorpoqhqupcmvm7gg8ba8bhckdmeofqgshuiwjAkDm1n2o4p5q7r9s8suqon65p8va7becidmepfsgvhyiBk2l5m8nboephqlrpsutCv5fD8097afbkcodsevfygBi0j3k8lbmenhokpnqrrvsCuexkgCclafaBbAcCe0f1g3h4i6j9kdlfmhnjolpnqprssBuymthtgedxcfcsdleifggfheiejgkiliminiohpgqfrgsnmuivi6hAh6fmefelf7fCgwhsipjnkmljmgndo8p2pyqiljiribihisixilhjgegcgvhgi6iCjwkqljmbn2nuodohjohBhzi5iqj9juk5k8jqifi2ibiujek2ktlgm2momBmjhogxh2hki2ixjokel1lolBlvkojwjsjCkekwlalplskmfrflfDgohci2iDjAkwlqmhn6nsnumpldkxkvkzkDkvildse2etfkgeh8i4j5k6l5m3n1nBovplpuojmjlhkBkcgBbpckdhedfag8h7i6jbkelgmgnhohphqhrdruq1mwkxg69haCc3d4e5f6g7h8i9jhkllomqnsoupxqBs0t2twqrhu719iavbAd0e3f5g8haid","jmkolnmnnnooppqsrxt3uwAD268da2bcchdkelfmgmhmiljskslsmrnrorpsqurztbwrltbC8Dadblcpdsetftgshrirjxkwlumtnroqppqqrxu3n0iegrcBb9c1d2e1f0fCgAhyixjCkzlvmrnnokpgqfrvm1iribhCh1erdcduenfhgch7i3j0k3kBlumnngo7oBprkdi8i6idilini4gofbfjg3gwhnifj8k9kClrmfn1nnnrichdhlhBigiAjdjpjniqh9h5hli4iujjkfkDllm1melvggg7gph8hxikj6jxkhkBl8kAjcitizjbjwknkBlaldjyeieAflgah0hvinjfk8kClrmdmxmzllkdk3kakxkxkphzchdjeef8g2gBhvirjnkjlem7n0nwokoxnklpkCl8kigja9c1d4e3f1fCgzhxiujtkslpmmnjogpcq9qypemglCga7xanbycBdCeCfBgAhziyjzkzlymxnwovpvqyrCsDqBna4w95apbxcBdCeDg0gDhDiDk1l1m0n0o0p1q3r7sdtsvsfz7h9hawbCd2e4f5g5h5i4j4k6l6m6n5o6p7q8rcsku0ydh7c8a6b7cbdeeefdgchbiajakblam9n8o7p7q8rbsmvcmzhBgtdvcbcAdxetfqgnhkihjgkflcman7o4p2q1r4sAmqirici7hkfpecepfdg5gChviqjmkilem8n3nBovpqqslaikicimizj2iwhogagcgwhii7iBjukmlem5mznoo9orjbhwhzi8iujdjykakgjxi9hBi8isjcjDkplclBmkmCmthegvh4hoi6iAjqkfl1lom0lAkjjmjkjwk9ktl8lolwkxfifmg4guhii7j2jBkulmmdn2nqnymll1kmkokwkDkBiwdie8eCftgmhfi8j7k5l2lCmxnsompfpxoim4l7kykih4becudtepfmgiheiajckclbm9n7o5p4q3r4rAq8mikvg592bccjdkejfigghfidjhkilimhngogphqkroswu6r7hg6i9ybacfdheifigihhih","jmkllimfncoapaqbrfspuhBy1b8sakbucydzezfxguhriojrkplmmingodpcqdrhsxwum0bj8yaqbCd2e2f1fDgAhwitjwkslomkngodpaqariu4n3ihh1csb7ccdfeefbg7h3hCiyjAkvlpmjndo8p4q3rxlDioiei7hfeqd9dCewfpgjhdi6j1k1kxlpmgn7nCouptk7i5i7ihiriviggrf8fmg8gAhqihj8k6kzlnmamAnjnvi6hchni0ikiDjhjvjwiwh4h4hli4iujikckzlilCmelAgcg9gthchBinj9jzkjkDlbl1j6inivj8jtkjkzl9lgk0eff1ftghh6hAiqjhk8kBlpmamwmDlhk2jzk5kskvkti0cfdteofigbh3hAitjnkhlam2mynpofoAnjlcksl0kkgja7cfdiegfcg8h3hCixjtkplkmfnao5p1q0qApim2lrg27ub0cbddecfag7h4i0iBjzkwlsmonloiphqjrqt2rcnx4p9nb4cbddedfcg9h7i4j1k0kBlxmvnsorprqtrAtdvzfc7a9wb9cgdieifhgehci8j5k4l1lCmAnxowpwqys1tmykhibxa3bjcqdserfoglhhidjak8l5m1mCnzoxpwqys5vfn3i5h3drc9d5e4f0fzguhpikjgkcl7m2mBnxotprqusCmqipihihhxfqe9eufkgbh3hzisjmkgl9m2mynrolpgqul5igieiqj0jaj3hsg6gdgzhki8iBjskjl9lDmsngo4ouj5hthAiaixjgjBkekmjDi4hyi6iqjajAkml8lxmgmAmxh9gvh7hriaiDjrkfl1lom1m1kdjdjejsk6kpl5lmlxkDfefqg9gzhmiaj4jBksljm9mBnnnBmiktkekikskCl0iCdgeff7fCgthkicj9k4kDlwmqnkodp7pAojlukCkvklh6bcd2e1eBfwgqhkiejdkbl7m2mCnyovpuqxrCqhm4ksg291brczdzewftgphlihjikgldm9n6o4p3q3r7sjubrqh56facbscwdxewftgrhnik","jmkildm7n3nDoApzqBs6tBBx1c98aDc8dae9f6g2gChwirjrkmlgmbn6o2oCpBr0sewnm6aD8Cb2cedgegfcg8h2hBivjvkpljmcn6o1oBpzr2tCn8ilhdcib8codsepflgfh9i2iAjzkslkmcn4nBowpvrtm0iniiifhseod9e5f1fxgphhi9j2k0kulkmamDntolprk5i4i8ikiwiCirgtf5fpgch0htiij8k4kvlim4munenvi4hchpi3inj3jljAjDiBh1h3hmi5iujhk9kwlelzmclBgcgdgxhgi1iqjbjAkjl0ldl6j1ijisj5jrkfkwl7lgk2egf8fAgnhci0itjik7kzlmm8mun2ldjyjtk0knktkui0cidDezfrgih9i1iwjokgl7lCmsnio9oCnjl0kkkykjggadctdwesfmggh9i2izjtknlgm9n2nAovpuqApoltlhfz7Cbhcrdsepflgghai4iCjyktlnmhnbo7p4q4rct0rrov4xa3bncsdseqfngihdi7j2jCkxlsmmnioepcqdriszvuee7faabrcwdxevfrgnhhicj7k3kClwmrnmojphqhrmt2ychsbia5bxd1e1eCfygshmigjbk7l1lzmtnookphqirsv7naibhgdlc9dfeef9g3gAhtimjgkal3lAmtnnohpdqgswmtiqimipi5fqe7eAfrghh7hCitjlkdl4lAmrnioap6qrl5ifigiuj5jgjbhwg3gfgBhniaiCjrkgl5lxmmn9nBotj3hthCidiAjik0khkqk4hDhwi5iqj9jykjl4ltmcmwmxh8gxhahvidj1jskfl0lnm2m4k8j6j9jok2kml2lklxl1fefvgfh1hriej5jBkrlgm5mxnko0mgkik7kdkpkBl1j0dieofgg6gzhpifjak3kAlsmknco4p0pAollhkukrkmh5bgdeedf8g1gxhpihjek9l3lAmunookphqlrBqrlwkofB97c3dae8f4fDgxhqikjikel8m3mBnxotptqvs3u7s6gD6mavc5d8e7f3fDgyhtin","jmkgl8m1mynsonplqlrsthBb1y9sbhcodoemfhgbh4hBitjrkklcm4mBnvoqpnqnrAw9m7ai99bictduerfmggh8i1ixjuknlem6mCnvoppmqrtrnciphnc8bdcAdDeAftgmhei6iBjykplfm6mAnsolpjrlm1ioilimhCekdaeef9g0gvhmicj2jCkrlfm4mwnlodpmk6i4iainiAj4izguf5fughh4hwikj8k2kslelDmon9nsi5hehsi6iqj5jojDk4j1gCh4hni6iujgk7ktlblwm9lAgeghgChki4isjdjBkkl0lfl9iBigiqj4jpkcktl5lfk2ekffg3guhhi4ivjjk7kylkm5msn4lajqjpjBkjkrkuhDcpe9f4fzgphfi4iyjokfl4lxmmnco3oBnkkukekskhgdamd2e4eDfwgnhfi6iBjtkllcm3mznrolpkqxpvlil9fu8abyd3e1eBfvgohgi8j0jykqliman3nBowpvqCsxs2q25aamc0d3e2eCfwgqhjibj3jCkulmmfn9o3oDpCr1shvhd37sasc4d7e6f2fAguhnifj7k2kylqmjndo7p3q2r5snxzhAb3acc7deedf8g2gzhrijjbk5kBltmlneo8p4q2rbuznfihhrdeccdpeofigah2hxiojgk8kDlummndo6p1q3snmwisiqiviffpe8f2fxgnhci1iujlkbl1lumknao1oAqkl6ifiiixj8jkjjhzg1ghh0hpibiCjqkel1lsmfn2nuopj3hui0igiCjkk1kjktk8hAhui5ipj8jwkhl1lpm7msmvh9gAhdhyigj3jtkfkDlmm1m7k4j1j6jlk0kjkDlhlvl0fhfAglh6hvihj7jBkpldm1msnfo0mfkak1k9kmkzl1iDdnewfogdh1huiijbk3kxlnmen5nAovpzopl7knkoklh4bodqeofhg9gDhuikjfk8kDlvmnngo9p6q9rwqBlmkkfx9icidnekfeg7gDhvimjikcl4lBmtnnoipfqgrrtAsrgC6Ab9cmdmejfeg8h1hxip","jmkel5lzmqnjocp7q6rasBAb2ya8bzcDdCexfqgjhai0ivjqkhl8lCmtnloepaq8rjvvm69B9nbyd3e3eCfvgnhei4izjukklam0munloep9qdtengithvbCbld8eaf5fBgshji8iCjxkmlbm0mtnjobp8rbm3ipioiri7ehdeemfgg7gBhpiej3jBkolblCmqneo4pfk7i5iciqiDj9j2gvf5fygmh8hzilj9k1kqlalzmjn3nni7hhhui9isj7jqk2k8j5gAh5hpi7ivjfk5kql8lsm5lxghgmh2hoi7ivjejCkkl0lflcixieipj3jnkakrl3ldk0eqfmg9gzhli7ixjkk6kwlhm1mpn4l8jkjljykfkpkthCcxejfdg3gwhki8iAjpkdl1ltmhn6nBoznlkmk8knkfgbaydfeff9g0guhki9iCjtkjl9lCmsnjobpaqspBl9l3fq8pcadhedf7fDguhlibj1jxkolem4mznrolpiqosmserk5wb1cgdheef8g1gwhniej5jBkrlim9n0nxorpoqqrDuDbp86b6cjdleifcg5gAhriij8k0kvlmmdn4nBovpsqts4xdi2avancldreofigah1hviljck4kylomfn6nCowpsqzuknjimhAd8chdzeyfqghh7hAiqjgk7kAlpmfn5nAoupusbmyiuiuiBinfoeaf8fDgshgi4iwjkk9kBlpmdn2nwoqqcl7igikizjbjojphBg1gkh4hsidiDjpkckClomamAnnojj5hwi2iij0jmk2kkkvkchxhui5ipj7jvkekCllm3mnmshch0hhhBijj4jukekClkm0m9k0iBj3jjjCkhkAlflskCfmg2gqhahzijj8jAkolalBmnnbo0mek3jAk6kjkxl0iCduf1fvgjh7hyiljck2kvlkm8mCntonpvoskCkiklkkh2bydBeyfqggh5hyinjfk7kBlqmhn8o0ozpBror7lekgft9vcwdAevfogfh5hzipjjkal1lvmmneo7p2q2rbtmt8gD7ebqcBdzevfoggh7hBis","jmkcl1lumknao2oApwqysiyC47arcbdde9f3fzgphfi4ixjqkfl4lxmnndo4oCpyr3vdm29j9Ccadgeef8fDgthii7iAjtkil6lzmnndo4oBpDt0niixhBbvbudkelfeg5gyhnibj0jwkkl7lzmmnbo1oBr0m5iqiriwieeedjeufogdh1htigj4jAkml8lxmkn6nAp7k9i7ieisj2jdj8gvf7fDgqhchBinj9jDknl7lumemBniiahkhxibiuj9jsk3kbj7gAh7hri8ivjfk3kol5lpm1lugmgqh6hsiaixjfjCkjkDlfldivicioj2jmk7kol0lbjCewftgfh0hpiaizjkk6kvlflCmmn4l6jgjijvkcknkrhAd2esflgagBhoibiBjpkckDlpmcn0nvownmkgk4kjkdgab6dreqfig7gAhoicj0jtkhl5lxmmnbo3p0qkq2l3kCfp91codteofgg7gAhpiej3jxkmlalDmsnjobp6qasasot36gbicvduepfig9gDhsihj6jAkplem3mxnoogpcqbrlula28obocydxetflgch2hvikj9jDkslhm6mAnrokpfqerrwti7alazczdDeyfqghh6hzinjck2kvlkm9mCntolpgqlu4nkiqi2d3cpe5f2fygnhci0isjgk5kxllm9mCnrojpirDmziwixj1itfnedfeg5gxhki6ixjkk8kyllm8mznoohq3l9iiimiCjejrjthDg1gnh7huieiDjpkakzlkm5mungodj7hyi5ilj2jnk3klkxkehwhui6iqj7jukckzlhlDmjmnhfh4hki0ilj6jukekBlilCm9jCiyj2jhjAkfkylclpkzfrg8gvhfhCimj9jAkml8lxmjn6nCmejBjwk3khkvkCiAdCf9fDgphchBinjdk1ktlgm4mwnlofpqovkvkdkikjh0c5e8f4fygnhahCipjgk5kylmmbn0nvoopprfrel8kcfra5d6e8f1fwgmhahDirjjk9kClrmgn6nBovptqzt7tqh37wc2dbe7f1fwgmhci1iu","jmkbkClqmen3nxoppjqjs1xf5ub4cqdqekfcg2gvhji7iyjqkel1lsmgn5nzorpmqsuylA93afcodteofgg6gzhniaiBjtkgl3lumhn5nzorprspnjiAi1bqc1dveufmgbgDhriej1jwkil4lumhn4nxosqtm5isitiAijebdpeCfugjh6hwiij5jzkkl4ltmen0ntoDkbi9igiuj4jgjcgvfag4guhfi0ioj9jCkll4lqm9mwncidhnhAieiwjbjtk5kdj9gAh9hsiaiwjek1kml2lllClqgqgvhahvidiyjgjCkjkClfleiuicioj1jlk5kmkCl8jzeDfzglh5htidiBjlk5ktlclzmjn2l5jdjfjtkaklkphzdbeBftggh2hsidiDjpkbkBlmm8mynoornnkbk0kfkbg9bjdCezfqgeh1hsifj1jtkgl2ltmgn4nzovqcq6kCkAfp9icBe1eyfpgeh2htigj4jwkkl7lymmnbo2ozpBrBsuuj72byd5e2ezfqggh4hwijj7jzknlalCmqngo7p0pBr5u38q92c0d8e5eCftgjh7hzimjajCkqldm1mtnjoap3q0rbw3i9afb8d8eaf3fygnhbhCipjdk1ktlgm3mvnkobp4q8trnkiui7cDcxeefag1gthgi3itjgk4kulhm4mvnjoap7rqmAiyizj5iyfmeiflgbgBhni8iyjkk6kwlhm3mtngo8pylaikioj0jgjujwi0g3gqhahxigj0jok8kwlgm0monao6jahBi7inj4jok4klkxkfhvhui7iqj7jtkbkwlelzmemjhjh7hoi3inj7jvkdkzlhlAm9jAiwj0jgjykdkvl9lmkwfxgdgAhji1iojajAkll5lumfn1nzmejxjtk1kfktkAiye6fgg5gvhgi1ipjdk0krldlDmqnfo7pkoykqk9kgkhh0cgehfcg1gshfi1irjgk4kvlim6mynnofper4rjl4k9fqakdieifag0gshfi2itjjk8kzlmmamDntolpgqlsuu2h98bchdneifag0gthhi4iv","jmk9kzllm8mAnoofp8q6rpvo7lbkcDdBeuflg9gBhoiaiAjpkckClombmCnqohpaqfuflt8vavcCe0eyfogdh0hriciCjskel0lqmcmCnrohpgsbnjiDi3bocce2eDftghh4huigj2jvkgl1lqmbmBnpojqim6iuiviDineadwf5fBgohahzikj5jykil1lpm9mynmovkdibiiiwj6jijfgvfeg8gyhii2iqj9jBkjl1lnm4mqn7ighqhDigiyjcjuk6kejagBhbhuibiwjek0kkkDlilylmgvgzhehyifiAjhjCkjkBlelditibioj1jkk4kkkAl6jwf6g1gqhahwifiCjlk5kslalwmfn0l4jajejsk8kjknhydlf5fAgmh7hwigj0jpkakyljm3mtniomnok7jCkck9g8bve8f4fxgkh6hwihj2jtkfl0lpmbmCnromq3q8kykyfp9ydaecf3fxgkh7hxijj5jwkil4lumhn4nxoppprnsxvq7uc8diedf4fygmh9hzilj7jzkll7lxmkn8nCotppqutp7j9kcfdkegf7fBgphchCiojajCkolalAmnnbo1owprqBvfibacbmdkekfcg1gshfi1irjdk0kqlclCmpnco2oxpztbnkixibcBd2enfig7gyhki5iujgk3ksldlDmpnco1oBremBiAiBj7iCflenfrggh2hqibizjkk5ktldlCmnn9o0polbimiqj1jhjvjzi1g5guhdhzihj0jok7kuldlzmjn4nDjdhDi9ipj5jpk4klkykghwhvi8iqj7jsk9kulblvmamehnhbhri6ipj8jvkdkylflym8jziviDjfjxkbktl6ljktfCgjh1hmi4iqjbjAkjl3lrmbmBnvmejujrjDkdkrkyiweefngbgAhki4irjek0kplalzmln8o0pdozkmk6kekfgDcreqfkg8gyhji4itjhk3ktlfm1msngo6p3qxrll2k6fqaydtesfig7gxhji5ivjkk7kxlim5mwnlobp5q7seuehg8ucudzesfjg7gyhli7ix","jmk8kxlim3mtnho6oBpxratu9fbzdce8eDfsggh2hriciBjpkbkzlkm6mwnjo8oDq3tBlk8lb6daeaf3fwgjh5huifj0jskdkBlmm7mwnjo8p6rBnij1i5bocnebf7fAgnh9hxiij2jukfkClmm6mvnhoaq8m6iwixj1ipe9dDfcg3gthehCimj6jxkgkDllm4msnfonkeieikiyj8jkjigvfigdgChmi4irjajAkhkCljm0mln1ijhti1iiiAjdjvk6kfjbgDhdhwicixjejDkikBlfluligAgDhihBihiBjijCkikAlclditicioj1jkk2kikyl3jufdg7gvhehAihiDjmk4kql8ltmcmBl4j9jcjqk6khklhxdufcg2gshchziij1jpk9kwlgm0mondohnok4jzk9k7g9c3ehfcg0gqhbhzijj3jtkdkBlmm7mwnkoepyq8kwkyfraadlelfcg0gqhbhAilj6jvkhl1lqmbmCnqogperasxwm8hcmdtenfdg1grhdhCinj8jykjl4ltmfn1ntokpeqgta6n9zctdvepfgg4guhgi1iqjbjBkml7lwmin4nwompgqnusibacbzdvetfjg7gyhji4isjejDkol9lymjn5nxooposzniiAidcBdbevfpgdgChni8iwjgk2kqlalymjn5nxosr2mAiCiDjaj1flesfwglh5htidiAjkk4krlalxmhn3nxpflcioisj3jjjxjAi1g8gxhghBijj1jnk6ksl9lvmemCnwjfi2ibirj6jpk4klkxkghwhxi9irj7jrk8ksl8lrm6m9hrhfhui8irj9jvkckxldlwm6jyiuiDjejwk9krl4lgkqg4goh5hqi7isjcjzkil1lnm7mwnrmejrjpjBkbkpkvivemfughh1hoi6itjfjDknl7lvmgn2nxp6oAkkk4kckdgDcBezfsgegDhni7iujhk3krlclAmmn9nCoyqmrll0k4frb8dDeBfqgdgChni8iwjkk5kulfm0mqndo2ozpzrDuohp98d2e6eBfqgdgDhpiaiy","jmk7kvlelDmonanBospmqBrzbac8dnehf8fzglh6hvieiCjpk9kxlhm1mqncnDoupwtjla8dbldlekfbfCgoh9hxihj1jskbkzlim2mqnco0oAronij3i5bqcxekfeg2gshdhAikj3jukdkAlim2mpnbo2pCm6iyizj4ireae6fig8gyhhi1inj6jwkekAlim0mnn9ogkgigimiAjajmjjgwfmghh2hoi6isjajzkfkAlglAmhmzimhwi3ikiBjejwk7kfjbh1hfhyieiyjejCkgkzlclrleh1h4hli0ijiDjjjCkhkzlblbiuicioj1jjk1khkwl1jsfjgcgAhhhDikj1jmk4kpl6lrm9myl4j8jbjpk4kgkjhxdDfjg8gxhghCikj2jpk8kvldlAmkn7obnok3jxk7k5g9cfeqfkg6gvhfhCilj4jskckzlim2mrneo6ppq7kvkzfuapdveufjg6gvhghDinj6jvkfkDlmm7mwnio8p4qBsvx595cye0ewfkg7gxhhi1ipj9jykil1lpmamznmobp3q4sA60a9d1e2eyfngagzhki4irjbjAkkl4lsmcmCnpodp5qbu0iaaec8e1eBfrgdgChni6iujejDkml6ltmemDnqofpesknfiCiecCdkeDfvgih3hriaixjhk1kol7lumemDnpojqumAj0j1jcj2fleyfCgph9hwieiBjkk3kpl7ltmcmBnqp6lciqitj4jkjyjBi1gbgAhihDikj1jnk4kpl6lsm9mxnqjhi4idisj7jqk4klkxkfhyhyiaisj7jqk6kql5lom1m4hvhihxiaitjajvkbkvlblum4jyiuiCjdjvk8kpl2ldkngagsh9hti9iujdjzkhkDllm3msnnmdjqjnjzk9knktitetfAgmh5hri9ivjfjDkml4lsmbmBnroDozkik1kakbgDd7f3fygkh3hri9iwjhk2kpl9lwmhn3nvopqcrjl0k2frble9f5fxgjh3hriaiyjkk4kslclAmln7nyopporouwhz9qddeff6fxgjh4hsiciA","jmk6ktlblzmin3nuojpbqpq2d3ckdyeqffg2grhahyigiDjpk8kvlelBmkn5nwolplt3l088bzdwetfig4gthdhAijj1jrkakwlflCmln6nwosrcngj5i5btd4esflg8gxhghDilj4jukckxlflBmkn5nzpsm5iAiBj5iseceefogdgChli3ipj7jwkdkylflAmin3o8khiiioiBjbjnjkgwfqglh5hri8itjajykekyldlxmcmuiphzi6imiCjfjwk7kfjbh3hihAifiyjejBkfkwlalolbh5h7hoi3ilj0jjjCkhkylalaividipj1jjk0kfkukCjpfqghh0hli1ilj2jmk3kol4lom6mvl3j7jajok2kekhhxe7fqgegBhji1imj3jqk7ktlalwmgn2o5nnk1jwk5k3gacqeyfrgcgAhji1inj5jskbkxlflCmmn8nDphq4kukCfxaDe1eDfqgcgAhji2ipj7jvkekAljm2mqnco0ozqpsrxe9yd5eaf0frgdgBhli4irj9jxkgkDlmm5mtnfo3oxpwso5valddecf2fuggh0hni6itjcjAkil1lom8mwnio5ozq0tbi7aickeaf5fxgjh3hqi9ivjejCkkl3lqm9mxnjo6p4s6ncj0ifd1dsf6fBgnh7huiciyjhk0kml4lqm9mxniobqjmzj2j3jdj4fmf0g3gthdhzigiCjjk2knl4lqm8mvnjoClcisivj5jljzjCi2gegDhli1ilj2jnk3kol4lom5msnjjki7ifiuj8jqk4kkkwkehzhzibisj7jqk5kol2lllCm0hyhlhzidiujbjvkbkul9lrm2jyiuiCjdjuk7knkDlakkgfgxhchwibivjdjzkgkBlim0monjmdjpjmjyk8klkriseBg2grh9huibiwjfjCkkl2lom7mwnlovoxkhk0k8k9h0dhfag0gph8huicixjik1kol6ltmcmBnoohq1rgl0k0ftbxehfdfDgoh7huidizjkk4kql9lwmgn1nrogpdrauBi5a2doeofdg0gph8hvieiB","jmk5krl8lvmemCnnoap2qeohescve3ezfmg7gvhehBiij0jpk7ktlblxmgmDnpocpcsrks85c7e2eBfpgagyhhhDikj2jrk9kulclymgn0npokr0nfj7i4byddeAfsgdgBhki1inj5jtkakvlclymfmDntpjm5iCiCj7iteeekfugih2hoi5iqj7jvkckwlclwmdmCo1kiikipiCjcjojlgxfvgph9huiaiujajykdkvlaltm8mpishBi8inj0jgjwk7kejah6hkhCigizjejAkdkvl7lkl7h9hbhri5inj1jkjCkgkxl8l8ivieipj1jijCkekskAjnfwgmh4hoi4inj3jnk3kml2lmm3msl3j7jajnk1kdkghxeffwgjh1hni3ioj4jqk7krl8ltmcmCo0nlk1juk4k1gbcAf1fxghh0hmi4ipj6jskakvldlzmhn2nwp8q1kul1fAbdeaf6fxghh0hni5iqj8jvkdkylglCmln6nxoqqesmx8amdgejf8fygih2hoi6isjajxkfkAlim1mon9nzoopmse5BavdnelfafAglh4hri9iujcjzkhkDllm3mrnbnBoqptsni4ancvejfcfDgoh7htibiwjejBkjl0lmm5msncnDozrwn9j1ifd4dBfdg3gshahwieizjhjDkkl1lnm5msnco4q9myj4j4jfj4fof5g7gxhghBiiiCjjk1kll2lmm4mqndoulcitiwj7jmjzjCi2ghh2hni3inj2jmk2kml1llm1mnndjmi9ihivj9jrk4kkkvkehBhBicitj7jpk4kml0lilylAhChphCieiwjbjvkaktl7lplDjziviCjdjtk5kmkBl8khgkgBhghzieiwjejzkfkzlflAmknemcjojljxk7kkkpirf4g7gwhdhxidixjgjCkjl0llm3mrnfopovkgjCk7k7h0dqfgg6guhbhxieizjik0kml4lpm8mwnho9pwrbl1jCfuc5epfkg5gthbhxifiAjkk3kpl6lsmbmznko8p3qCv0ihaidxexfkg6gthchyigiC","jmk4kpl6lrm9mwngo3oxq4n3g2d1ecf2ftgdgAhihDikj1jpk6krl8ltmbmynio5p3sckf84cjebf4fvgfgChki1imj3jrk8ksl9lumcmynjocqtndj9i3c0dnf3fygih1hni4ioj5jtk9ktl9lumbmynnpam4iDiDj8iteherfzgnh5hri7irj8jvkakul9ltm9mxnzkjimirj0jdjpjlgyfzgthchwicivjbjxkbkul8lqm4mkiui0iaipj1jhjxk7kejah8hmi0iiiAjejzkcktl5lil4hdhehui7ipj2jkjCkfkwl6l7ixifiqj1jijBkckqkyjmfBgqh8hri6ipj4jnk2kll0ljm0mol3j7j9jnk0kbkehxenfBgoh5hqi6ipj5jqk6kql6lqm8mxnznjk1jtk2jDgdd6f8fDgmh4hpi6iqj7jsk9ktlalvmdmBnqp1pBkvl5g0bpeifdfDgmh4hqi7isj9jukbkwldlzmhn0nqoiq4sgwvbadperffg0gnh6hri9itjajwkdkylflBmjn3nsogpcs56eb0dxetfhg2gqh8huibiwjdjzkgkAlilDmmn5nuoipkrzi0atd1erfjg5gshahwidiyjfjAkhkCljm1mnn6nworrkn5j3ied8e4fjg8gwhehzigiAjhjCkjkDlkm1mnn6nBpDmwj6j5jgj4fqfagcgBhjhDijiDjjk0kkkDljm0mln8omlciviyj8jmjAjCi2glh5hqi5ioj3jmk1kkkDlilBmjn8jnibijixjajrk4kjkukchChDidiuj7jpk3kkkClflvlwi1hri0igixjcjvk9krl5lnlBjziviCjcjsk4kkkzl5kfgph1hjhBifiyjejykekxldlxmgnambjojkjwk5kikniqfagcgAhghAifizjgjBkikClim0mmnaoioskgjBk6k6h1dzfmgbgyhfhAigiAjik0kll1lmm4mrnbo2pmr5l2jAfwcgexfqgbgxhfhAihiBjkk2knl4lpm7muneo1oyqqv1iuaxe2f0frgbgyhghBiiiD","jmk3knl3lom5mrnanAoopzlAh9daelf9fzgih0hli2imj2jpk5kpl5lqm7mtncnCozrBk285cuejfbfBgkh2hni4ioj4jqk7krl7lrm8mtndo5qinbjai1c6dvfafDgnh5hqi6iqj6jsk8krl7lrm7mtnhp2m3j1j1j9isekexg0grh9hti9itj8juk9ksl7lqm5mtntkjioisj1jejqjlgAfDgwhfhyidiwjbjwkaksl5lnm1mfixi2iciqj2jhjxk7kdj9hbhoi1ijiAjejykbkrl3lfl1hhhihxi9iqj3jkjCkfkvl5l5iyigirj2jijBkbkpkwjkg3guhbhui8iqj4jnk2kkkClhlBmll2j7j9jmjDkakchxeug2gsh9hti8irj6jqk5kol4lnm4mtntnhk1jsk1jCgedffeg4grh8hsi8isj7jsk8ksl8lsm9mwnkoxpwkwlag5bBepfkg4grh8hti9itj9jukakulblvmdmznkobpys9w7bBdyezflg5gshahuibivjbjwkckwldlxmfmCnmo9p3rC6Cb7e2eAfng7guhchwidixjdjykekylflzmhn0nooapbr8hzaAdbeyfpgagwhehyifizjfjAkgkAlglBmin1npokr8n0j4idddecfpgdgAhhhBihiBjhjCkhkBlhlBmin1nvpumvj7j6jhj4fsfgggh1hmi1ilj0jjjDkikBlglAmhn3oflcixizj8jnjAjCi3goh8hsi7ipj3jmk1kjkBlflymfn2jpidikiyjbjrk3kiktkbi0i0ieiuj7jpk2kjkAlclrlsi4hui2iiiyjdjvk9kql4lllyjAiwiCjcjsk3kjkxl3kcguh4hmi0ihizjfjykdkwlblumdn6m9jojjjvk4khkliqfgggh0hjhCihiAjhjBkgkAlglAmin5ocopkhjAk4k4h2e3fsgggChihCiiiBjjjDkjkDljm0mmn6nzpeqDl4jzfycrf0fwgggBhihCiiiCjkk1kll1lmm3mpn8nyoqqfv0j3b8eaf7fxgggChji0ikj0","jmk2kml1llm1mnn5ntohprkCi7diesfgg0gmh4hoi4inj3jok4kol3lnm3mon6nvorrojq88d0erfhg2gph6hqi6ipj4jqk6kpl4lom4mpn7nDq8n8jbhDccdDfgg4grh8hsi8irj6jsk7kql5lom3moncoym2j2j2jaiseoeDg5gvhchwibiuj9juk8kql4lnm2monnkkipiuj2jfjqjlgBg3gAhhhAifixjbjwk9kql3lklBmbizi5ieisj3jijxk6kdj9hdhqi3ikiBjejykakpl0lckChkhlhzibirj4jljCkekul3l3izihirj2jijAkaknkujjg8gyhehwiaisj5jnk1kjkBlflymil2j8j9jmjCk9kahxeBg7gwhchviaisj7jqk5knl2llm1mpnonek1jrk0jAggdofkg9gvhbhviaitj8jsk7kql5lpm5msnfoqprkxlhg9c8ewfqgagvhchwibiujajuk9ktl8lsm9muneo4pps2vhcne2f2frgbgwhdhxidiwjbjwkbkvlalumbmxngo2oyrv7sbeebf3ftgcgyhfhzieiyjdjykdkwlclwmdmynio3p3qmhsb3dkf1fvgfgAhhhBigiAjfjzkfkyldlxmemznjodqBmAj5icdiejfughh0hki0ijiCjhjBkgkzlelymemAnpplmtj9j7jij4fvflgkh4hoi3imj0jjjCkhkzlelxmdmCo8lciziAj9jnjAjBi3grhbhui8iqj4jmk0khkzldlvmbmBjqifimizjbjrk3kikskai2i2ifivj7jok1kikylalolpi7hxi5ikizjdjvk8kpl2ljlwjAiwiDjcjrk2khkvl0kagyh8hpi2ijiAjfjykckul9lsm9n2m8jojjjuk3kfkkipfmglh3hmi1ijiBjhjAkfkyldlxmen0o6olkhjzk3k3h3ebfxglh2hli0ijiCjjjDkikBlhlBmin1ntp6qxl6jyfBcBf6fCgkh1hli1ikiDjlk1kkkDljlDmkn3nsoiq5uBjjbleifefDglh2hmi2ilj1","jmk2kkkDlilCmin0nno9pjk6iDdqeAfmg5grh7hri6ipj3jok4kml1lklDmkn1npokrbja8cdaeyfng7gth9hti8iqj5jqk5knl2llm0mkn2nxpDn6jchAcje7flg9gvhbhviaisj7jsk6kol2llm0mkn7orm1j4j3jbiresf5gagyhfhyicivj9juk7kpl2lklCmknhkkirivj3jfjrjkgCg7gDhkhCigiyjbjvk8kpl1lilym7iBi7ifitj4jijxk6kcj8hghsi5iliBjejxk9kokClakzhohnhBiditj5jljBkdksl2l1iAiiisj2jhjzk9kmksjhgdgChhhzicitj6jnk1kikzldlvmfl1j8j9jljBk8k9hyf3gcgAhfhyicitj7jqk4kml0lilCmlnknck1jrjDjzghdwfpgegzhfhyiciuj9jsk6kpl3lmm2mnnaojpmkylogecjeDfvgegzhfhyidivjajuk8krl6lpm5mqn9nBpgryuod8eaf8fxgfgAhghzieixjcjvkaktl8lrm7msnanzorro8lbleifafzghgChihBigizjejxkckvlaltm9muncnBozpBhlbbdtf8fAgjh0hkhDiiiBjfjzkekwlblumamvneo6qqmvj6ibdneqfzgmh3hni2ikiDjhjAkfkxlblumamvnkpdmsjaj8jij4fxfpgoh7hri5inj1jjjCkgkxlblum9mxo2lbiAiBjajojAjBi4guhehwiairj4jmjDkgkxlalsm7mwjsihiniAjcjsk3khkrk9i4i3ihiwj8jok0kgkwl8lmlliahzi7iliAjejvk8kol0lhltjBixiDjcjrk1kgkukCk8gChbhri4ikiBjfjykbktl7lpm6mCm7jpjijuk2kekiipfsgph7hpi3ikiCjhjAkekxlblumbmzo0ohkijyk2k1h4eifCgph5hoi3iliDjjjCkhkzlelymemAnooCqql9jxfDd6fcg3gph5hoi3imj0jlk0kjkBlglAmgmCnmobpzuxjzbyepfkg4gph6hpi4inj1","jmk1kjkBlglzmemznho3pcjljodxf2fsgagvhahti8iqj4jok3klkDlhlAmgmAnjoeqCiy8hdif0ftgcgxhchvi9irj6jqk4kml0lilBmgmBnspun3jdhycqeefrgdgzhehxibitj7jsk5knl0lilAmgn2okm0j5j4jcirewfagegChihAieiwj9jtk6knl0lhlzmgnckkitiwj3jgjrjkh0gbh2hmi0iiiyjcjvk7knkDlflvm3iDi9ihiuj4jjjxk6kbj8hihui6imiCjejxk8knkBl7kxhrhqhDieiuj5jljBkdkrl0kDiBijitj2jhjyk8kkkqjgghh1hkhBieiuj7jok1khkylbltmbl1j9j9jljAk7k8hyf9ggh0hihAidivj8jqk3klkClglzmhnfn9k2jqjCjygje0fugigDhihAieivj9jsk6knl1lklDmjn5odpgkzlwgjctf5fBgjgDhihAifiwjbjtk8kql4lmm1mmn4nvp8rqtsdvehfefCgkh0hjhCigiyjcjvk9krl5lom3mon5ntokrh9hbsepfgg0glh2hli0iiiAjejxkbktl7lqm5mpn7nvospehdbjdBfeg1gnh4hni1ijiBjgjykdkul9lrm6mqn8o0qgmqj7iadtewg0gqh6hpi4imiDjhjAkekvl9lrm6mrnfp5mqjbj9jjj3fAfugshahti7ioj2jjjBkekwl9lrm5mtnAlbiBiCjbjojAjAi4gyhghyibisj4jljCkfkvl8lpm4msjtijipiBjcjsk3kgkqk8i6i5iiiwj8jok0kfkvl6ljliichCi8imiBjejvk7knkDlflrjBiyiDjcjqk1kfkskAk6h2hehui6imiCjgjxkbkrl5lnm3mym5jpjijtk2kdkgipfxgthahsi5imiDjhjAkdkvl9lrm7mvnzodkijxk1k0h5epg3gth9hri5imj0jjjCkgkylclvmamwniovqjlbjwg2dffhg8gth8hri5inj1jljDkikAlelxmcmxngo5pruskbc7evfqg9gth9hsi6ioj2","jmk0kikzldlvmamuncnBp5j1k4e0f8fxgfgzhehwiairj5jok2kkkBlflxmcmwneo7qqih8odqf6fygggAhfhxibitj6jqk3klkClglymcmxnmpmn1jehvcxelfwgigChhhzidiuj8jrk5klkClglxmcmCoelCj6j5jciqeAfggih1hkhCigixjajtk5kmkClflwmdn7kliuixj4jhjrjjh2gfh5hpi2ijizjcjuk6kmkBldlslDj0ibiiivj5jjjxk5kaj7hlhwi8iniDjejwk7klkzl5kuhuhti1igivj6jljBkckqkDkBiDikitj3jhjyk7kjkojfgmh5hnhDifivj7jok0kgkwl9lrm8l0jaj9jkjzk6k6hzffgkh3hlhCifiwj8jqk3kkkAlelwmenan6k2jqjCjxgle8fzgmh2hkhCifiwjajrk5kml0lhlAmgn0o7pbkAm2gpcCfag2gnh2hlhDigixjbjtk7kol2lklCmimDnqp0rjsxeeeofkg3goh3hmi0iiizjdjvk8kql3llm0mjn0nnodraacbzewfmg5gqh5hoi2ijiBjejwkakrl5lnm2mln2npolovh3bqe5fjg6grh7hpi3iliCjgjykcktl6lom3mmn3nzq7mkj7i9dyeCg5gth9hsi5inj0jijzkdkul7lpm3mnnaoBmojcjajjj3fDfzgvhdhvi9ipj2jjjBkdkul7lom2mpnulaiDiDjbjpjAjzi5gBhihAiditj5jljCkekul6lmm0mnjuiliqiCjdjsk2kgkpk6i8i6ijixj8jojDkektl4lglfifi0iaioiCjfjvk6kmkBldlojCizj0jcjqk0kekrkyk5h6hhhwi8iniDjgjxkakql3lkm0mum3jqjijsk1kckfiofCgwhdhui7inj0jijzkcktl7lpm4mrnto9kjjxk0jDh7evg7gxhchti7ioj0jjjBkfkwlalsm7mrndooqclejvg4dnfngcgxhbhti7ioj2jljDkgkylclum9mtnbnDpjulkscjeCfvgdgxhchui8ipj3","jmk0khkylbltm7mqn7nvoDirkie6fefCgjgChghyibisj5jok1kikzlclum8msn9o2qei08vdyfcfDgkh0hihAidiuj7jqk3kjkAldlvm9mtnhpemCjehsd0erfAgmh2hkhCifivj8jrk4kkkBldlum9myo7lBj8j6jdipf0fkglh4hni0ihixjajtk5klkAldltm9n2kliwiyj5jhjrjjh3gih7hri4ikiAjcjuk5klkAlblqlAj2idikiwj6jjjxk5k9j7hnhyi9ioiDjejwk6kkkxl3kshxhvi3ihiwj7jmjBkbkpkBkAj0imiuj3jhjxk6kikmjegqh8hpi1ihiwj8jok0kfkvl7lom5l0jaj9jkjzk5k5hzfkgoh6hoi0ihixj9jqk2kjkzlcltmbn6n3k3jqjBjwgnefg0gqh5hni0ihixjajrk4klkClflxmcmAo2p5kBmcgud7fgg6grh6hni1iiiyjbjtk6knl0lhlzmemznloxrbs0ezeufpg8gsh7hpi2ijiAjdjvk8kol1ljlBmgmAnio7r2b5c3eCfrg9gth8hqi4iliBjejwk9kql3lklCmhmBnkofoagxbyecfogagvhahsi5imiDjgjykbkrl4lmlDmimDntpCmfj8i8e0f3g9gxhchui7ioj1jijzkcksl5lmm0mjn5oummjdjajjj2g2fDgyhghxiaiqj3jjjAkcksl5lllDmlnplaj0j0jcjpjAjzi5h0hlhCieiuj5jljBkdksl4lklBmjjviniriDjdjsk2kfknk5i9i8ikiyj8jnjCkdksl2lelcihi2icipiDjfjvk6klkAlblmjCiAj0jcjqjDkdkpkwk3h9hjhyi9ioj0jgjxk9kpl1lilCmrm2jqjijsk0kbkdiog3gAhghwi9ioj0jijzkcksl5lmm1monpo5kkjwjDjBh8eCgbgAhfhwi8ipj1jjjBkekul7lpm3mnn9oiq5lhjvg7dvfsgggAhehwi9iqj2jljCkfkwl9lrm5mpn6nxpbuel5cvf3fAghgBhfhxiairj4","jmjDkgkwl9lqm4mmn2nqoxihksecfjg3gnh1hjhAiditj6jok1khkylalrm5mon5nAq3hn90e1fhg3goh3hlhCieivj7jpk2kikzlblsm5mpndp6mzjehod7exg1gph5hmhDigiwj9jrk3kjkzlblsm6muo1lAj9j6jdiof4fpgph7hpi2iiiyjajsk4kjkzlalrm6mBklixizj6jhjrjih5gmhahti5iliBjcjuk5kjkyl8lnlxj4ieilixj6jkjxk5k9j7hphAiaipj0jejvk5kjkwl1kqhzhxi5ijixj7jmjBkbkokAkyj1inivj3jhjxk5khkljdguhahsi3iiixj8jojDkfkul5lmm3kDjbj9jkjyk4k4hAfqgrh9hqi2iiiyj9jqk2kikxlalrm8n2n1k4jpjBjvgpelg4guh8hqi2iiiyjbjrk4kkkAldlum9mwnAp0kDmngzdgflgagvh9hqi3ijizjcjtk5kmkClflwmbmvngorr4r9ffeAfugcgvhahri4ikiBjdjuk7knl0lglymcmvndo1qybAcbf4fwgegxhbhti5imiCjfjwk8kpl1lilzmemxnfo9nugmc1eiftgegyhdhui7inj0jgjxkakql2ljlAmemznoptmaj8i6e5f9gdgAhfhwi9ipj1jijykbkrl3ljlBmfn1oomkjejbjkj1g4g3gBhihzicirj3jjjAkbkrl3ljlAminjl9j1j1jcjpjAjyi6h2hni0ifiuj6jljBkckrl2lhlzmfjwioisj0jejsk2kekmk4ibi9iliyj8jnjCkckql0lclaiji4idiqj0jfjvk5kkkzl9lkjCiAj0jcjpjDkckokvk1hchmhBibiqj0jhjxk8kol0lglzmnm0jrjijsjDkakciog8gDhihziaiqj1jijzkbkrl3lklCmknko1kljwjDjAh9f4gfgDhhhyiaiqj2jkjAkdktl6lnm0mkn4ocpClljvgadDfwgkh0hhhyiairj3jljCkekvl7lom2mln2nsp4u5lmd2f9g0glh0hihzibisj4","jmjDkfkvl7lnm1mjmCnlori9kAeifog7gqh4hmhCieiuj6jok0kgkwl8lpm2mkn0nvpwh699e7fmg8gsh6hni0igiwj8jpk1khkxl9lpm2mln9oDmwjfhldeeDg5gth8hpi1ihixj9jrk2kikxl9lpm3mqnAlzjaj7jdinf8fugshahri4ijizjbjsk3kikxl8lom3mxkliyiAj6jijrjhh7gphchvi7imiBjcjtk4kikwl6llluj5igimiyj7jkjxk4k8j6hshCiciqj0jfjvk4kikukDkohChzi7ikiyj8jmjAkaknkykwj2ioivj4jhjwk5kfkjjcgxhdhui5ijiyj9jojDkektl4lkm0kCjcjajkjyk3k2hBfvguhchsi4ijiyjajqk1khkwl8lpm5mCmCk4jpjAjugrerg8gxhbhsi4ikizjbjrk3kjkzlblsm6mtnvoyl0mzh1dofpgegyhchsi4ikiAjcjtk5klkBldlum7mrnbolqBqmfyf1fzgggzhchti6imiBjdjuk6kmkClelvm9mrn8nAqocnclf9fBgigAhehvi7iniDjfjwk8knkDlglxmamtnao4nbgac8eofygigChfhwi8ioj0jgjxk9kpl1lhlxmbmvnkplm4j9i5ebfegggDhhhyiaiqj2jijykakpl1lhlymcmBoimijfjbjkj1g7g7h0hkhBidisj4jjjzkbkql1lhlxmfnel8j3j2jdjpjzjxi7h5hpi1igivj6jljAkbkql0lflwmcjxiqiuj0jejsk1keklk3idibimizj9jnjBkbkpkClal7ili6ifirj1jgjuk5kjkxl7lhjDiBj1jcjpjCkbknktk0hfhohDidirj1jhjxk8knkClelxmklCjsjijrjDk9kbiogch2hlhBicirj2jijykakql1lilzmhnfnBkmjwjCjzhaf9gjh2hkhAicirj3jkjAkcksl4lklBmgn0o6pvlojugde6fAgoh3hkhAicisj4jljBkdktl5lmlDmhmBnnoCtAlDddfeg5gph3hkhBiditj5","jmjCkektl5lllCmfmyngomi4l1enftgbguh7hoi0igivj7jok0kfkvl6lmlDmgmAnqpmgv9jedfrgcgvh9hpi1ihiwj8jpk1kgkvl7lnlDmin4oxmtjfhhdkf4g9gwhahri3ijiyj9jrk2khkwl7lnm0mnnvlxjbj8jdimfcfygvhchti5iliAjbjsk3khkwl6lmm0mtkliAiBj7jijrjhh9gshfhxi8iniCjdjtk3khkvl5lilrj6iiioizj7jkjxk4k7j6huhDidirj1jfjuk4khktkBkmi0hBi9ilizj8jmjAkakmkxkvj3ipiwj4jhjwk4kekijcgBhghwi6ilizj9jojDkdkrl2lilBkCjcjajkjxk2k1hCfzgxhehvi6ilizjajqk1kgkvl6lmm2mzmzk5jpjAjtgtexgbgAhehui6iliAjbjrk3kikxl9lpm3mpnrotl2n7h6dvfugigBhehui6imiBjcjsk4kkkzlblrm4mnn7ofqupCgbf6fDgkgChfhvi7iniCjejuk5klkAlclsm6mon4nvqed7cvfeg1glgDhhhxi9ioj0jfjvk7kmkClelum7mpn6nDmyfCcfeufCgmh1hihyiaipj1jhjxk8knkDlflvm8mrnfpelDj9i3egfigkh2hkhAicirj2jijyk9kokDlflvm9myocmgjgjcjkj0gagah3hnhDieitj4jjjzkakokDlelvmcnal7j4j3jdjpjzjxi7h8hri3iiiwj6jljAkakokDldltm8jxirivj1jfjsk1kdkkk2ieicinizj9jnjBkakokAl8l5ini8igisj1jgjuk4kikwl6lfjDiCj1jcjpjCkaklkrjDhihri0ieisj2jhjwk7kmkBlclumhlAjsjijrjCk8k9ioggh5hnhDidisj2jijyk9kol0lglxmenbnxknjwjBjyhcfegmh5hmhCidisj3jkjAkbkql2lilzmdmAo1pplsjuggecg1grh6hmhCieitj4jljBkdksl4lklAmemxniowtqmednfjg9gth6hnhDieiuj5","jmjCkdksl3ljlzmcmunbogi1l4etfygfgxhahqi2ihiwj7jojDkektl4lklAmdmwnmpcgf9ueifwgggyhbhsi3iiixj8jpk0kfkul5lklBmfn1oqmqjfhedqf9gdgzhdhti5ikizjajqk1kgkul5lklBmjnqlwjcj9jeilfgfCgyhfhvi7imiAjbjsk2kgkul5lklCmpkliBiCj7jijrjghagvhhhziaioiCjdjtk3kgkul3lgloj8ijipiAj8jljxk3k6j6hwi1ieirj1jfjuk3kgkrkAkli3hDiainiAj9jmjAk9klkwktj4iqixj4jhjvk3kdkhjbh0hihyi8imiAjajojCkckql1lglzkBjdjajkjxk1k0hCg0gAhhhxi7imiAjbjqk0kfktl4lkm0mvmwk6jpjAjsgueDgfgDhhhwi7imiBjcjrk2khkwl7lnm0mmnmool3njhcdCfygmh0hhhxi8iniCjdjsk4kikyl9lpm1mkn3o9qnpggsfbg4goh1hihyi9ioiDjejuk5kkkzlalqm3mkn0nqq4dtd1fjg5gph2hjhziaipj0jfjvk6klkAlblrm4mln1nymhfqcmeAg2gph4hkhAibirj1jhjwk7kmkBlclsm5mnnbp7lxj9i2elfngnh5hmhCidisj3jijxk8knkCldlsm6muo6mfjhjcjkiDgdgeh5hpi1igiuj5jjjyk9knkClclsm9n5l7j5j4jejpjzjwi8hahti4ijixj7jljzk9knkBlblrm5jyisiwj2jfjsk1kckjk1igidioiAj9jnjAk9kmkzl6l2ioi9iiitj2jgjuk4kikvl4ldjDiDj2jcjojBk9kkkqjBhlhti2ifitj2jhjwk7klkzlalsmelzjtjijrjCk7k8iogkh7hpi0ifitj3jjjyk9knkClelumbn7ntkojvjAjxhdfjgqh8hpi0ifitj4jkjzkakpl0lglwmamwnApjlvjugjejg4guh8hpi0ifiuj5jljBkckrl2lhlymbmtndortfmudxfngdgwh9hpi1igivj6","jmjCkckrl1lhlwm9mqn7oahDl6ezfCgjgAhdhsi4iiixj7jojDkdksl3lilxmamtnip2g1a1enfAgjgBhehui5ikiyj9jpk0kektl3lilymbmBolmnjfhadwfegggChfhvi6ilizjajqk1kfktl3lilymgnllvjdj9jeikfkg2gBhhhxi8iniBjbjrk1kfktl3lhlzmlkliCiDj8jjjrjfhcgyhjhAibipiDjdjtk2kfksl1lellj9iliqiBj8jljxk3k5j6hyi2ifisj1jfjuk2kfkqkykji5i1icioiAj9jmjAk8kkkuksj5irixj5jhjvk2kckfjbh3hkhAi9iniAjajojCkckpkDlelwkAjejajjjwk1jDhDg4gDhjhyi9iniBjbjqk0keksl3lilBmsmtk7jpjAjrgwf4gih2hjhyi9iniCjcjrk2kgkvl5lllBmjniojl5nvhhe5fCgph3hjhyi9ioiCjdjsk3kikwl7lmlDmgmDo4qhoAh3fgg7grh4hkhziaipj0jejtk4kjkxl8lom0mhmAnmpxe9dcfng9gsh5hlhBiciqj1jgjvk5kkkzlalpm1mimCntm2fecsf1g6gth6hnhCidirj2jhjwk7klkAlblqm2mkn7p0lsj9i0eqfrgqh8hoi0ieitj3jijxk7kmkAlblqm3mro1mdjijdjkiCggghh8hri2ihivj5jjjyk8kmkAlblqm6n1l6j6j4jejqjzjvi9hdhvi6ikixj7jljzk9kmkAl9lpm2jyiuixj3jfjsk0kckik0ihifipiBj9jnjAk9klkxl4l0iqibijiuj3jgjuk4khkul3lbjDj0j2jcjojBk8kjkojAhohvi4ihiuj3jijwk6kkkyl9lqmblxjujijqjBk6k7iogohahsi2igiuj4jjjyk8kmkBlclsm8n3npkpjvjAjwhefogthbhri2igiuj4jkjzkakokDlelum7mtnvpdlzjugmeog8gyhbhri2igivj5jljAkbkpl0lflvm8mqn9omt4n4e3frgggzhchri2ihiwj6","jmjBkbkpl0lflum6mnn3o5hCl7f0g2gmgDhfhui5ikiyj8jojCkckrl1lglvm7mpneowfsaderg0gmh0hghwi6ilizj9jpjDkdkrl2lglvm9myofmkjeh6dCfigjh1hihxi8imiAjajqk0keksl2lglwmdngltjejajeijfog5gDhjhziaioiCjcjrk1keksl1lglxmikkiDiDj9jjjrjfhegBhlhCiciqj0jdjsk1kekrl0lcljjaimiriBj9jljxk2k4j6hAi4igitj2jfjuk2kekpkwkhi7i3idipiBjajnjzk8kkktkqj6isiyj5jhjvk2kckejah6hnhCibioiBjajojCkbkokCldlukzjfjbjjjwk0jCi0g8h2hlhAiaioiCjbjqk0kdkrl1lglzmpmrk7jpjAjqgyf9glh5hlhAiaioiCjcjrk1kfktl4ljlzmgneoel6o3hmecg1gsh6hlhAibipiDjdjsk2khkvl5lklAmdmznDqbojhhfkgbguh7hmhBiciqj0jfjtk4kikwl7lmlBmemwnipleqdofrgdgvh8hnhCidirj1jgjuk5kjkxl8lnlCmfmynplsf2cyf6gagwh9hpi0ieisj3jhjwk6kkkyl9lolDmhn4oxlnj9hDevfvgthahqi1igiuj4jijxk7klkzl9lom0monAmbjjjdjkiCgigkhahti4iiiwj5jjjyk7klkzl9lom3mBl5j7j5jejqjyjuiahfhwi7iliyj7jljzk8klkyl7lmlDjzivixj3jfjsk0kbkhjDijigipiBjajmjzk8kkkwl2kCisidikivj3jhjuk3kgktl1l9jDj1j3jcjojAk8kiknjzhqhxi5iiivj4jijwk5kjkxl7lom8lvjujijqjAk6k6ipgrhchti4ihivj4jjjxk7klkzlalqm6n0nlkqjvjzjvhgftgwhdhti3ihivj5jkjzk9knkBlclrm4mqnrp7lDjvgpeugbgAhehti3iiiwj6jljAkakokDldltm5mnn5oiswnhedfvgkgChehti4iiixj7","jmjBkbkokCldlsm3mkn0nDhCl7f6g5gph2hhhwi7iliyj8jojCkckpkDleltm4mmnaonfhapewg3gqh3hjhxi8imiAj9jpjDkdkql0leltm6muo9mhjeh2e4fngmh3hkhzi9iniBjbjqk0kdkrl0lelumbnclsjfjajeijfsg9h2hlhBibipiCjcjrk0kdkrl0lelumfkkj0j0j9jjjrjehfh0hnhDidirj0jdjsk1kdkqkClalgjbinisiCj9jljxk2k3j5hBi5ihiuj2jfjtk1kdkokvkgi9i5ieiqiCjajnjzk7kjkskpj7itizj5jhjuk1kbkdjah9hphDicipiCjbjojBkaknkAlblskzjfjbjjjvjDjBi1gch4hnhCicipiCjcjpjDkdkql0lflxmmmok8jpjAjqgAfegoh7hnhCicipiDjdjrk1keksl2lhlxmdnaoal7oehseig5gvh8hohCiciqj0jejsk2kgkul4lilymamwnyq5o4hvfogfgxh9hohDidirj1jfjtk3khkvl5ljlzmbmtnep9f1dAfvgggyhahqi0ieisj2jgjuk4kikwl6lllAmcmunlleevd0fbgdgzhbhri1ifitj3jhjvk5kjkxl7lllBmen0orlhj9hCezfzgwhchsi3ihivj4jijwk6kkkxl7lmlCmlnvm9jjjejkiBglgnhchui5ijiwj6jkjxk7kkkxl7lmm1mxl4j8j6jfjqjyjuiahhhyi9imizj8jljyk7kkkxl6lklAjziwiyj4jgjsk0kakgjCikihiqiCjajmjzk7kjkvl0kAitieiliwj4jhjuk3kfksl0l8k0j2j3jcjojAk7khkmjyhthzi7ijiwj4jijwk5kikwl6lmm5lujvjijqjAk5k5ipguhfhvi5iiiwj5jjjxk7kkkyl8lom3mAnhkqjvjzjuhhfxgyhfhvi5iiiwj5jkjyk8kmkAlalpm2mnnmp1m3jvgseAgfgDhghvi5ijiwj6jljAk9knkBlclqm2mjn2odsknsemfzgnh1hghvi6ikixj7","jmjAkaknkBlblpm0mhmAnxhDl6fcg9gsh5hkhyi8imizj9jojBkbkokClclqm2mjn6oef6aBezg7gth5hlhzi9iniAjajpjCkckpkDlclrm3mro4mejdgCe9frgph6hmhBiaioiBjbjqjDkckpkDlclrm8n8lrjfjbjeiifvgch4hnhCiciqiDjcjrk0kdkpkClclsmbkkj1j1j9jjjrjdhhh2hpi1ifisj1jejsk0kdkpkBl8lejcioitiDjajljwk2k3j5hDi7iiiuj3jfjtk1kcknktkeibi6ifiriCjajnjzk7kikrkoj7iuizj5jhjuk1kakcj9hchri1ieiqiDjbjojBkakmkzl9lpkyjgjbjjjvjDjAi1gfh7hpi0idiqiDjcjpjDkckpkCldlvmjmlk9jpjAjpgCfjgrhahphDidiqiDjdjrk0kekrl1lfluman6o5l9oohxeog8gyhbhqi0idirj0jejsk1kfksl2lglvm8mtnuq0nui4fsgigAhchqi1ieisj1jfjtk3kgktl3lhlwm8mpnboCffe7fygkgBhdhsi2igitj2jgjuk4khkvl4ljlxm9mrnhl1eld5ffgggBhehti3ihiuj4jhjvk5kikwl5ljlymbmBollcj9hAf0fDgzhfhui4iiivj5jijwk6kjkwl6lklzminqm7jkjejkiAgogqhehwi7ikixj6jkjxk6kjkwl5lklCmul4j9j6jfjqjyjtibhkhAiainizj8jljyk6kjkvl4lilxjAixizj4jgjsk0kakfjCiliiiriCjajmjzk7kikukDkyivigimixj4jhjuk2kfkrkCl6k0j2j3jdjojzk6kgkljxhvhBi8ikiwj5jijvk4khkul4lkm3lsjwjijqjAk4k4ipgyhhhxi7ikiwj5jjjxk6kjkxl7lmm1mxnekrjvjyjuhifBgBhihxi6ikixj6jkjyk8klkzl8lnlDmknioAm7jwgvf1gih2hihxi6ikixj7jljzk9kmkAlalom0mgmCoas8nDevfDgqh3hjhxi7iliyj8","jmjAk9kmkAl9lnlCmemxnsi0l5fhgcgvh7hmhAi9iniAj9jojBkaknkBlalolDmgn3o5eCbaeDgagwh8hnhBibioiBjajpjCkbkokBlblpm1monDmajcgyeefvgsh8hohCicipiCjbjqjDkckokBlblpm5n4lpjgjbjeihfzgfh7hpi0idiqiDjcjrjDkckokBlalqm8kkj2j2jajkjqjdhjh5hri2igisj1jejsk0kckokzl7lcjdiqiuiDjajljwk1k2j5i1i8ijivj3jfjtk0kbkmkskdici8ihisiDjbjnjzk6khkqkmj8iviAj6jhjuk0k9kbj9hfhti2ifiriDjbjojBk9kmkyl8lnkxjhjbjjjvjCjzi2gjh9hri1ieirj0jcjpjCkbkokBlbltmgmjk9jpjAjoh0fnguhchri1ieirj0jdjrk0kdkqkDldlsm8n3o1laoyhCeugbgBhdhsi1ifisj1jejsk1kekrl1lfltm5mqnqpzniihfwglgDhehsi2igitj2jfjtk2kfksl2lglum5mmn7oqfrejfCgnh0hfhti3ihiuj3jgjuk3kgktl3lhlvm6mondksebdafjgjh0hghui4iiivj4jhjvk4khkul4lhlwm8myofl7j9hzf4g2gBhhhwi6ijiwj5jijwk5kikvl4lilxmfnmm5jljejkiAgqgthghyi8iliyj7jkjxk5kikvl4lilAmql3jaj7jfjqjyjsichmhBibiniAj8jljyk6kikul3lglujAiyiAj5jgjsjDk9kejBinijisiDjajmjyk6khkskBkxiwihiniyj5jhjuk2kekqkBl4k0j3j4jdjojzk6kfkjjwhxhCiailixj5jijvk4khktl3lim0lqjwjjjpjzk3k3ipgBhjhzi8ilixj6jjjxk6kjkwl5lklCmunaksjvjyjthkg1h0hkhyi8ilixj6jkjyk7kkkxl7lllBmhneovmbjxgzf6glh4hkhyi8iliyj7jljzk8klkyl8lmlBmdmzo6rzo7f0g2gth6hlhzi8imizj8","jmjAk9klkyl7lllAmbmunmi1l4fngfgyh9hohCibioiAj9jojBkakmkzl8lmlBmdn0nAeubmf2gdgyhahphDicipiBjajpjCkaknkAl9lnlCmlnzm7jbguejfygvhbhqi0idiqiDjbjqjCkbknkAl9lnm3n0lojhjcjeigfCgih9hri1ieirj0jdjrjDkbknkAl8lom6kkj3j2jajkjqjchkh7hsi4ihitj1jejsjDkbknkyl5lajeirivj0jbjmjwk1k1j5i2i9ikiwj3jfjtk0kbklkrkciei9iiisj0jbjnjzk6kgkpklj9iwiBj6jhjtk0k8kaj8hhhui4igisj0jcjojBk9klkxl6llkwjhjcjjjujCjzi3gmhbhti3ifisj0jdjpjCkbknkAlalrmdmgkajpjBjoh2frgxhehti3ifisj1jdjrjDkckpkClblqm5mDnAlbp2i3ezgegDhfhti3igitj1jejsk1kdkqkDldlrm3mnnmpun7isfAgoh1hghui4ihiuj2jfjtk2kekrl0lelsm3mjn4offCeug1gqh2hhhvi5iiivj3jgjuk3kfksl1lfltm4mln9khe3dffngmh2hihwi6ijiwj4jhjvk4kgktl2lglum6mvoal2j8hyf9g6h0hjhyi7ikixj6jijwk4khkul2lglvmcnim3jljfjkizgtgwhihzi9imiyj7jkjwk5khkul2lglymnl2jaj7jgjqjxjsidhohDicioiAj8jljxk5khktl1lflsjBiziBj5jgjsjDk8kdjAioikitiDjajmjyk5khkrkAkvixiiioiyj5jhjuk2kdkpkAl3k0j4j4jdjnjyk5kekijvhzi0ibimiyj6jijvk4kgksl1lhlClpjxjjjpjzk3k2ipgDhlhBi9imiyj6jjjwk5kikvl4lilAmrn7ktjvjxjshlg5h2hmhAi9imiyj7jkjyk6kjkwl5ljlymenboqmfjygCfagoh7hmhAi9imizj7jljzk8kkkxl6lklzmbmwo3rnoff9g5gwh8hnhBiainizj8","jmjzk8kkkxl6ljlxm8mrngi2l3ftgigBhchqhDicipiBjajojAk9klkyl7lklymbmBnsepbyf5gggBhchri0idiqiCjbjpjBkakmkzl7lllAmjnum4jagqeofCgxhdhsi1ieiriDjcjpjCkakmkzl7llm1mBlnjijcjdifg1glhbhti3igisj0jdjqjDkakmkyl7lmm3kjj4j3jbjkjqjbhmh9hui5iiiuj2jejrjDkbkmkxl4l8jeisiwj1jbjmjwk0k0j5i4iailiwj4jfjsjDkakkkqkbigibijitj0jbjnjyk6kgkokkjaiwiBj6jhjtjDk8k9j8hkhwi5ihitj0jcjojAk8kkkwl5ljkwjijcjjjujBjyi4gphdhvi4igitj1jdjpjCkakmkzl8lpmbmekbjqjBjnh4fvgzhghvi4ihitj1jejqjDkckokBlalom3mAnwldpai8f1ghh2hhhvi4ihitj2jfjrk0kdkpkClblpm0mknippmBiCfDgrh4hihwi5iiiuj3jfjsk1kekqkDlclqm0mgn1o3g8f2g4gth5hjhxi6ijivj4jhjuk2kfkrl0ldlrm1min6k7dzdkfrgph5hkhyi7ikiwj5jijuk3kgksl1lelsm3mso4kBj8hwfdg9h2hlhzi8ilixj6jjjvk4kgksl1leltmanem1jmjfjjiygvgyhkhBiainizj7jkjwk4kgktl1lelwmkl1jbj8jgjqjxjridhqi0idipiBj9jljxk5kgksl0ldlpjBiAiBj6jhjsjDk8kdjzipilitiDjbjmjyk5kgkqkyktiyijipizj6jijuk1kdkokzl1k0j5j5jdjnjyk4kdkhjvhBi1iciniyj6jjjvk3kfkrl0lflAlnjyjjjpjyk2k1iqh2hnhCibinizj6jkjwk5khktl2lglymon4kujwjxjrhmg8h4hohCiainizj7jkjxk6kikvl4lhlwmcn7olmjjzh1ffgqh9hohCiainizj8jljyk7kjkwl5lilxm8mto0rbokfhg8gyhbhphCibioiAj9","jmjzk7kjkwl4lilvm6monbi3l2fyglgDhehri1idiqiCjajojAk8kkkxl5lilwm8mynkekc6f8gjgDhfhsi1ieiqiDjbjojBk9klkxl6ljlymgnqm1j8gmetg1gAhfhti3ifirj0jcjpjCkaklkyl6lklDmxlmjijcjdifg4gohdhui4ihitj1jdjqjCkaklkxl5llm0kjj5j3jbjkjqjbhnhbhvi6ijivj2jejrjDkaklkwl2l6jfitiwj1jbjmjwk0k0j5i6icimixj4jgjsjDk9kjkokaihicikiuj1jcjnjyk5kfknkjjaixiCj7jhjtjDk7k8j8hmhyi7iiitj1jcjojAk8kjkvl4likvjjjcjjjujBjxi4gshfhwi5iiitj1jdjpjBk9klkyl7lnm8mckbjqjBjnh6fzgBhihxi5iiiuj2jejqjDkbknkzl8lnm1mxnslepgidf6gkh4hjhxi6iiiuj2jfjrk0kckokBlalnlCmhnfpkmsj8g3guh6hkhyi6ijivj3jgjsk1kdkpkClalolCmemCnxghfcg7gvh7hlhzi7ikiwj4jhjtk2kekqkDlblplDmfn2jBdtdpfugsh7hmhzi8ilixj5jijuk3kfkrkDlclqm1mpnDkwj8hvfhgch4hmhBiaimiyj6jjjvk3kfkrl0lclrm8nalDjmjfjjiygxgBhmhCibioiAj8jkjwk4kgkrl0ldlumhl1jcj8jgjqjxjqiehri1ieiqiBj9jljxk4kgkrkClblnjBiBiCj6jhjsjCk7kcjziqimiuj0jbjmjxk4kfkpkxksiziliqiAj6jijtk1kcknkxkDk0j5j5jdjnjyk4kdkgjuhDi3idioizj6jjjvk3kekqkDlelylmjyjjjpjyk2k0iqh5hoi0icioizj7jkjwk4kgksl1lflwmln1kujwjxjrhngch6hphDibioizj7jljxk5kikul2lglum9n4ogmnjBh4fjgthbhqhDicioiAj8jljyk6kjkvl4lhlum6mqnBqDopfpgbgBhdhri0icipiBj9","jmjzk7kjkvl3lgltm3mln5i5l0g0goh2hghti2ieiqiCjajnjAk8kkkwl4lhlum6mvncehcifbgmh2hhhui3ifiriDjbjojBk8kkkwl4lhlwmenmlCj7giexg4gChhhvi4igisj0jcjpjBk9klkwl5lilBmulkjjjdjdieg7gqhfhwi5iiiuj1jdjqjCk9klkwl4ljlCkjj6j4jbjkjqjahphdhxi7ikivj3jejrjCk9kkkul1l4jgiuixj2jcjmjwk0jDj5i7idiniyj4jgjsjDk9kiknk8ijidilivj1jcjnjyk5kekmkijbiyiCj7jhjtjCk6k7j8hohzi8ijiuj1jdjojAk7kikul2lgkujjjdjjjujAjwi5gvhhhyi7ijiuj2jdjpjBk9klkxl5llm6m9kcjqjCjnh8fDh0hkhyi7ijiuj2jejqjCkakmkyl7lllDmunolfpliifbgnh6hlhyi7ijivj3jfjrjDkbknkzl8lllAmfnbpgmljhg6gwh8hmhzi8ikiwj4jgjsk0kckokAl9lmlAmbmAnmgofng9gyh9hnhAi9ilixj5jhjtk1kdkpkBlalnlBmdmDjsdodtfyguh9hohBiaimiyj6jijuk2kekqkClblolDmmnykrj7huflgfh6hohCibinizj7jjjvk3kfkqkClblpm5n6lBjmjfjjixgAgDhoi0icioiAj8jkjwk3kfkqkClblsmel0jdj9jgjqjwjqifhti3ifiriCj9jljwk4kfkqkBlalljBiCiDj7jhjsjCk7kbjyirinivj0jbjmjxk4kekokwkqiBimiriAj6jijtk1kbkmkwkCk0j6j5jdjnjxk3kckfjti1i4ifipiAj7jjjvk2kekpkClclwlkjzjjjpjyk1jDiqh7hqi1idioiAj7jkjwk4kfkrl0ldlumjmCkvjwjwjqhpgfh8hri0idioiAj8jljxk5khktl1lelsm7n1ocmrjCh7fngvhdhsi1idipiBj8jmjyk6kikul2lflsm3mnnyqrosfxgegDhfhsi1idipiBj9"]},"swift_hohenberg":{"params":{"grid":[23,23],"domain_length":18.84955592,"L":3.0,"r":0.7,"dt":0.05,"steps_per_frame":10,"spectral_cut":5,"initial_amp":0.001,"seed":20240611,"all_finite":true,"initial_var_u":9.6e-07,"final_var_u":0.39059112,"var_u_gain":405057.58632822,"initial_SL2_PM":1.52510054,"final_SL2_PM":11.84042029,"peak_SL2_PM":11.84042029,"SL2_PM_final_ratio":7.76369817,"t_end":19.5},"n_frames":40,"t":[0.0,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5,7.0,7.5,8.0,8.5,9.0,9.5,10.0,10.5,11.0,11.5,12.0,12.5,13.0,13.5,14.0,14.5,15.0,15.5,16.0,16.5,17.0,17.5,18.0,18.5,19.0,19.5],"series":[{"key":"var_u","values":[9.6e-07,1.6e-07,2.6e-07,4.6e-07,8.4e-07,1.58e-06,3.02e-06,5.84e-06,1.139e-05,2.235e-05,4.409e-05,8.735e-05,0.00017359,0.0003458,0.00068985,0.00137679,0.00274451,0.00544891,0.01071932,0.02070124,0.03863351,0.06808208,0.11034337,0.16139628,0.21273219,0.25658481,0.28974596,0.31298762,0.32871616,0.33937594,0.34688522,0.35259614,0.35741279,0.36191564,0.36644905,0.37117186,0.37608883,0.38108532,0.38597999,0.39059112]},{"key":"mean_FA","values":[0.33534638,0.58376252,0.63015985,0.64688978,0.65657942,0.66259968,0.66538533,0.66618735,0.66589794,0.66483283,0.66335701,0.66171721,0.66023728,0.65904742,0.65811993,0.65735233,0.65678005,0.65652374,0.65670368,0.65739357,0.65896105,0.6619677,0.66694193,0.67383921,0.6818404,0.68999727,0.69761108,0.70490746,0.71232108,0.72074813,0.73087451,0.74270446,0.75599101,0.77038767,0.78535395,0.80039048,0.81465684,0.82760183,0.83900046,0.84889342]},{"key":"SL2_PM","values":[1.52510054,4.78646502,5.6107954,6.22808498,6.7323131,7.15348279,7.50619213,7.80037373,8.04422837,8.24501231,8.40922128,8.54262507,8.65028551,8.73659581,8.80535157,8.85985954,8.90309636,8.93793668,8.96745077,8.99513079,9.02445198,9.05656494,9.0863985,9.10367563,9.10455089,9.10044175,9.11089276,9.15190212,9.23141192,9.35080338,9.50790128,9.69905714,9.91993604,10.16553684,10.43008891,10.70727885,10.99095851,11.27611958,11.5596464,11.84042029]},{"key":"B_D4","values":[0.86202283,0.76519856,0.77049105,0.7818972,0.79293187,0.80210772,0.80930413,0.81478282,0.8188794,0.8219057,0.82412294,0.82573963,0.82691792,0.82778229,0.82842869,0.8289335,0.82936331,0.82978695,0.83029284,0.83101459,0.83216423,0.83405105,0.83701643,0.84121632,0.84642371,0.85218642,0.85816124,0.86420721,0.87029721,0.87644275,0.88266068,0.88895376,0.89529326,0.90160553,0.90776861,0.91362452,0.91900868,0.92378889,0.927897,0.93133795]},{"key":"H_2D","values":[0.93729332,0.58749207,0.55011423,0.52215409,0.49998648,0.48184125,0.46662082,0.4536313,0.44242636,0.43270786,0.42426514,0.41693813,0.41059591,0.40512493,0.40042311,0.39639709,0.39296113,0.39003812,0.38756741,0.38553478,0.38405599,0.38352149,0.38460596,0.38779703,0.39277787,0.39852022,0.40393278,0.4083044,0.4113242,0.41299272,0.41346398,0.4129271,0.41155431,0.40948049,0.40680285,0.40360381,0.39996334,0.39596484,0.39168461,0.38718558]},{"key":"inst_complexity","values":[0.01939109,0.14314506,0.17005678,0.16480597,0.17552436,0.18641939,0.19356995,0.19950617,0.20813642,0.21514311,0.22688622,0.24531783,0.26081274,0.26330791,0.25882348,0.2546628,0.25149051,0.24827253,0.24498279,0.24187142,0.23890334,0.23568788,0.231762,0.22755074,0.22443588,0.22335002,0.2245717,0.22902909,0.23541578,0.23895441,0.24210352,0.24975297,0.26500294,0.28768449,0.29379034,0.2880939,0.28767098,0.29164672,0.29967432,0.31382925]}],"fields":["jlipkmeCkCj8i1khekjri1ldlghihhfzhyl2mokwk9hpkshvkxjmmokto3iCmckvp1ejmqh7hpk3fvgrirj8ephojsjui9k5iqnlhwkcitmohdmqgrg7imkgfuirk5k1mqmgl4mvmygBqik0iflyitlCgqm9gjl9jlirknijhAlbpshanjnagAkrlqhknamrp1lamypektirfCkCgjnckmmjkonsiwkbo7gkkrmCh2i4glnmjnj9g2h2mwjniDmhhlowj3iqjfk9m6i4hukal4mqiumBh7o5gDjzksn2oekbpohvl3jilvhfgCnxn8lui4lylhnskwfjjkk2mhjhh3nilagCi9mvg9mBk8jsmpiAkcoyhspgfahqmti9j8mgmAlminlCknnllahxjvfqlClhk7gaj0m4jokjnhlCfll8hhdsnjfyj9ntm6jChnkDjBmklam9fwhqkol8idi4k2kkpwj1lrf7jyj8gghdibhzeqj8jyjamjjpkhk1kjh3jcpcl3jqixl9k6kumqkmjziegclel7i9ilgDhbj5jCmqluimmjekj0llofffgqisfok0kzjehnpmorl0ofhygckypdjjmcnvkammi9nylekdicbzl2k6jwiDpnjzjAk5h1inj5l2lyhCn7d9okm1mlklldl3j5hklekAi8kci1r2lsm0mva0k9nfgBl7lzgmt5kik1kenBrtiCf2m1kBo2g7jck9jnj4ivp0j7nljxm0nnlsdCgyi9lBhuhfnCqbh5jdkegwipf9l9jcg6dnnqk3dhkbqdjCnlfDndg0lxiDl0m9hug5pam9lukeqkmmejjzkfd4fymvixnrihfAs2m3janjjyhom7kAhDkkibpim2juhxh9otjsn7mrq7kjjpjrivm0mfmBaci2ijhxnmiohql1itk6i2hpm1k3iajtkmg7kAluiekxegimlCj6n3kikoegfxj6jwn5k3n7gmpwikhegvfll2ibgzizi3o3iDkriyoainj0ghkAkoo4o2qvlmlqjfl3hAjmk3m4mwgzhjjciCiDfv","bgc4eehwltoxpyojlmiig6evdvcpbkbdczfwihj5hletcefugphCjqllmymwlbj0gDfmejd7bpasbjeci4kyl8jgh4fujckhlkmemAmxlujvhkfsendAdbcscvedhjl7nonqlwjsiwk5lrndohoto1mdjChifkeiefeCfxgCiol0nppcp0mDkrjnjkl8n5ofoonymfkkinh1gegxiajzl2lymwo3p1oqmukgj3jwl2m2m9ltl3kqkgk7jDk6l1menbn7mdlxmcn9nfm6kfjglom3lhjsi0hhi8jtlcmqnCp8pzp5mwk5ivjjlamem3l8kDmCn7lhihg1fngCj2l2n0p5r1rgp5kxguffh5k4lAlBlhlylrmpldiognghhnipj8k9mjp5pDnei8dvd2g1jxljkojgjzickskzjei8ihj0ijgAg3hjkflCk4fpc3ckgjkekyi7flfrfwjlkAk6jejqk3iCg8dtdkfgh1g8djbzdyiklBkDgkckcgggktmelbjyjzkwkpiff7d1ctd9d0ccd3gulzoumvhacqckiAn9opmAkqkelDngmmjgfpcCbybvcrfdk6pgrzpkjxf7f0jDo4psoam3lunuq3q7nairevczd2ewi1mpr7t5qxlnh3gni3lBo8o0mzn1oDr6r9ogk2goflgkifkpnbpAqCp0kogjfkfoiokzlklhmaoaq3pyn6jrhyisl0mpmum7m0lBkthCeDdBg7hfhAhnhhiuljnynDlpiCioldoAqao7kchegjgsgmfwfikmj8gtdDcteeiem9neldirismaqrs0omildzd0f8i6k5kxp5lpgvc9aacdhjmmo9lAiihul4pwrenuh9cgcbgdlopfqlphl9ggcobseqk4oxprmbhrfDipn2oylzgacjdgicnDrkrxkgh8eyeag2k4oyrqqllxgoefgbjAljjdfed9eCjcneovngdqcad0fzkbp2skt1q3kyfDdAeCh5hygfebdCg3j1kjjfgla0a3ckgym3qlsrruo9jtg2efeeesecdfd8eogDilhzfac3","acaAdlhiloowq1oylyiafddqczcdbwbyd7fri7j6hxezbydfenh2jBmfnpnblgirg2e7d3cebrbhccevi4kvlcjkgle4h2inksmknhn5lpjagqemdecAcvcvdaeyhvl7nknoloizh3jakBmwnCo0n1l6ivggerdCe6exfpgpidkynmp6ovmpk6iwjBlkmAnjn6m7kwj8hqgqgnhgiojmk7kCmdo0p0oimkkejdkelflAlnkvk3jsjkjgjqknm0n7ndmililemcncnbm0kijwl1ljkBjji2hli3j7kjm2o2q1qyppmsjtijjdl1m0lpkvkll9lmkiibgefwgsick5mcp0rhrCpnl1guf4gij4kykCkgkjjBkBkai6g7flg7hbiik6msp9pun3i5dwcseBi6jyjhihinhmjvk8iwh3gfgmgtgogBiikil2izeAbCcbfjitjghkfgfgfvj8kujDijhshqhbg3ezetfjfvejcdbpdBi5l3kfgrdacBfyk1m6lpk5jfjmjfhzfkdjcjbDbfb7czh4m6ovmAhwdccqh7lmnznhlzlcm2mpliihezc7avaobzfbkppCs7ppjzeAdDhAm6onoen3mBodpqoCluhfdwc4cfehi7n6rot5qfkwfDeCh8kCnbndmon1p1qBqpnmjafDeDg2i8kznvq4qjnBjffjeqghj0kgk8jvkwngpwpAnajrhqi9khmdmBmom1l5jfgxesekhsi8hmg3ffgxk6nanyltj1iikvo5pqo3kkh8fnfgfsg3gulejcg0cubidbhhlam9kdi1idlxq1rdo9ikdqc9e6hkkelsoDkwfobea2ckhelimajzh7hgl6prqDnih7cbbvfml2peqtpakef8bwbuf9kfnDnwkcgpg3jbnioxlvgecmd6hvnorns4l6h3dCd5fdjBowr8pokCgfeBh1kcljjcfldeesiznbpgoheBcqcdeiitnArDsCq7l1gcebf6h2hqgceedAfsiqkqkgi1ala0bxftktpis9rDovk5g3e0dxebe6djdbehgnici8g3cD","a6ald7hclsp5qjpem9ief6decucpcmcwdDg5igjfi9fcc3cddogkjBmvo7nwluiufudpclc4bDc9ddfoiokClejhg7defzhlk5minqnelsj4gce2cxclctd3dyflidlknpnnlficg4iskhminunwmqkni3fveadyedf5fAgxiikBnop9oymqjDigk6lomAndmvlljBich0gjgBi3j9jxk3krm3nAp3ormxksjqkslpm2lpkrjtj3ivizjql6mAnCnqmel6l4m7ndnhmckzk9kylckBjrichohxisk5m4ooqxrmq0mwjtihj7kvlslhkrkgkhkxk4iegofzgghxjymkpms0sfpwlah0f8g7ihk0k8jvjwj4k4jti1g3f3fegliakpniptpymDi7e3cxelhaixiphzhDhajcjzipgsfif9fsgjhsjjl0kyigerc3cgf7i1ivhdfnfjfzj1krk3iegCghgbfDfrfufBffdtbAbte9i8kBkgh9e3dmfujrm5m4kpjgiDirhrfBe3cobiaoawd6hsmpp2nbike5d4giktnpnCmym2m7mbl3icezbCaaa2bwfwliqosjpwk4f2dtgCl6o1omnznuospkomlfh4djbsc4eniynDs6t5q1kfflecgzkfmqn0mpnap5quqcncj4fxevfAigljoiqgq5n6iqf2ehh4j8k0jjj3kbn1pjpqn8jvhti6k9mcn9n1m4koikg9evf6iCiyhefcejg4jomunhllj3inkrnwpfo3kthaf6esfegmhBmgjwfwc7aBcBh2kolhjrhvidlupsqDo6isdwbDdph9kumtplkBfcb0a0crhakvl6iygshhlcpoqwnjhiclbrf6kupkrcprkeeybkbxflkfnfmujfgdggjvnvoClDgscyd6hknirxsplChddrcsf4jAosqwp0kmglfmhwkzlxjpfzdoeuiynkq5pig3d5c6dBi9norxsyq6l8gueBfxhoi5gueve6fwiyldlojjbfabbpfckfpcsdsap6kjgeeae4erete6dyeuguioiBh7e6","aiand3halxphqApumlimfadjd3dadjdyeAguitjpinfwcnbCd5g6jxmComo8m3iAfudkcicbcld3ecgij4l6lfjgg4d5f8gzjrmbnsnklvj3g7dActcmcBdmekg9iylvnrnkl8i0foiek1m7npnumjkahqfge4dCeoflgdh8isl2nqp9ozmsjCi9kblpmCngmulajghrgmghhcirjvk7k8kplBnwp3oyn6l3jBkDlymclBkyjpiri9imjulrnnolnCmgl2kCm1nankmnlakokylcl4k2irhshmicjBmep7rjrDq8mzjvigj1kjlhlckrkik2klk2iogAfBg4hijvmzq7smsppzleh9feg1hBjfjrjgjiisjrjli3g5ezeyg2ial7o9qapCmziaefd4eigui8i7hohsh7j2jsiqgrf2emf5gkigkfllkzi7eqcgcvfahwimhffyfrg4iDkrkaijgtfyfug1gfgpghfedibzc5euill2kphveze8fAjnm6mil5joiuidhqggetcDbfagaAdrifn6penqj7eCdsgakeniocnlmomcm4kDikf9c6a8a0c3gjm9r4sqpzkffhdBgoknnpopofocoBpfoeldh8dnbsc7eCjmossjsDppk4fje9gxk1m8mvmtnip7qmq1n7j6fBexfDism1p0qlptmki7eCelhpjcjtj4ixk6myp6pdn2jyhzi7k7menlnfm6k8hAfzf0fujzjehdf0e8fAjdmcmDlbj5iskqnmp6o5kCheeBecf9h1iznckefAc3azcBgyk5kxjahsihlspgqqo3iAe1bCdfh5l6nnq5lbfgb2a7cyh7kakgicgnholhpkqonihtcybueDkopsryq8kpeAbmc0fskbmym1iAgegwk8o0p1m5h2d8dahgnes1t5mthvdvcrf5jBolqfolkfgxg8iklgm9k1gddDeCiCnuqtqch6ducddzi6nmrtssq2ldh8fpgniciwhgffeog4j7lBmokrccawbvfakepfsjshpekugteterfffnf2eqfch4j0joi7fb","arancAh0lppcqwpqmhihf8dldcdte6eofkh1itjliog1cAbpcqfpjgmroho6m0ivfnddcecfczdreBgAj9kCl1j4fAcBeog7iDlunenalmiwfzdqclcjd0dveygmj0lpncn2kvhof5hxjhlon6nfm4jvh5eCdwdyeqfpghhbirkynbowojmgjrhyk2lcmqn7mkkyiwgDg0g6hcixjAk7k2kdllncopoln1l1jxkzlsmalBkwjdi3hli0jmlunuomnwm4krkkllmun5mgl9knknl4l2k5ithkh2hrjjmapcrmrzpBmmjji3imjAkykzkgk8jnk4jyingAfsfogAjjmAqfsosgpkl2h2f7fqhciqj2iAj0i9j7j7hBg0elebfli2leolqcpqmii0efd5e9g9hmhph8hcgBiqjfiigkerdCeogeirkvlrkphvejclcDfahki8h8fyfqg4iskfk5iggifdfbfAgrh2gpf7d7bxcff3iqkCkmhDfcekfAjalymfl7jlighAhjgnf3d7bdabb0e1iunbpanojgfge3g2jymDo5nomqm4lskqiifecaa7a0cbgymlr3scplkcfoe2gajCmDoaocobosoBnzl2h6dnbrc8f6jyozsasdoBjqfde5gojklmmaminboxpDphmuiDfyetfAitm6p0q6oClphnetejhuj3j9ioijjymgokopmljohuhDjzm4ngnalxjnh7fgeCfDk9jgh4etdDfqizlpm9ktixikkcn1opnvkwh7eldweAh4janokjfzc0axcwgjjhk1iqhgi9ldovpCnpiudDbud1gxl6nyqalefgb3a9cwgvjljmhsgdhll8oDpDn2hoczbqepk8pjrzqckseAbmc0fmjwm2l8ifgagBk9nuorlAh2dbd6h3mDrwt5n3i0dxcpf0jpnDponvjCgzgliwllm9k3gje4eAiunnqvqnhve7cidvhBn8r9s4pll4hdfDh0isj6hwftexg6j6m1n0ldcBb6bxf5k5p5s8s5p3kpgweDf3fzg7fsf8fph8j2jwirfD","awakcqgslgp6qsplmaiaf4dmdje3erf6fAh8iqjeilg5d3bdc8f4iCmfobo2lziofed5cachd5e3feh6j9ksksixfscte3flidl9mDn0ldilfndeccced0dBf2gtj0lhmBmokfhaetheiyl2mtn1lujfgqekdjdqenfpgihainkpmAodo2m3jghljvkDmfmDmbklibgffjfyh9ixjAk4jyk1l5mxo6o7mwkAjqktlmm7lBkuj2hlgzhjjclunwolnplwkck2l1mamum7l4kjkekBl0k8ithaglh3j2m5pfrpruppm7j4hri3jekekjk4jDj8jwjsingyfhf4gej6mAqksps7p4krgveAfagui2ilijiohxiwiBhvfye8duf0hwlhotqdpfm1hqe9d1e0fwh1h7gxgCgricj3ibgceddie6g8iyl1ltkfhgeacld3f8hchBh1fvfmg1iik4jDibg9eBezfugxhdgsf0cBbtclfciukAkki3fkerfyiDlmm8l4jgi5hnhcgqfadab9a7b2ebj1nep6nkjkfsecfAjimmnznlmolzlfkfiffhcda6a0chh5mtr0rDp8k7fse5fDjhmhnzo5o6oiolnjkwh3dnbqc8fbk2oBrDrvocjaf7e2gfj2kDlwm8n3ojpkoAmeivfuepfwitm8oBpvobkzh1eleghtixiwi8i8jom0nBo0m2jdhlhtjnlyn9n3liiDgkeBewg1kfjegzejdvfhijl1lnk8iki9jCmmo5nhkmgAe4dcemh1jgnuklfwbBaucqg3ivjdi5h3hDkCo8pen7ikdwbjcpgkl1nCqelgfgb2a8cpgeiyiyh7g4hgkAojpgmohgcubgeajxpbrzqhkveBbmbBfcjclekjhAg5gCk7nkoclpgBd7cCgtmprot5nei8dAcneyjdnioBn6jogygsiClmm7k2gle5eviknfquqvi9ejcldshtmAqwrnp2kyheg9hciDjhi3g0eCg5j2m1n9ludebfbxeCjBoArBrwowkhgvf5fegbgqg8fofxh8iDjziDgg","axafcfggl7p1qnpfm2i3eCdldoeff3fng8hbikj5ifg6d7b2bweoikm4o5nCluigf5cBc5ciddeffqhdj6kikeimflcmdoeChtktmqmvl5ibfcd2c2c7cCdDf7gwiDl7mmm8k1gCeggCieknmemtljj1gae4d6dheifmggh8iikfmlnAnqluj6h8jlksm5mvm4k9hxfyf0flh3ivjxjDjqjukumfnsnwmmktjjknlhm5lBkrivh2gch1j3lsnxoinglkjBjpkllvmelAkBkdk6kwl0kaish0g1gliqlDphrqrppdlwishahoiyjzk4jxjtiAjnjoimgvf5eofxixmyqosprDoukbghenezgchmi3i3ibhkikithrfsdzdbemhnljoyqdp6lphcdDczdvfjgpgwgkgqgii0ixi4g5e1d1dug1iBl7lsk5h2dDcid3f7h5hsgyfrfgfBi8jyjvi5fDeoenfpgAhigtexcrbpcofjixkykhi4foetfwitlam0l0jahAhdh6grfedbb6a3b3eij9nhp3ngjmfyehfuj4m7nongmjlsl4k7ibfhcda5a0clhdmyqBrsoAk1fue7fuj1lCnknBo1o9o8n5kngDdlbpc9ffk8oBrsrbnuiAf2dDg7iqkklflBmzo8p3oim0imfpelftism7owpgnrk9gmecebhoimihhzhDjglrninjlpj1hdhkjdlpn2myl3igfAekeofCkfj9grebdpf9i5kkl0jti7hCjom4ntn4kbgndrcxe8gzjgnwklftbxarcifsi9ithqgvhtknnrowmti8dlb5c9g7kznCqgliffb1a5cgfAi9i9gufyh8kpo0oAm7h4clb5dAjjp3rxqkkzeCbkbwf1iwksjzhlfDgBk3n9nDldgtd0ctggmcrht5nmiedCclerj0mDoempjbgvgvj1lmm5k0gke2eoian7qtqAimercodphmmpqhr5oqkohdgehkj7jpibg6f1g1izlCnem2dpbkbvewjtosrsrlolkagtf9fmgnh1gofAfCh5ixjxj5gs","axaac5g5kCozqjpalzhAexdkdtepfhfBghhcieiBiag5d9awbge6i4lxnDnylpi8eAcsc0cjdjepfAhhj2k8k2icfecgd9eih8kbmemokCi3f1cvbwc0cAe0fbgziAkCm8lxjtgse5gnhBk6m0mjlaiufAdtcxd8ecfjgeh5idk6m7nknbljiBgCjbkhlAmplCk0hjfgenfagBisjujxjijjkflCnbnimckmjckhldm3lCkpimgpfwgoiylqnwoen8l8jmj8k3lelDlqkuk7k0ktl1kdirgufng0iblxpirrrkp2liicgyh7ihjjjvjnjlirjhjmingseye6ffilmwqrsqrwogjzg3eaelfAh6hshvi0h9ibinhnfndncye6hfljoCqdoBlbgCdtcrdnf8gcgjg9gfgahviphBfCdvcrdifziClblrjAgudtced3f5h1hmgtfmfbfxi0jpjohCfveeeeflgBhlgsercjbkcqfniAkxkfi4fqeufuilkDlvkyj5hth5h2grfgdbb3a0b5eojfnjp0ndjmfCekfriylxndn9mellkAk0i8fhcda5a1cqhkmCqyrjoqjBfve9foirlln7ntnyo1nBmzkfgzdjbocafjkcoBrjqxncineBdAfDick3l2lsmrnCouo3lsiefkehfrirm7oqp2n6jrg6e4e7hjici5hohvj8lgn2n1laiuh4hbj4lhmzmpkshAffe4egfzkcj4gke5dkf2hxk2kkjdhzhsjblunemvk0g9dacfdygsjenwkjfrbvancbfehti8hagkhik9n9odmdhAdaawbzfzksnAqhljfgb0a1c7fkhshsgefph1kenoohlvgxcbaydnj8oArvqokDf1bkbreuiek6jfh8fxgyjCn0nql3glcxcjg4m1rbt5nuile1ckelitmlnxm7j1gtgxj3llm2jCgidCegi0mDqrr1iwezcqdmhgmfq3qtockghcgihrjejwiigbf1fAislyngmadxbobteqjmolrjrcobk3grfbftgyhegBg5g1h2irjuj8gA","aya6bBfBkvovqfp5lthuetdldyezfugagqhdiaiui6g5dbapb4dwhvlonynvlli2etcmbBckdqezg5hlj0jDjxi5facccBe2gvjBm4mikxhBexcmbobzcze3ffgBiykulAlljkgldBgchnjwltmbl3imfqdicnd1e8fggch4i9jClzn6mDlaiuguj4kalumklyjxh8f2eaf0gwipjrjtjcj9k3lomAn6m4kgj6kdlam3lDkoifgcfggbirlonwocn2kBj9iyjskDlrlhkok2jAktl4khirgnf9fohDltpjrrrhoxl5hCgkgxi3j6jkjfjfiljfjnipgreqdwf0icmuqusqrqo4jlfue0ebfpgyhghlhwh2i6ikhmfjdfcmdyh8ljp1qcotkDgpdkcmdif1g4gbg1g7g4hpijhxfxdnchd9fwj0lelrjugkdlcbd4f6gDhjgpfjf7fvhyjijhhxfqe7e8fjh0hpgsencebicsftj0kykfi5ftevftifkulnksj0hoh1h0grfidcb2a0b8eujlnloCnbjog3eofpiqlmn3n2malgkvjzi6fhcea6a5cwhrn2qvrboijxfxecfkiil8mznlntnzntmqk9gwdjbqcefpkgoAraqjmCifezdAfyi2jvkvllmmnvojnwlii8fhegfrism7oloumsj9fydCe5hfi5hAhghqj3l7mtmrkBilgCh6iClcmumhkfhjeCdveafvkaj0gfe1dheChnjsk5j0hphjj2lin1mkjufCcBc2dngmjbnvkjfqbvamc6f3hehwgBgbhajCmynBlDhpd0ambofpkmnxqillfib2a0c1f7hahcg3fjgAk5nao1lhgnc3apddiCotrtqsl4f5bmbpemhDjsiDgCfugxjymvngkxgecrccfzlxr6t5nCite7cmeiijm7nglwixgsgAj5llm1jBghdAebhwmxqpr5j2f3cudmhbm7pvqgo0k9hbgmhxjljDipggf2fwimlvnimhe0bsbsenjhofrcr3o3jCgqfffBh4hrh9geg4gCimjsjbh3","aya3bvftkporqcp1lphpeqdldDf5g2glgxhei5ioi2g5ddajaydjhjlgnuntlihBemchbzcmdwf4gdhpiBjwjohCf7c9csdsggjolAmekuhweqcebhbvcye5fjh0iwknlqlbjcggdvg4hcjklkm5kCigfid9cfcze4fegbh2i5jvlpmymsl2iogoiDk4lomhlvjsgDevdDexgsinjpjpj6j1jwlbmomzlBkbj2kbl9m4m1koiag1f3fDiklnnwo9mAksiCiljfkqlgl9kjjDjyktl7klisgheBfahtlppjrsrdookxhqg8glhvizjcj8jaihjejpisgrekdkesi4msqwsrrlnyj9fidue2fggph8hdhpgBi2ijhmfhd8ccdph3lkp3qconksgfdcchdfeBfCg4fzg1g0hkifhuftdhcad3ftj2lhlqjogbdfc8d4f8gDhhgnfgf4fthtjbjchsfle2e4fih2hrgsejcabhcvfxj4kAkfi6fvewfti9kmlgkmiAhkgCgCgtfkddb2a1bceBjrnooBn9jpg7esfoijlcmymAm5ldkrjwi4fhcfa9a9cDhyn6qtr4objvfzeffhiakCmpnenonunomkk4gudjbtcjfvkloAr3q7mpi7exdBfuhzjlkmlfmhnpobnmlai3feegfsium7ohokmdiyfodye3hbhChshahliDl1mjmgkriegxh1iyl7mpm9k4h5eodke4fsk7iBgcdDdfeyhgjgjwithhhcixl8mvmajkfscpbudeggj7nukifqbvamc2eyh1hjgqg3h3jsmlnmlqhfcvadbefgkgnuqilofmb5a0bAeAgAgCfyfdgvjBmCnrl5gdbAaid4iuoorrqvlafabpboeehqjdipgufrgwjumon7kpg8cmc5frlqr2t5o5iBedcoefiblyn2lkiqgrgCj7lllDjAggdye6hqmrqor8jafbczdnh8m0plq5nvk4hcgrhDjrk6ivglf3ftihlrnjmne6bwbtekjdo9r6qAnBjxgpfig4hehDhkgmg6gzihjpjdh9","aza0bpfmkkonq9oCllhleodme4fdgegwh0hfi1iihCg5dfaeapd8h9l9nrnslghyehccbxcodCfcglhsizjqjhhxf4c7ckdhg4jdltmakshtelc8bbbrcxe8fnh2iukhlhl3j6gbdqfAh2jalcm0kyicfcd2c8cte1fdgbh1i2jolfmomjkAikgjizjDlkmelsjngwemdueqgoiljojmj1ixjml0mcmqluk7iCk9l9m6m3koi5fwevfuifllnwo7mukkiri9j3kfl7l2kejzjwkulbkpitgcereDhklmpkrtraohkmhefAgbhmirj4j2j6iejejsivgreedaehhBmrqxsrrgnpiBf8dmdzf9gih0h6hkgxi0ijhmffd3c3dggDlkp5qboikjg5d5cddceyfyfDftfAfBhhichrfqdcc3cCfsj4ljlpjjg4d8c6d5f9h0hgglfef1frhpj6j7hnfgdCe1fih4htgsehc7bgcxfCj8kCkgi7fwexfsi5kfl9khiwhhgAgCgufmdeb3a3bgf2jwnqoBn8jqgaevfoiel4mpmum1lakojui3fhchacaed5i0n9qrqDo6jtfBeifgi4ktmhn8nknrnjmfk0gsdjbvcofBkpoAqBpAmfi2exdCfrhsjckel9mdnko4nfl3hCfcehfviwm7odoam0ilffdue1h7hxhmh5hiiAkzmbm6kii7gsgCivl4mkm3jxgwebdbdDfpk4ixg9dBdeewhaj7jlijhah6iqkDmmm1jbficebjd5gbj4nskifrbxambDerguh8ghfBgBjjm9nalfh5cna5b6f9kbnqqjlrfpb8a0bveqgogrfqf9grjumrnfkyg5btabcBinojrpqzlffgbsbne8hfiDiegofpgvjrmimDkig3cic0fllkqDt5obj4ejcreei4lnmulbilgrh1j9lllDjzggdwe2hkmnqmrbjifid0doh5lxpcpznnk0hcgui4jxkciBgpf3fqiclonkmsecbzbteij9o5r0qunvjugoflgahni9hugtg7gwicjmjehe","aCa0bmfikgolq8oAlihjendoeafngph3h7hhhDifhAg6diacakd0h2l4npnslghweecabxcse6fmgthxiyjmjchvf4c7cfd9fyj5lom8krhsejc4b8bqczecfsh6iukdlbkBj2gadofwgAj3l6lAkxiafacCc4cqdDfdgch2i1jkl8mgmckvihghiwjAlimdlrjlgsegdpemgmiljnjliCisjfkvm4mjlqk5iAk8lam9m6kpi3fqeofoicllnwo7mrkdiji0iyk7l1kBkbjyjxkxlgkuivgaekevhelkplrtr8obkeh5fsg3hfiliDiDj4idjgjxiAgtecd4eahxmqqzsrrdnhisf0dgdvf6gegAh2hhgwi1ilhofgd0bCdcgBllp7qbodkbfBd0ccdceyfxfBfrfyfAhgibhrfpdac1cAfsj6lmlpjgfDd5c5d8fdh3higmfff1fshnj3j3hlfedBe2fkh7hwgtegc6bhcBg3jdl1kii9fzezfui3kal3kdiuhhgBh0gwfodhb6a7bmf9jCntoCn9jsgeezfqibkCmimplDl9kojui4fjckahaldei8ndqqqzo2jtg1emfhi1kmman3nhnpnhmcjCgrdmbBcvg5kvoAqwpsm8hDeye1frhpj7k9l6mbnio0n9kDhAfdejfziBm9oao3lticfadte2h6huhjh3hhizkwm6lDkci3gqgBiul3mhlBjqgne3d6dAfok2iwg8dCdgewh7j1jeidh5h2imkxmflyj5fbc8bdd0g7j2nrkjfubAapbDemgnh0gcfxgxjdm0mDl5gCcia0b1f5k7noqjlufvbda3buekgfgjflf7gpjpmjn5kpfDbqa9cyijofrnqClmfobybpe5h7iui7gkfpgwjqmdmxkdg0cgbCfhlgqAt5ohjdercxeei0lemkl3ijgsh4jclmlDjAghdwe0hhmkqlrejqfqd6drh5ltp5prnhjChegzibk0kjj4guf5fpi9lmnlmyeic1bweij7o1qAqpnrjsgqfpgihxiki1gAgagvi9jljghj","b3a3bnfhkfojq7oAlihjeqdtejfzgChfhfhlhDiehBgadoaeajcBgBl2npntlhhwefcbbAczeffxgDhDiAjkjahvf6cbcfd6ftj0llm8kthuekc4b9bsd0ejfzhbiwkbl7kxj1gbdqfvgwiDl2lzkxibfacCc4cre1fgggh5i2jil3mam8ktiighixjAlimdlsjmgrefdnemgninjpjmiBipjakplBmelnk4iBkaldmdmaksi4foekfliclnnyo7mpk9iehzisk2kAkzkbjzjzkClnkBiAgbeieqhclkpnrur7o7k8gDfog0hcijiBiCj5ifjljDj2gxedd2e7hvmrqBsrrancimeAdedvf6gegzh1hhgyi4iqhtfjd1bBdbgClopaqboak7fxcDcddgeCfAfCfrfzfChhidhsfqdbc2cCfvjalplrjffBd5c8ddfjh8hmgpfhf3fvhoj2j2hkffdDe5fohchBgxejc9bmd4gajjl6kmieg0f0fyi3k7l0kaiuhjh0h4gBftdmbcaebvfik5nxoDnajwgkf2fuibkymemllCl9kpjwi7fncqaqawdpignhqqqwo0jvg6etfki0kim5n0ngnongmcjCgudrc5d2gekBoBqsplm3hCeCe6fthoj4k6l4manhnCn6kAhAfgepg2j2mco8nBlmi7f8dve6h6huhih3hjiAkwm3lzk9i2grgDiwl3mglyjkghdCd4dBfqk2ixgbe2dkezh7iCjaiah3h1ikkumaltj0f8c5bbcDg6j1nrklfzc3awc2emgjgAg9fwgwjalymwkDgycha0b1f3k5nmqllzfDbmaabweigagffkf8gpjmmdmBkjfAbqaacyihocrlr2ltfxc3bve5h2ini2gkfsgzjqmbmtkag0chbDfhleqyt5oojmeCd1eihCl8mdkDijgwhajglpm1jCgkdze2hgmiqlrhjyfAdfdyh7lqoDplnejDhih2iik8krjbgAfafqi9llnnmDerc8bBelj7nDqwqmnpjsgtfwgri4iwich5gfgwi9jljkhq","b8a7bofgkdoiq6ozlhhkesdyeqg5hahphnhohDidhBgddtagaicxgykDnpnulihxefccbDd1eog2h7i4iBjij8hvf9ceced3foiAljm8kvhwelc5b9bud4epg2hgiykal3kuj1gcdrfuguiAl0lykxicfbcCc4cse3fjgjh8i3jgkDm5m4ksiigiixjBlimeltjngreednemgoipjrjniAinj6kjlwmalmk4iBkclgmhmfkvi5fmeifjiblonAo7mnk6iahuinjBkxkxkajAjBl3ltl3j0gbefenh9lkporvr5o3k3gyfjfBhaihiAiBj5iijpk5j8gBeed0e4humsqCssr7n7ihewdddvf7gegzh1higzi7iuhxfmd2bBdbgDlqpcqbo8k2fucCcfdkf2fCg0fsfzg0hjiehufsdcc3cDfyjelslsjefAd5cbdifphdhqgsfkf5fxhoj1j1hkfge1e8fthhi1gAelccbqdaghjplakqiig5f4fBi3k5kAk8iuhkh4h8h1fydrbhalbDfqkbnAp1ncjzgqf7fyibkvm9milBlakrjyi9frcwaxb1dzionlqqqunDjxgcezfni0kfm1mBnfnongmbjDgwdwcddbgnl3oDqppglDhCf2ecfvhoj2k4l3mangnAn4kzhAfjevg8j8meo7nwlgi2f7dye9h7hthih4hkiBkwm1lwk6i1grh0iyl4mflvjggcdzd3dCfrk2ixgde6doeBh7izj6i7h2h0iikrm6lpiBf5c3b9cCg6j1nqkng0caaBc6elgggxg8fwgvj7lsmpkxgvcfa0b1f2k3nkqllDg6buagbyegg6gcfjf9gqjkm7mvkefybqabcyigoarjr5lAg2ccbAe5gDiihDgkfugCjrm9mqk8g0cjc1fhlcqwt5oujvf7d8elhBl3m7kzijgAhejklrm3k0gndCe3hgmhqlrjk2g5dodDh9loozpgnajDhmh8ipkfkyjih2fefsi8llnpn4eycfc2enj7nBqtqjnnjtgwfCgziej3imhdgjgxi8jljnhv","bca9boffkcohq6ozlhhketdBexgehkhzhthrhDichCggdxaiahcugukBnonvlkhyefccc1d6evgbhfi9iCjhj7hvfbchced0fkiwlhm9kxhyemc5b9bwd7eug8hliAk9l1ksj0gddtfugsixkClxkyidfccDc4cse4fmgmhbi4jfkAm1m1krijgjiyjBljmflvjogreddmemgpiqjsjoiAilj2kflsm7lkk5iCkelkmlmjkzi6flegfhiblpnBo8mmk3i6hpijjykvkwkajAk0l8lzl9j4gceeekh7lkpprwr5o0jDgufgfyh8ifiziAj6ikjukbjeh1efcCe2htmtr0ssr5n3idetdbdwf8gfgzh1higBiaiyhBfpd3bBdah0lspeqbo5jDfrcBchdnf5g1g1fsfAg1hkighvftddc4d1fBjilvltjdfzd4cddmfuhihugvfmf7fzhpj0iDhjfge3ebfxhli4gCencebudfgmjulekuilg8f7g0i3k3kxk6ithmh7hch5fCdvbmarc6fxkgnDp2nejDgufcfBibksm6mglAlbktjAicfucBb0bae4iwnpqqqsnCjzggf0fqi0kclCmznfnpngmcjDgydAckdkgwl9p0qmpclAhDf6egfxhnj0k3l3mangnAn2kxhBfmezgejdmho6nslbhCf7dAech8hthih5hmiDkwlDltk4i0gsh2iAl5melsjcg8dwd2dCfsk1iygfe9dsf0h7iyj4i5h1gDihkpm3lmixf2c1b8cBg5j0nqkpg4cfb2c8elgegvg6fvguj4lomjksgrcea0b1f1k1njqmm3gcbBalbzeeg3g9fjfagqjim3mpk9fwbqaccyifo8rir8m2gacjc0e5gziehAgkfxh0jrm7mnk6fDckc2fhlbqut5ozjDfgdfephzkDm2kwikgDhjjolum5k2gpe0e5hgmgqlrmk9gddve4halnoupcn8k0hphdiwkml0jph7fhfti8lknqn8f0clc7epj7nzqrqgnmjtgzg3h2injdivhjgngyi8jmjphA","bgabbofekbohq5ozlhhkeue0eCgmhti3hzhuhDibhCgidBajagcsgrkznpnxllhzefcdc3daeCgjhmidiDjgj6hvfdcjcecBfgislgmakzhAenc5b9bxdaezgdhpiCk8kCkqj0gfduftgqivkAlxkziffdcDc4cse5fogphdi5jekxlClDkqijgkizjClkmglwjpgseddlemgqisjujpiAijiDkblom5lkk5iDkglnmpmnkCi7fkeefgiblqnDo8mlk1i2hlifjvktkvkajCk3lcm1lfj8gdeceih6lkprrxr4nBjzgqfdfwh7ifiyiAj7imjykhjkh5efcBe0hsmur1ssr3mDi8epdadwf9gggzh1hjgCidiCi1frd4bAdah0lupgqbo3jzfocAcidpf8g3g2ftfBg2hlihhwftddc4d3g0jllxltjcfxd4cedpfyhnhygyfof8fBhpiDiChifge4eefAhpi7h0eocgbxdjgrjylikxipgcfag3i3k1kvk4ithoh9hfh8g1dybraxccfDklo2p4ngk2gzfgg0ibkpm2mdlAldkvjCiefxd1b6bieciCnsqqqrnBjBgkf5fti0kalAmxnenpnhmck0gze0cqdrgDlep1qkp8lyhDf9ekfzhniDk1l2mbnhnzn2kxhBfof0gkjjmko6npl6hzf6dCefh9huhih5hnj0kwlDlsk2hDgth4iCl6melqj9g4dtd1dDftk1izghecdvf2h7iwj2i3h0gDigknm0ljivf0bDb7cAg4iDnqkrg8ckb7cbelgcgtg5fvgtj2lkmekngocda0b1f1k0nhqnm7gic3aqbBedg0g7fifbgrjhlDmkk5fubqadczieo6rhrbm8gicqc4e6gxiahygkfzh2jsm6mlk4fDclc4filaqtt5p0k6fodmeshykzlCkuikh2hnjslxm7k4gse2e6hgmfqlrokfgkdCe9hcllorp8n6k0hthiiBksl6juhcfkfui8lknsncf6crcberj7nyqpqfnljugBg7h8ivjliDhpgqgzi7jmjsi1","bjadbofdkaogq6oAlihleve3f3gthBibi1hwhDibhDgke0ajafcpgpkynpnylnhAefccc4ddf4gqhsihj0jfj5hvfeclcdczfciqlfmbkBhCenc5b9byddeDghhtiDk8kBkpj0ggdvftgpitkzlxkBihfed0c4cse6fqgshfi6jdkwlAlCkqikgkiAjDllmilyjqgsecdlemgritjwjqiAiiiBk8lmm4lkk6j0kjlqmtmrl1i8fkecffiblso0o9mljDi0hiicjtkskvkbjDk6lhm7lkjbgeebegh5lkpsryr3nzjwgmfafuh6ieiyiBj8iojCkmjph8egcAdDhsmvr3ssr2mAi5emd8dwf9ghgzh0hjh0ifj1i4ftd4bAdah1lwphqco2jwflczcidsfbg6g3ftfBg3hniihxfuddc5d4g2jnlzlujbfwd3cfdsfChrhBgAfpf9fChpiDiBhhfge5egfDhsiah2epcibAdngvjDlmkBisgffcg5i3jDksk3ithphchihcg4dBbuaCchg4kpo5p6nik5gCfjg2ibkom0mclAlekyk1igfzd4bbboejj4nwqrqqnCjDgof9fvi0k9lymwnfnrnjmdk1gBe3cvdyh7lkp3qjp5lwi0fceofBhoiCk1l3mcninAn2kwhBfqf4gpjomno6nml3hwf6dDeih9huhjh6hpj2kylDlrk1hCgth5j0l8melpj6g1drd0dDfuk1iAgjefdyf4h8iwj0i2gDgCigkmlDlhiseCbBb6czg4iDnqktgccpbbcdelgbgrg4fugtj0lhmakjgmcca0b1f0jCngqomagoc9aubCebfCg5fifbgrjflAmhk2fsbqaeczido4rgremdgocwc8e6gui7hwgkfBh4jtm5mkk3fDcmc5fil9qst5p5kdfvdreuhykwlzktilh5hrjvlAm9k7gue4e7hgmfqlrpkkgre4edhdlkopp6n5k1hvhmj3kylcjAhgfmfvi8lkntnffbcvceetj7nxqnqdnkjugDgbheiCjtj6hvgtgAi7jnjui5","blaebofdk9ohq7oBljhlewe5f7gzi5iii6hyhDibi0gne3akadcmgnkynrnBlphBefccc5dgf8gwhyilj2jfj5hwfgcmcccwf9iolfmdl0i0eoc4b9bydff3gmhwj1k8kBkpj1ghdvftgniskzlzkDijfgd0c4cte7fsguhii8jekvlzlCkrilgliBk0lnmllBjsgtecdkemgsivjyjsiBihizk6llm4llk7j2kmlvmzmxl5iafjebfeiclto2obmljChChfiajrkskwkdk1k9lnmelrjfgfe9eeh4llpurzr3nyjtgkf7fsh5ieiziBjairk3ksjuhbegcydBhsmwr4str1mxi2ekd7dvfaghgAh1hkh1iij5i7fvd4bzd9h3lypjqco0juficxcjdufeg8g5ftfBg4hoikhyfuddc4d5g4jqlClvjafvd3cgdvg2hvi1gDfqfafDhqiDiBhhfge6eig2hvidh4ercjbCdqgzk3lrl1ivghfeg6i3jCkrk2iuhrhfhmhfg6e0bxb1cmg9kuo9p9nlk8h2fmg4icknlDmclBlhkBk4ijfCd7bgbueqjanAqtqrnDk1grfcfxi0k8lxmxnhnunmmgk3gCe6cze1hdlpp6qip4lvi0feerfChoiCk1l4menlnDn3kxhCfsf7gujtmro7nkl0huf5e1ejhahvhjh7hrj4kzm0lrk1hCguh7j2lbmgloj4fDdpcDe0fvk2iBglehdBf6h9iviDi1gCgCigkmlClgireAbAb5czg3iDnqkvgfctbeceekg9gpg3ftgsiDlfm8khgkcba0b1eDjBnfqpmegtceaxbDeafAg4fhfbgrjflzmfk0frbqafcAido3rfrgmigvcCcbe6gsi5hvglfCh6jvm6mkk3fDcnc6fjl9qrt5p8kifBdwexhxkulxksimh8hujzlDmck9gve5e8hhmfqlrrkpgxe9egheljonp5n5k3hyhrj8l0ljk1hkfofwi8llnvnjffczcheuj8nxqnqenljvh1gehjj5jBjdhAgvgAi7jojwi9","boafbofckaojqap0llhmewe5fah1icipiahBi0ici1gpe6ajabckglkznuo1lshCefcbc4dhfcgBhDipj4jhj6hxfhcncactf7inlhmhl4i2epc4b8bydgf5gphAj4kakCkrj2ghdvfsgniskBlCl3imfhd0c4cte8fugxhliajfkwlBm0kuinglj0k3lrmqm2jwguecdkemgtixjBjviDiiizk6lmm7lokaj4krlBn2n0laicfje9fdiclvo4odmnjDhBhei9jskukzkgk5kelummlyjkgge8ech3lmpvrBr4nyjsghf4fqh5ifiAiDjdiuk9kAjBheegcwdAhsmyr6sur0mvhDehd4dufagigAh1hlh2imjaibfwd3bxd8h4lBpmqdnDjrfgcvcidufggag5ftfBg4hpimhAfudbc3d5g7jum1lwjaftd2cgdwg5hzi5h1frf9g0hqiDiBhhffe6ekg5hzigh5esckbDdsgDk7lwl6izgjffg8i4jDksk3ivhthihphig9e2bzb5crgekyodpenqkch5fog6idknm0mem0lll1k8img0d9bibzewjgo0qwqto1k4gufefzi1k9lzmAnlnznrmkk5h0e7cDe6hklvp9qjp4lvi1fgetfDhpiDk2l6minqo3n7kzhDftfagzjzmwo9nkkChtf5e1elhchwhlh9htj7kDm3ltk2hCguh9j6lfmjlpj3fBdocDe0fwk3iDgnejdCf7haiwj0i0gBgBigknm0lhiqezbzb4cyg3iDnrkygjcwbgceekg8gog1fsgriDlfm8kggjcaa0b1eDjBnfqqmigyciazbDe9fyg2fgfbgrjglAmfjDfpbqafcBido2rerimmgAd3cee6gri3huglg0h8jym9mmk4fDcnc6fjl9qqt5pckog3dBezhykulxktiohbhyk0m5mikdgxe6e9himgqmrtkugCedejhglkonp6n7k5hChvjel8lrk7hnfqfwi9lnnxnmfkcDcjewj8nyqpqgnnjyh4ghhojdk6jli0gxgBi8jpjAid","bqafbnfckconqfp5lohnewe5fch6ikiwigi0i2iei4gse9aia9chglkCnzo7lxi0eec9c2dhffh2i5iuj8jkj8hzficoc7cqf5iolmmolai6epc2b6bwdgf7gti0j9kfl3kvj5gidtfrgmitl1m5laiqficDc3cseafwgBhoidjikAm2m6kziqgmj3k8lymym9jBgwebdiemguiAk1jzj2iliBk9lrmdlukfj8kxm6ndnbliiffie7fbidlxo7ohmrk2hBhdi8jukyl1klkaklm0mym5jqghe5e9h2lnpyrDr6nzjtggf1foh4ihiDj3jhizkhl6k4hiefctdxhtmBr9svr0muhBeed1dsf9gjgBh1hmh3iqjgiffxd0btd7h6m1pqqenCjpfdctcgdufhgcg6frfzg4hriphBftd8c0d4g9jzm5lyjafsd1cfdxg8i0i9h3frf8fDhrj1iDhhfee5ekg8hDikh8esckc0duh2kdlDlej0glfeg8i5k1kvk6ixhvhlhthmgce3bAb7cugjkDokplnykih8fpg7iekrm5mjm6lrl7keiqg2d9bkbDeCjno6qBqyo6k8gxfgfAi3kcm0n2nto3nAmskah2e7d0ebhslDpfqmp5lwi3fhetg0hrj2k6lcmpnyocnel0i0ftfbh0k3n0oenmkChsf4e1elhdhzhnhbhwjbl4m9lyk5hDguhajblmmpltj3fAdmcBdDfxk6j2gqeldDf8hbiyj1i0gAgAihksm5llisezbyb4cyg3j0nukCgncybgceejg7gmfDfqgqj0ljmckigjcaa0b2eDjAngqsmmgDcmaAbCe7fwg0fef9grjim0mik0fpbpafcCido2rerkmrh2d7cfe6gqi3huglg0hbjCmgmsk6fCcmc7fllaqqt5pfktg8e1eBhykulzkwirhehDk8memqkigye5e9hjmiqnrukyh2ehemhhlloqpanckai2hAjmlilBkfhrfrfxiblqnBnqfod2clexjanAqtqknsjBh6gkhujlkgjti5gzgCiajtk0ii","bsafbmfckfouqopdlthpeue3fchaisj0imi4i5ihi8gxedafa5cfgml3o5oglDi2edc5bCdeffh6ibiAjfjqjdhCfkcnc3cmf4islvmyliiaepc0b3budff8gwi5jgknlckDjagjdrfqgmixlamglkiwfjcBc1csebfzh1htijjpl5mdmhl3itglj8kfm5n7mmk5gzeadgelgwj1k7k2j9iqj1kflAmpm1knjdl4mknunqltikfhe3f9idlAoconmyk7i0hdi9jyl3lakukjkwmgncmkjygie1e5h1lppBs2r9nDjvgfeCfkh4ikj4j8joj1ktljkfhleccnduhun1rdsxr0mvhAebczdmf6gigBh1hoh5iwjoilfwczbmd4h8m7pvqhnCjofbcpccdrfhgcg5fofxg2htiti0frd3byd2gck1mclCjbfrcDcddwgai5ifh6fof4fBhsj5j2hhfce2ekgci5iphbetckc1dvh5kkmaloj7gmfcg7i7k6kBkciBhyhohyhsgfe4bAb8cxgnl5ospxo5krhbfog7ihkxmfmumhlBlhkniwg4d8bic0f3juoer5r3ofkegzfffzi6kjmaneo2oioan0kih4e5cCeehAm9pnqsp9lAi4fgesg1huj7kdllmAo7oqnrl8i2frfbh6kdnbomnpkChrf3dDekhghChrhfhzjhlcmim3kahDgshcjilxmAlAj6fAdlcAdCfxkaj8guemdDf8hdiBj3i0gygzikkzmgltixeAbyb3cxg3j2nzl4gscAbecbegg5gjfzflgoj4lrmlkoglc9a0b3f0jBniqwmrh4coaAbAe4ftfAf9f5grjnm9mrk5fobnafcDieo1rfrmmvh7dacge5gqi3hugkg0hdk6msmDkcfCcjc6fmlbqqt5pikxgce4eChAkxlDkBiwhii4kimtn0kqgAe3e8hlmlqqrwkDh7ekeohjloovphnkkhi7i2jwlwmckphufqfxielvo3nvftd5cmexjco1qAqtnAk3h9gnhzjwksjDiagBgDiejzk7io","btaebkfckkoDqzpnlAhresdDfaheizj9isi8i9imiegCehaaa0ccgpldohosm7i4eabDbud7fch8ihj4jojzjli3fkckbzcgf3izm4n9ltieeobAaCbpdbf6gyibjqkBlrlbjhgjdlfngmiDlnmwlyj0fkcybCcrecfCh5hziqjzlkmvmzlfiygkjekqmlnqmDkggBe6dbejgyj6kfkcjiixj8kpmbn3mikzjklimDodo8m5iqfedBf4iclCohovn4kgi5heibk1lflpl3kvl7mBnAn0k5gidzdCgClrq0s6reo4jzgfewfdh2iojbjgjyjal5lCkthpe7cedohun6risAr1mvhAe6cqddf0gggAh0hqh5j0jyirfvcqbccDhbmfpCqlnCjmf7cjc4dlfegbg2fifrfBhuiyi3focybocBggkamkm3jcfqcAcadtgcibilh7fjeAfwhsjaj7hif8dBeigfidiwheeuckc0dvh8ksmnlCjfglf6g3i9kfl8klj3hBhsi1hygje3byb7czgrlcoDq8olkBhdfkg4ill4mun7mwmalukzj1g5d4bdc0f9jDonrfreoqklgzfbfxiakumpnxomoBounikth5dDcxegi6mlpyqApfm0i5fdemg0hyjfkolyncorp7o6lki4fmf8hbkrnroynvl0hqeDdyefhii4hwhji0jolomwmgkghDgphcjrm9ncm7jafAdjcwdzfwkgjfgzendBf7hfj1j6hDgtgvinl7mwm3j1eDbzb3cwg3j5o1lcgxczbac5ebg1gefrfdgkj8m0mAkzgpc9a0b4f1jCnlqAmyh9cpawbvdDfofuf1eBgpjvmon3kdfpbkaed0igo2rgromzhbdccfe4gpi3hugifChgkin6ngklfBcec3fnleqrt5pkkzgfe5eDhBkCm7l4iBhmickxnanlkCgAdCe5hnmpqurzl4haemeohklsp0ptnwkqidi9k5mcmwkChxfmfuihlCoanCfyd8cmexjeo7r6r1o7kahcgpi2k4l4kbifgBgDihk2kgiw","bzaibnfgkrpar8pzm5hwesdAf9hij4jjiAieifiuimh6eoa9a0cfgwlqoxp2mgi9ebbAbpd2fahbipjgjCk9jxiafnckbucef8j8mnntm3ileqbAaBbnd8f6gBikk1lhm9lujsgldhfmgpjam1nfmejbfncybCcuehg3hci4iCkcm2nhnklxj2gljol0n1oanmkwh3e4d8ejgDjfkqkpjvj5jll1mxnsn0lbjulCnop1oAmpizfedvf0icm2opp2nhksidhiigkclwm4lll8lsnooqnpkjgkdtdwgAlsq3sarkodk2ggesf8h1itjkjrk9jnlqmll7hwe3c6djhvnbrnsCr3myhBe3cid3eygdgzh1hvh7jbk8iBfvcib3cAhgmpq7qpo0jmf6cfbCdgfcgafCfbfmfwhxj1i8fncqbgczgmklmvm9jefrcAc9dtgfijith9fdeqfqhtjhjfhmf7dxeigminj2hkexcmc3dyhdkCmDmfjpgkeCfDidkrlpkzjbi3hziai5gqe6bzbad1gylkpbqqp1lahfffg1iqllndnunbmrm6lbjdgad1bac3fhk9oxrprrp0kugAf6fuigl6n8ohp6plpfo1l5h9dzctekiimAq6r3pmm5i7faegfDi0jsl1mdnxpapxoulzi7fif6hjl5o6p8nCl3hreBdteahmici2hsi9jzlCnamwkphCglhek0mvnymmjifDdkcwdxfwkojph3erdCf8hjj6j9hBgmgqislnnfmojff7c0b7czg5j9oalnh1cCb8c2e9fCg8fhf2ggjgminilcgycea5baf6k2nqr1n2hgctawbtdBflfnevesgok2n6npkrftbkagd6iko4rirpn0hgdgche5gsi6huggfAhmkznwo1kyfDcac2frliqtt5pmkCgie7f1i2l5mhlej4hsinldnDo8ldgCdxe2hqmwqzrBlaheeoeqhmlypaq3o7kCinikknmBnilehBfjfsilm7oko6g3ddcpezjhoerhrfolkkhiguibkklmkpilgBh0inkckrj3","c0ambqfkkxpirhq4mdhAesdxf7hkjajqj2iiikiAithdeua8a0cjh1lDp7pemoidecbybicyf4haiujrkdkpk5ihfpciboccfdjmn2o7mgirerbAaAbkd4f2gCitkim1mzmbjDgmdcfkgrjlmknBmxjmfpcwbBcwelg8hgibjakvmro7o7mcjagljyldnkoyo5l7h7e1d2ehh2jmkBkBk4jijzlknhoennlrk1mio8pspmn4j3fbdnewi8m4ovpcntl0ilhnilknm9mnm0lqm9ocpfo9kxgmdmdmgulqq4sdrpokk8ghemf1gBiwjsjCkojAm7n5lohCdCbBdchunerqt0r4mzhAdCc8cveog7gvgDhzh7jkklj5fuc9axcvhkmxqeqsnDjlf3c9bud8f6g5fuf1fefnhxj6icfkcib7cwgrkwn1mfjgfrczc6drghipiyh7f2ecffhqjmjnhpf4dteigsiyjbhpezcoc5dAhhl7nemujwgfepfuidkCm1l9jji7i1ikifgwe7bybcd5h0lrpmr2pillhef5fxivlCnBodntn1mllrjqgfcCb6c4fokip0rxrCpckBgxeAfoimlonxp2psq3pConlkhcdtcnemitnaqfr8pqm9i7f3e6fAi6k3ljmwocpvqhpcm8i8faf1hqlmoppko3l3hpexdle2hoijichCiik4mbnqn5kthxgchckcndohmCjqg1djctdsftkujyhbevdCf9hlj9j8hsg9ggitlDnDn7juffc5bacBg6jcohlwh8d0b6bCe5fvfBf0epg6jlmBo3lwh5ckaabffak5nur5n8hmcvavbqdxfefcefeegjkdnso9l3fzblaidaioo6rkrqn2hjdhcie6gti6hrgafvhqlcojorl9g0c5bDftlmqut5pnkDgie7f1i4lcmpllj9hxiylzosozlsgBdodzhrmAqDs0lfhgeoeohllBpiqfojl8iviwl2nno3lshBfaflilmeotoegbdicqeyjiojrqrrowkthngzikkzlDkAingxgBipkkkCjd","c3aobsfmkApnrnqamihDerduf3hijbjsj4ikimiDixhheya5a0cnh9mapipmmsifecbvbccpeAh6ixjBkqkDkginfpcgbicafjjznkonmqiuerbzazbhcCeAgBiAkzmpnkmvk9gnd7fhgtjumBohn9jufpcsbAcyengahjigjmlandozowmsjhglk2lnnzpdonljhadzczedh4jsl5l6kejukalCnDoAo3m1kbmzosq9q2njj9f8ddeli2m4oAplnDl9irhripkumlmCmgm2mtozpCosl3gmdfdcglllq3sfrtopkbggegexgviujvk6kBk7mpnnlBi2dybsd4hqnerrt0r3myhydwbCcjecfBgngyhBh5jqkvjcftc2apcqhlmCqjqunCjheDc3bnd1eDfAfierf3fahtj9ifficbb0cugvl0n8mijffocwc4dqgiiriyh0erdzeDhkjpjshsf1doehgyj3jjhtezcoc5dChklfnpn0jxg4e7fgial6meljjoi9i5isipgDe8bxbdd9h3lvpurfpvlrh7eufniwmdoiovo2nbmxm1jCgjcAb3c4ftkop4rCs6pll0gqemfgiqm1ogpoq5qjqfp1lxhedmcheoiCnjqkraprmai4exdxfvibkhlBn8oqq6qypsmgi4f0ezhulzp0puo5l2hmeqdbdvhmioimi8iqkcmknAnbkrhlfCh6kknwoBnbjvg2dhcodmfmkxk0hheze0fahmj8j1hdftg0iqmbolntk5fnc8bccBg5jbollChdd2b5bAe0fmfleie2fwjmndopmchicrafbjfek7nwr7nbhpcwavbodtf5eAdzdAgcklo8owlkg1blajddiso8rlrqn2hidgche6gti3hkg0fphtlsp4palmg1bDbyfslnqwt5pnkBgee3eDi5lfmtlojbhBj4mfpfpilDgydddphnmCr2s2lihfekeihhlBpnqnoslgiDj3lko5omlBhweCfaihmhoAokghdkcoevjgokrvryp0kzhsh0isl6m9l1ikgogtinkol5jl","c5apbsfnkCpprpqcmki0esdsf0hej7jpj1iiiliDizhjeAa3a0cqhgmipqprmvigecbub7cgeqh0iyk4kClbkpirfocdbdc9fok6nxozmxiweqbzazbecwetgzj3lbn7o2n7khgnd2fggujAn9ownmjAfocpbycyepgahjiljylunCpjpcn2jnglk8luo5ppoAlshcducre8h4jwlblckmk1komfogpdohmdkjn9p2qnqfntjdf4d4ebhzm3oDpqo6lgixhvitkymrn7msmgn4pcqep0l9gmd8d1galeq1sfrvorkcgeebepgnipjvkcl9kfmBnAm7i5dvblcAhknarqsDr2mvhudqbtc8dDfogdguhDh1jtkBjhfubCaicmhjmDqlqtnzjdexbCbhcyeufpf4edexeBhojaihfhc6aycsgyl6ndmkjeflctc2dpgiirivguebdhemhbjpjwhteCdlehgDjbjqhwezcnc5dDhnlknwn4jufvdsf1i4lbmolqjqi9i8iBizh6ebbxbddah6lzpArnpDlrgCedfciwmnoyp4o9ngn1mck8goczb0c5fxksp7s0sappl0ghe8f8itmfoypDqgqsqrpem1hfdhcceoj4npqnrapqm8hDemdjfpigkumdnloAqfr4pAmihBeterhwm5pbpzo5kDhhejd0dkhkisiviiiykimpnDnakih5flgCkoo6pdnljyg1decjdffgkyk4hnf0e3fbhlj3itgyf5fkiimjoCo7kiftcbbdcBg3j9onm0hgd4b6bzdAfcf3dxdhffjjnop4muhucxaibmfgk8nxr7nchpcwaubndpezekdfdig4kpoopalyg9boajdeitoarlromDhfddcfe5grhDhbfufihvm1pnptlxg2bybsfplnqxt5pmkxg8dBezi4lgmulojbi0jfmxpzpzm5gtd1ddhfmAr4s3lkhdeeebhclzpoqrowllj6jelzoloxlDhnenezi8mgoDoogkdkcleqjcoirwrCp4l0hxh5izlcmdkDibgdgjihkol9jq","c6aqbtfnkCpprqqdmli2eudteCh9j1jjiAieiiiBiyhkeBa1a0cthlmopuptmvigedbtb4caeigyixk9l7ljkviufocbbac8frkdo3p3mBixeqbyaybccreogyjalqnqojnkkogod0ffguk0nhp2nujDfncmbwcyepgahkiqk6m8oipCpqnbjsgmkdlyoapxp4lyhcdqcle4h3jylelhkukdkCmtospnoqmlkqnkpbqvqmnyjgf2cBe2hsm0p1puoalliDhAiwkzmsncmAmrnfpnqnp7ldgld3cxg1l7pBsfrworkcgde8ejgfihjskflikln5o4mci8dtbgcshdn5rnsBqDmrhpdlbnbDdsfcg3gpi0gCjul1jlfubzaechhhmDqlqsnvj7esbxbdcsemfeewe2epeqhij9iifhc3avcrgBlbnhmljbfhcpc0dqgjipipgjdBd2e7h3jnjxhteAdiejh6jkjxhzeyclc4e0hrlpnAn5jofidberhBldmtltjpi9icj6j6hfefbxbcdbh9lDq0rsq2lpgrdBf1iumvp4pbocnin7mnkjgvcBaDc4fykup9s1scpqkBg8dyf1iwmqp8q9qlqwqxpmm7hgddc8eoj7ntqor9pom6hyedd8flikl2mrnwp3qkr9pDmfhtehekhwmbphpDo4kzhdedcvdahiixj1itj2knmrnCn4k4gqf3gskpofpontjAfDdbced8fakxk7htf7e8fdhkiAifgcelf0i9mmpaomktfzcdbdczg0j7omm1hid7b8bzdwf2epdacyeCjenuphn5i1d0ambofhk8nwr6nahncvaubmdleqe5cBd3fAkroyppm7ghbrakdeivobrlrmmzhad9cce4gohxh3fmfehymbpBq2m1g3bubnfllmqxt5plktg2dueui1lfmslmjbi5jpn8qaq5m7gncud1h7mxr4s4llhbe8e4h6lwpoqroylpjejqm8owoClzhbe7ekhCmcp0orgmdjciemj7ogrwrDp7l4hDhcj1lfmakvi0fDg7i9kllbjt","c7aqbtfnkCpprqqdmmi5eydweAh3iwj9isi8ieiyixhkeCa0a0cvhpmspypvmwigedbub3c5ebgsivkclclpkAiwfpcab9c8fukjo9p9n1ixepbyaxb9cmekgyjilDo1oxnukugrd0fggvk2nmp9nAk2fnckbvcxeog9hlixkjmqoAqdpBnijwgpkilBodpBp9lChddnche0h2jzlglmkDkqldn1oAptowmskxntphqzqpnBjhf0cvdzhnlCp1pwoelrj6i3izkzmrndn2mAnopvqtpalfgld0cqfxl0pxsdrvorkcgee7eeg7i9jnkhlpkqnboamgiadtbccnh6n0rkszqAmnhldibjbwdif0fygli1gAjvl4jnfwbzabcehfmCqlqrnrj1enbvbbcpeef3eldwejehhej9ijfhc2aucrh0lgnmmmj9fccmc0dsgkinijg9dpcvdzgAjljyhseydhemhdjvk2i0eycjc3e2hvltnCn3jhf7cBefhwlcmvlujoi8ihjgjjhqelbzbcdchbm3q4rvq2lkgidpexismzpapfodnkncmwkugDd1b0c5fAkwpbs3sdpqkxfDdoeBizmzpiqgqpqyqBprmchhdbc5enj9nvqpr7pmm3hte5d0fjiqldmDo1p7qmr9pBmahje7echumepmq1o3kwh9e7cod4hiiCjbj1jbksmsnymzjug8erghkookpwnyjCfCd8cad4f6kxkbhAffeffhhiiti1fxdDemhCmlpioxkDg1cfbdcyfCj5omm2hldbbcbAdtexeacvcfeoj7nxprnhidd7apbqfik8nwr4n7hmcvavbmdieidycpcxfuksp0pzmigqbwamdfivobrlrkmvh6d5cae2gmhsgBfhfehDmkq7qbm7g6btbjfhlkqxt5pkkpfAdoephDldmqlljdicjBnlqkqam6ggckcvgDmtr4s5lmh8e3dCh1lspmqroAlujojDmkoDoBlrgDdwe6hsm7p0osgndjcgeij4odrurCp8l9i7hlj6lfm4kkhqfpfyi1khlajv","c7arbtfnkCpprpqcmni8eDdAeAgAiliCiii0i8ivivhjeCa0a1cwhrmvpApwmwihefbvb2c1e5gmiskdlflskCiyfqcbb9c8fwknoepdn3iyepbyaxb7cjeigBjpmbocp2nBkygud1figvk4nppdo0k4fncjbtcweng9hoj2kyn3pbqnq3nnjBgsknlDoepCpcm1hedmcedBh1jzlilrl9l1lsncp2pvozmxkCnzplqBqqnDjieDcsdthilzp1pxoilyjfibiCkxmnncn6n2nvpAqwpclhgmcCclfqkzpuscruoqkdgge8ebfDi0jikilukungodmjicdtbacih1mArhsxqwmjhidgbhbrd9eufqgii3gAjxl6jqfybzaacchdmCqlqpnniAeibsbacme8eyebdqegechbj9ikfhc1atcrh3lmnrmoj6f8cjc0dugmimidg1dgcndrgujjjwhrewdheqhnk3kdi6ezchc3e5hAlxnDn0jbeCcse7hqlbmulsjmi9injtjyhDesbBbcdchem7q8rxq1lggadferiqmBpdpgocnknin3l2h9d6b1c5fBkypds4sdpoksfwdfeyiCn2pqqlqqqzr0pwmfhidac3emj9nxqqr7pkm0hodDcyfkiwlonboapbqnr8pxm3hadCe5hrmfpoq2o3kuh5e3cjd1hkj6jnjdjlkwmsntmojffwebg7kkonpBnDk0fBd5c7d0f4kzkgi5fpenflhhilhsffdke5hsmjpnp1l7g6chbccxfBj4omm3hodgbgbCdreqdCchc0ecj1nxpynsindfatbrfik8nvr3n5hkcuavbmdfecdpchcrfsktp5q3msgzbCaodfivocrlrimrh1d1c8e0gjhogyfhfhi6mrqeqhmcg8btbgffljqxt5pjkmfvdjelhAlamolmjiinkanwqsqcm4gbcccmgwmqr4s6lmh6dDdxgBlppkqqoBlBjAkdmup2oxlhgpdidyhjm2oDotgodiceefj1obrtrCpalfighvjclclyk5hafbfnhxkcl9jw","c7arbtfnkCpprpqcmoicf5e0ezgti8ini5hui2irithjeCa0a1cxhtmxpCpxmwihefbwb1bBdDggiokblfltkDizfrccbac8fxkpoipgn5iyepbxavb5chehh0jxmkolp9o1kDgxd3fkgwk4nrpgo3k6fncibrcuelg9htjdl9nipnquq8nrk2gwkqm1oepDpem3hfdlcbdzgDjylklylmlhm3nlp5pvoAmBl3o1poqCqro0jjeCcpdphelxp0pyomm2jqijj1kuminan8n8nBq1qzpeligncAchfkkuprsartoqkfgjeae9fwhwjckilykynkohmmiedub8cegzmvresuqtmehedebgbnd1ekfigfi5gBjzl8jsfzbza8c9hbmCqmqonjiuedbqb9cke3eqe4dleee9haj8ikfgc0ascth8ltnymrj4f3cfc0dwgniki8fydacidkgqjgjuhoetdhevhykhkqideAcec1e7i0lBo0mCj6evcke0hml8mrlojii9iuk2kbieeBc0bbddhhmbqcrypDlbg3d7emipmBpdpeoanlnnnelfhkdcb3c4fBkApgs6sdpmkofqd9exj1n9pwqoqrqAr2pzmjhkd9c0ekj9nyqrr7pilBhkdyctfmj0lznmohpfqmr5ptlBh2dtdChnmfpqq4o3ksh2dDcfcDhojfjzjqjvkBmrnnmej1fgdBfBkfonq1o3k2fAd3c4cCf4kCkmiefzevfohfiehff0d4dvhimfppp8legbcibccvfzj4omm5hrdkbkc0doeidsc5bte3iznwpCnBixdmawbrfhk8nvr1n3hicuavbkdbe6djcccpfrkup8q9mAh3c4aqdfivocrkrhmogAcBc5dBgfhlgwfjfoiemzqkqmmggbbubffdliqyt5pjkjfqdeehhwl7mmlnjqiAkpo4qxqcm0g5c6cggrmnr3s6lmh5dAdtgxlmphqpp0m6kaksn0p3opl4gcd5dnhblCoCougpdiccediDo9rrrBpdlmiri2jhl8lljtgxeAfchpk8l8jw","c7aqbsfnkDpproqcmqihfbe5eygkhyi7huhjhyinishjeCa0a0cxhumzq0pymwihegbxb1bydxg9iik6lclsl0iBftcdbac8fxkqokpjn7izeobvatb2cfeih4k0msorpdo5l2gBd6fmgwk4nspio6k8fochbpcsejgahAjqlqnypxqAqbnvk6gAkum2oepDpfm4hgdkc9dwgAjxlmm3lBlyminup7pvoBn0l8o5prqDqro1jleCcndmhaluoDpAosmcjCitj5krmdn7n9nco2q5qBpflkgnczcdffkppns8rsorkignede7fphnj6kglCkCnpokmoifdub6cagvmsrcsrqpmahbddbfbkcyebfbgci6gCjBlajtfzbya6c7hamDqnqnneine8bob9cidCejdBdheee8h9j7iifebBarcvhelBo2muj2eCcbc0dygpiji4ftd5cfdggnjdjqhjepdheBi7kxl0ileBccc0e9i4m1o1mAj1eqcfdzhil4mnljjeiaiCkikuiuf7c2baddhkmgqfrzpCl8fCd1eiinmBpcpco7nmnunqlthwdjb4c3fBkCpis8sdpkkkfld4exj4nepBqrqrqAr3pDmnhmd8bBehj8nzqsr7phlyhfdtcqfqj8m6nwoppiqmr2polugzdldvhimdprq5o3kqgCdycccChtjpk8jDk0l2mqnhm3itf3dofqk9omq3o6k4fAd0c0czf4l2kuiog6f0fshdi6h4eqcudih8mapqpdllggckbacsfyj5oom8hwdqboc1dlecdjbAbldzitnuq2o4j1dsazbrfgk7nvr0n1hhctavbjd7e1dfcacpftkvpaqdn4hbc9atdfiuobrkrfmkgwcxc1dygbhigwfpfyipn4qpqpmkgebvbffblhqyt5pikgfmdaedhtl4mllqjAjbl1ofqBqalzg0c1cbgnmlr4s7lmh4dxdqguljpfqop4mhkrl4nap3ogkufCcxdeh5lzoCovgpdicbebiCo8rprApgluj0idjll2l6j9gfemf1hjk5l7jw","c7aqbsfnkDpqroqbmrimfieaexgbhihshdh6hrikirhjeDa0a0cxhvmBq2pzmwihehbyb1bwdrg2iajDl6lpl0iDfvcebcc8fwkrompln8izenbuarb1ceekh9k7myovpfo8l6h1d9fogwk4nspko8kafocgbncpeigdi5k0m3o8q2r0qdnykah0kxm3oepDpgm6hhdkc8dugyjxlqmdmememynDp9puoBn3lco9ptr0qso2jmeDcldih7lroCpCozmokcj0j8kom7n3n9nfo6q9qDphllgoczcafbklpks5rqoskmgtehe6fjhej0kfm1l3ntonmqigdub5c7grmpr9soqlm6h9dcbebhcre3f4g9i9h2k1lcjtfybxa5c7hbn1qpqnnaihe3bmb8chdyeddwdeefe8haj7igfabyaqcyhmm8obmzj0exc7bDdBgriii1fpd2cedegkj9jlhdeldhf5illblgiueDc9bCebi9m5o3mziCenccdvhel0mildjaibj7kzlbj8fic6baddhmmkqjrBpBl4fxcBegimmApap8o4nmnAnCm5i5dqb6c2fAl0pmsasdphkgfgd0eyj9nkq1qtqrqAr5q3mthqd9bzeej6nzqur8pglvhbdpcofvjimio3owplqlqCpjlpgsdednhdmbprq7o4kpgzduc9cChAjBknkdkbl6monalxiheudcfgk3okq5oak7fAcCbBcxf6l8l0iBgif9fwhbhDgxeecjd7gDm5pqpilrglcmb9cqfwj7oqmchCdwbtc2die5dbbtbfduipntq4objadyaCbrffk6nwr0n1hgctaubhd3dAdccbcsfwkypcqinbhjcfavdfiuobrkremigscubCdug7hfgyfxg6iCndquqsmngibybgfblhqyt5pikefid6eahpl0mklvk9julkorr1q7lufzbBc8gmmlr4s7lnh3dvdogslhpcqopamvl6lnnkp1o5kffocnd7h1lxoCowgqdhcaeaiBo6rorApkm0jeiqjpkzktisfze7ewhek3l7jw","c8aqbsfol0pqroqbmtirfqegewg0gDh6gygwhjihishkf0a1a0cxhwmCq3pAmwiheibAb2btdlfxi0jukDlml0j1fzcgbdc8fwksooponbiAenbsapaDcfenhekcmCoxphoalah6dcfqgxk3nspmobkdfpcfblcnehghifkgmkomqbr4qgnCkfh4kAm4oeq0pim9hjdkc6drgvjxlwmpmwmynao7pbptoBn5lfocpwr1qto4jof0ckdgh3looBq1p4mCkrjbjdkmm2mDn9niobqdr2pjlngqczc8f7kgphs3rqotkrgAeme6fdh6ixkdm3l8nyormsiidvb4c4gommr7slqhm1h6dcbfbfcldzeCg8ibh6k5lfjufxbwa4c7hdn4qrqmn6ibdCbkb8cgdve9drddehe9hbj6idf6bvaqcDhvmkolmDiDesc3bDdDgtiihDfnd1cfdcgij5jeh6egdifeiClvlyj0f1c7bBedidm9o5myiBelcbdshbkzmbl5j5icjhldlxjsfucab9dchpmpqorDpAl2fucyeeilmzp7p4o1nno4ocmmikdzb8c1fAl2ppsdsepgkdfdcBeAjdnpq5quqrqzr7q8mzhvdabxeaj4nAqwrapflsh7dlcnfCjtmvoeoDpnqkqzpflkgnd7dhh7m8psq9o6kpgxdrc6cDi5kbkDkskllbmmn3loi6ekd2f7jAoiq7oekafBcAbycwf9lflcjagvfifAh8hvgne4c9cBgulDpqpmlygqcob8cofvj9oumii5dDbyc3dedDd4bobbdrilnrq6ohjie1b1bqfdk4nxr0n1hhcuaubfcDdwdacdcyfCkBpfqmnhhrclaydgitoarjrdmfgpcrbzdqg3hcgBg3gljcnnqzqvmqgmbBbifclhqyt5phkcffd2e6hlkBmjlBkokbm0p0r4q4lpfvbzc8gmmlr5s8lnh2dtdmgplepaqopgn6lrm2nuoCnwjDfaced3gDlxoDoxgqdicaeaiAo5rmrApomcjuj0jtkpkai5ffdxeohbk3l7jx","c8aqbtfol1prrnqbmviyfzeneufsgjgngdgihdihiuhnf1a2a0cxhxn0q5pBmwihejbCb3brdffnhsjikvlil1j5fCcjbfc8fwksoqprndiBembqaoaDcgerhjkgn0oxpiodlfhbdgfsgxk3nspooekffrcebjckeigmirkxmBozqir7qio1kjh8kCm5oeq0pkmbhmdlc5dogtjxlCmDncnfnqofpcpsoBn7liogpyr2quo6jrf1cjddh0lmoBq5pdncl3jnjikklAmzn8nkogqhr5pmlqgsczc6f3kcpds1rpovkwh3ere6f8gCirkbm5leo0oumuijdwb4c2gmmkr5sjqclCh5ddbgbdcgdsewg6iehak9lhjtfwbua3c8hgn8qvqmn1i4dxbib9cgdse4dodcekechcj4i8f1brapd4i2mxown4iBembDbCe1gvijhCfld1cgdbgfj0j6gBeadjfnjfmcmcjbf3c5bzeeihmdo7mziAekcadqh7ktm2kBiDiejslwmgk8g3ceb9dchsmuqss1pAl0fscwedilmxp3oDnBnoocoqmDize4bbc0fzl4pssgsepekaf9cyeDjjnvq8qvqqqzr9qdn1hAdcbve7j2nBqzrcpflph3dicmg6k1n4oqp7pqqiqvpblggjd2dah1m4psqco8kpgudnc4d2ifkqlhl4kwlfmkmAlehAeacweCjtofq9oikefCcybvcufdlolpjqh5fsfDh6hogedyc0ctgnlypppqm0gwcqb7clfujcoymqiee7bDc3dadwcCbkb9doijnpq9oojqe8b3bqfbk3nyr1n3hjcwaubccydsd9chd1g5l2piqqnohzcsaCdgiso9rjrcmegncpbwdmfDhah1gfgCjtnyr0qxmsgqc2blfdliqzt5phkafccDe3hhkxmjm5l0kymlpdr6pDljfrbyc9gnmnr7s9loh1dsdkgnlcp7qoponnmammo0oynijmeAc5d0h0lzp1oygrdicaeaiAo4rlrApumok7jejxkfjshkexdjeihak4l9jz","c9arbtfpl2psroqbmyj0g4etesfffBfCfvg4h7iiixhqf3a3a0cyhyn2q8pDmxihekc0b4bqd9fchej5kmlfl3jag3clbgc8fwktospungiCelbpanb0cjevhnkjn1oxpioglkhgdjfugxk2ntpqohkifscdbgciejgtiDl9nep7qoraqko4knhbl0m6oeq1pmmfhodmc3dlgrjzm5nenwnzo2oopeproAn8llojpBr4qwo9juf3cjdagAljoBqapnnrljjAjnkilvmun7nmokqmr9poltgvcAc4eDk8parCrooykDhbexe7f4gvilk9m8ljo6ozmxildxb4c1gkmir3sgq8lyh3debhbccbdlerg5ihhgkeljjtfubsa3c9hjndqyqmmBhCdsbgb9cgdqe1dldcenefhdj2i3eybmaqdaien7p4naiAehbzbBe3gyikhBfld2cjdbgdiyiBgre4dkfyjxmymvjmf6c2bxegilmioamAiAekcadnh3knlxkrixifk0mcmDktggcjb8dchumyqxs4pBkDfqcuecikmuoCoxnxnpokp1nhjbeebebDfyl5pwsjsgpdk7f6cxf3jpnBqcqwqpqzrbqin8i3dfbte3iDnBqBrepflngDdfcngekfnjoCpeptqhqsp7ldggcBd4gym0psqfobkqgrdjc2d4irl4lAlll4lkmimtl5hre1coetjmobqaonkig0cwbrctfhlym0k3hlfCg3h2hgg4dqbwclgfltpopum7gCcsb6cifsjgoDmzipehc5c4d6dqcwbgb7dnihnoqboujyeeb6bpf8k1nzr2n5hmcyavbacudnd8cmdagel8pmqunui3czb1dhiro8rjrcmcglcmbtdifyh8h6gshhk7o6r5qzmvguc6boffljqzt5phk8facAe0hdktmimdljlin4pqr8pylcfobycbgqmqr9saloh1drdigll9p4qppwo1myn3o9otn2j4embCcDh2lDp4oAgsdic9eaiAo4rkrBpzmBkojsjzk3j5gyecd6eehbk8lcjB","caarbtfql4ptroqbmAj6gdezeqf2fefcf9fvh3iliDhvf6a4a0cyhzn5qbq1mxihelc2b7bpd2f0gDiwkdlcl7jgg9cpbhc8fwkuovpxnjiDekbnamb1cmezhrkln0owpjoklqhmdnfvgxk2nupsolkmftccbdchelgAjclpnspiqurcqno8krhel1m7oeq2pomihsdmc1digpjBmentobofohowpgpqoAn9lnomq0r6qyocjxf5cid7gwlgoBqfpyo2lzk8jtkhlrmqn6nnopqsrdpslwgxcBc3eAk4p7rArooBl5hjf0e9f0goifk7malqocoDmzimdyb4c1gimhr2sdq5luh2dfbjbbc7dfemg4ilhmkjlljsfrbqa3cchnniqCqmmxhwdnbeb9cgdodBdjddereiheiDhAerbhaqdhiqnlpfnfizedbvbBe5gAilhBfld3cmdbgaiqiqggdBdmg4kcnfn9jxf8c0bvehiqmmoemBiAekcbdlgDkelmkgirihkbmwnnlagtcnb8dbhwmDqBs7pBkDfpcsecijmrowoqntnqospfnzjseobhbCfxl7pAsnshpck4f4cvf8jwo3qfqxqpqzrdqnngiadibsdDiBnBr0rhpgllgAddcngoktnzpbpmpwqgqop3lagdcxcCgslApsqioekqgpdfc0d8iDlmmhlDlglomgmmkAhjdycgekjeo8qboskng2cvbocsfmm5mhkmhBg9g6gDh8fzdhbpcfg8lopnpymeh4cvb4cffrjjp6n5iBercbc4d2djcrbeb8dnignoqeoBk3elbabof5jDnBr4n8hqcBavb7codjd9ctdlgolepqqznBibd1b5dhipo6rjrbmbgkclbqddfth7hbh2hBkpoirbqBmygzcbbsfilkqzt5pgk6f7cxdAh9kpmjmllBm3nqpDrapsl5fkbycegumurcsclph0dpdggkl6p2qqq1ojnhnnohommqipe8bwcDh7m4p8oCgsdic9eaiAo3rjrCq1nal2k1jBjuilg7ducyebhfkdlhjD","cbarbufsl6pvrpqcmDjdgmf1eoeseveresfjh1iqj7hCfaa5a0cyhBn8qeq3myihemc5b9bocAesgoiik4lblcjogfcsbic8fwkvoypBnmj0ejbmamb3cqeDhuklmCoupkoplxhrdqfwgxk2nupvopkqfvcbbbcgeoh4jplDo1prqzrfqqockvhgl3m8ofq3prmnhvdnbDdfgok0mmo3ouoxovoDpipqoAnaloooq3r9qBogjBf8cid4gsleoCqkq4ohmakkjykglnmmn4npouqxripwlzgBcDc2exk0p4rzrpp0lbhrf6ebeBgiiak5mclxojp4mBindzb5c1gimgr0sbq1lrh1dhblbbc4daeig3iphtkolnjqfobpa4cfhsnnr1qmmthrdjbdbacgdndzdhdfewemhfizhteibdasdpiCnypqnkiye8brbAe7gDinhCfmd5cqdbg6iiieg4dvdogfkunAnrk3fbbDbteiiumrohmDiBelccdjgyk5l9k4ikijknnbo5luh2ctb8dahyn3r2sapDkCfocrecihmnopojnpnsoApuock3ezblbBfwl8q0srsjpbk2f2cufdjDo8qjqxqoqzrgqsnnihdmbsdAiynBr3rkphljgwdbcpgzl5obpopvpzqfqkoDl8gbcucwgmlwpsqloiksgndcbDdcjdm2mDmhlsltmdmfkrhadrc8ecj7o4qdoxktg4ctblcrfrmgmzl3ifglgagzh0fqdabjc9g2ljpmpCmlhbcyb3cbfpjopdngjaeDcic5cBdccmbdb9dpignoqhp3kbetbdbnf2jBnCr6ndhvd1awb4cjdfdacAdwgzlmpvqDo4ijd8b9dhino5rjrbmbgkcjbnd9foh5hihhihl4ourgqDmAgDchbwfkllqAt5pgk5f5cudxh5kmmjmvmgmso8qbrapmkDfhbAcigzmyrfsdlpgDdndfgil4p0qrqaoBo0o2ooofm9i7dzbsd2hdmbpdp1gtdhc9eaiAo3rirDq7nnlikdjBjghBfldacoebhlkllnk3","ccarbvful9pxrqqdn2jjgtf6elefeae3e9f9h2iyjii7ffa6a0czhDnbqhq5mziieoc8bcbncuehgai5jBlcljjygncxbjc7fwkxoBq2npj2ejblanb6cvf4hwkkmAospmoum0hydufwgwk1nwpyouktfwcab9cgeshdjBmdodpyqDriqtogkyhil3m8ogq5pvmrhzdobBdcgnk3mvohp7pap3p6plpqoznaloorq6rcr1okk2fbcid1golcp0qqqeoumpkwk0kgljmin2npoAqDrnpAlDh0d1c1eujBp1ryrqp3lhhzfdeeeygdi4k3mem0oqp9n0ipdBb7c1ghmfqDs9pDlph0djbnbbc1d5eeg3iuhAkulojoflboa5cihxnsr5qmmqhmdfbcbbchdmdxdgdheCeqhfiuhkeab8atdxjao7pBnqixe4bobAeah2iphDfnd9cvdbg1i7i0fwdodqgrl7ofo3kefebBbsejiymwoln1iDencedhgsjykzjvieimkyntopm8hfcyb8dahAn8r8seq0kCfocrecigmiohobnlnup4q3oskjf5bpbBfvl9q3svsmpbk0f0cufik6oeqlqyqoqAriqxnuiodrbsdxivnCr6ropilhgtd9crh7llorpCpDpCqeqhoAl6gacscrgflspsqponktgld8bCdhjrmmnlmBm1lymbm7kjh3dkc2e5j0o1qfoCkyg7csbhcqfxmsndloiygxgegvgvfhd3bec4fBlfpmq3mthicBb2c8fojspkntjofbcpc6cwd5chbcbbdsihnpqkpakleAbgbmeDjzo0r9nihBd6ayb2cfdbdbd4e4h7lvpAr4obirdgbcdhimo3rjrbmbgkcjbld5fkh5hphxiClnp3rlr1mCh3cmbBfnlmqAt5pfk3f2csdth1kjmkn0mznbotqmrapfkwfebBcnh1mDriselpgBdlddggl2oCqtqipdolojoto7lwhudobpd6hlmjpkp4gvdhc9eaiBo3ris0qdnzlwkojBj2heeBcwcgedhukwlwk7","cearbwfwlcpArsqfn5jogAfbeie3dwdndxf2h5j5jvihfka7a0cAi2nfqlq8mBijeqcbbfbncpe7fChyjvlelrk5gxcBbjc6fwkzp1q6ntj3ejblaobacAf8hykjmxorpooAm8i0dxfwgvk1nypCoykxfyc9b8cgewhlk8moomq1r3rlqwojkBhjl4m9ohq8pzmwhCdpbzdagnk7n0oupmpopepcpnpqoznalootq9rgr5opk7fecicCgllap2qwqop2mCl2k6khlgmen0nqp1r6rtq1m4h4d3c1erjxoDryrrp7lni2fkehewg8i0k1mhm8oypen3irdDb9c2ghmeqDs8pBlnh0dlbqbcbCd1ebg4izi3kzlpjlfjbna7cmhCnxr8qnmnhidcbcbdcidmdvdgdkf5euhfiphae1b4awe1jlojq6nuixe1blbzech5iri1fpddcAdafAhzhofidhdtgClnoxoiknfibBbqekiCmBopn4j1eqcgdfgkjlkjjii7ipl5o6p4mphqcDb9dahCncrdsiq2kDfocrecidmbo8o3nhnwpdqgp3kxffbtbAfulbq7sAsopbjCeDcufokcojqnqyqoqBrlqCnBivdvbsduisnCrarspklggqd8cthjlBp3qbq8q2qdqeowl4g9cqcng9lopsqtoskwgkd5bCdnk1n3o3ngmelDm8m0kagAdfbBdCixnBqgp4l1gacqbecqfDn1nwm5jdh5ghgsgnf8cBbbc1fxlbplq8mBhpd1b0c4fmjxpso2jDfocxc7cscDcdbcbfdwiknrqopikuf4bkblezjwo2rcnoi4dbaAb0cad8ddddehhjm0q1raoiizdnbgdiijo1rjrbmcgkcibjd1fgh4hwi8jim2perqr2n0h7crc1fqloqAt5pfk1f0cpdqgBkgmmn9ncnxp7qvrap9kpfbbDcsh7n5rmsglqgAdjdbgel0oBquqrptoDoxoxnDlhhedebmdbhumtprp8gwdgc8ebiCo4ris1qjo5m5kwjzitgyefchcaeii1l4m1kc"]}},"assertions":[{"name":"C1_exact_radon_inverse","passed":true,"detail":"4 类场满 24 视角闭式逆变换最大误差 = 5.222e-13（要求 < 1e-11）"},{"name":"C2_pocs_beats_min_norm","passed":true,"detail":"k=8：shock_vortex_field relL2 pocs=0.0538 < min_norm=0.0597；structured_scene relL2 pocs=0.1513 < min_norm=0.1618；两者均明显低于 random_white_noise 同 k=8 的 pocs=0.3560（min_norm=0.3517）"},{"name":"C3_dual_zero_point","passed":true,"detail":"20 个三维顶点最大欧氏误差 = 8.988e-14（要求 < 1e-11），对极残差 = 3.696e-14"},{"name":"C4_burgers_shock_detection","passed":true,"detail":"全程无 NaN/Inf=True；max_grad 峰值/初值=5.65x（>=1.5），mean_abs_K 峰值/初值=5.05x（>=1.5）"},{"name":"C5_swift_hohenberg_transition","passed":true,"detail":"全程无 NaN/Inf=True；var_u 放大=4.051e+05x（>=10x），SL2_PM 末帧比=7.76（>1.5）、峰值=11.84（>2.5）"}],"summary":{"passed":5,"total":5,"all_passed":true}}}</script>
+<script>
+
+(function () {
+  'use strict';
+
+  // ------------------------------------------------------------------ 数据
+  var DATA = JSON.parse(document.getElementById('adtc-v2-data').textContent);
+  var PR = DATA.prime, PD = DATA.pde, ENC = DATA.enc;
+  var FONT = '"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif';
+
+  // 对象中文名 / 短名（仅 UI 文案，数值一律来自内联 JSON）
+  var NAMES = {
+    random_white_noise: '随机白噪声', pi_digits: 'π 数字矩阵', ulam_prime_spiral: '乌拉姆素数螺旋',
+    mobius_mu: '莫比乌斯 μ(n)', rule30_ca: 'Rule 30 元胞自动机', rule110_ca: 'Rule 110 元胞自动机',
+    sha256_prng: 'SHA-256 伪随机', structured_scene: '强结构多尺度场', shock_vortex_field: '激波涡旋奇点场',
+    single_sine_wave: '单频正弦波', dual_sine_grid: '双频正弦网格', white_noise_mean: '白噪声均值'
+  };
+  var SHORT = {
+    random_white_noise: '白噪声', pi_digits: 'π 数字', ulam_prime_spiral: 'Ulam 螺旋', mobius_mu: 'μ(n)',
+    rule30_ca: 'Rule 30', rule110_ca: 'Rule 110', sha256_prng: 'SHA-256', structured_scene: '强结构场',
+    shock_vortex_field: '激波涡旋', single_sine_wave: '单频正弦', dual_sine_grid: '双频正弦',
+    white_noise_mean: '白噪声均值'
+  };
+  function nm(k) { return NAMES[k] || k; }
+  function sh(k) { return SHORT[k] || k; }
+
+  // 序参量与 PDE 参数的中文标签
+  var SERIES_LABEL = {
+    max_grad: '最大梯度', mean_abs_K: '⟨|K|⟩', mean_FA: '平均 FA', SL2_PM: 'SL2 P/M',
+    B_D4: 'B_D4', H_2D: 'H_2D', inst_complexity: '瞬时复杂度', var_u: 'var(u)'
+  };
+  var PARAM_LABEL = {
+    grid_fine: '精细网格', grid_record: '记录网格', nu: '粘性 ν', t_end: '终止时间', cfl: 'CFL 数',
+    dt: '时间步', substeps_per_frame: '每帧子步', all_finite: '全部有限', initial_max_grad: '初始最大梯度',
+    peak_max_grad: '峰值最大梯度', max_grad_gain: '梯度增益', shock_time: '激波时刻',
+    initial_mean_abs_K: '初始 ⟨|K|⟩', peak_mean_abs_K: '峰值 ⟨|K|⟩', mean_abs_K_gain: '⟨|K|⟩ 增益',
+    final_max_grad: '末帧最大梯度', final_mean_abs_K: '末帧 ⟨|K|⟩', grid: '网格', domain_length: '域长',
+    L: '临界波数 L', r: '控制参数 r', steps_per_frame: '每帧步数', spectral_cut: '谱截断',
+    initial_amp: '初始振幅', seed: '随机种子', initial_var_u: '初始 var(u)', final_var_u: '末帧 var(u)',
+    var_u_gain: 'var(u) 放大', initial_SL2_PM: '初始 P/M', final_SL2_PM: '末帧 P/M',
+    peak_SL2_PM: '峰值 P/M', SL2_PM_final_ratio: '末/初 P/M'
+  };
+
+  // ------------------------------------------------------------------ 数值格式
+  function fx(v, d) { return (typeof v === 'number' && isFinite(v)) ? v.toFixed(d) : '—'; }
+  function fsign(v, d) { return (typeof v === 'number' && isFinite(v)) ? (v >= 0 ? '+' : '') + v.toFixed(d) : '—'; }
+  function fsci(v) {
+    if (typeof v !== 'number' || !isFinite(v)) return '—';
+    if (v === 0) return '0';
+    var a = Math.abs(v);
+    if (a >= 1e-3 && a < 1e5) return v.toFixed(6);
+    var e = Math.floor(Math.log10(a));
+    return (v / Math.pow(10, e)).toFixed(2) + 'e' + e;
+  }
+
+  // ------------------------------------------------------------------ 主题色解析
+  var probe = document.createElement('span');
+  probe.style.display = 'none';
+  document.body.appendChild(probe);
+
+  function parseCssColor(str) {
+    if (!str) return null;
+    str = String(str).trim();
+    var m = str.match(/rgba?\(([^)]+)\)/);
+    if (m) {
+      var p = m[1].split(/[,\s\/]+/).filter(Boolean).map(Number);
+      if (p.length >= 3 && isFinite(p[0]) && isFinite(p[1]) && isFinite(p[2])) return [p[0], p[1], p[2]];
+      return null;
+    }
+    m = str.match(/color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)/);
+    if (m) return [parseFloat(m[1]) * 255, parseFloat(m[2]) * 255, parseFloat(m[3]) * 255];
+    m = str.match(/^#([0-9a-fA-F]{6})$/);
+    if (m) { var v = parseInt(m[1], 16); return [(v >> 16) & 255, (v >> 8) & 255, v & 255]; }
+    m = str.match(/^#([0-9a-fA-F]{3})$/);
+    if (m) return [parseInt(m[1][0] + m[1][0], 16), parseInt(m[1][1] + m[1][1], 16), parseInt(m[1][2] + m[1][2], 16)];
+    return null;
+  }
+
+  // 先读 documentElement 上的变量原文，再退回探针元素让浏览器归一化成 RGB
+  function rawVar(name) {
+    try { return String(getComputedStyle(document.documentElement).getPropertyValue(name) || '').trim(); }
+    catch (e) { return ''; }
+  }
+  function resolveVar(name) {
+    var c = parseCssColor(rawVar(name));
+    if (c) return c;
+    try {
+      probe.style.color = '';
+      probe.style.color = 'var(' + name + ')';
+      return parseCssColor(getComputedStyle(probe).color);
+    } catch (e2) { return null; }
+  }
+
+  var THEME = null;
+  function refreshTheme() {
+    var fg = resolveVar('--foreground');
+    var neutral = fg || [127, 127, 127];
+    function pick(name, alt) { return resolveVar(name) || alt || neutral; }
+    var t = {
+      fg: fg || neutral,
+      muted: pick('--muted-foreground', fg),
+      border: pick('--border', fg),
+      card: pick('--card', fg),
+      bg: pick('--background', fg),
+      primary: pick('--primary', fg),
+      chart: []
+    };
+    t.chart = [
+      pick('--chart-1', t.primary),
+      pick('--chart-2', t.muted),
+      pick('--chart-3', t.fg),
+      pick('--chart-4', t.border)
+    ];
+    t.pal = [t.chart[0], t.chart[1], t.chart[2], t.chart[3], t.primary, t.muted, t.fg];
+    THEME = t;
+  }
+
+  function hex2(n) {
+    var s = Math.max(0, Math.min(255, Math.round(n))).toString(16);
+    return s.length < 2 ? '0' + s : s;
+  }
+  function cssOf(c) { return '#' + hex2(c[0]) + hex2(c[1]) + hex2(c[2]); }
+  function mix(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
+  // 热力图色带：背景 → chart-1 → primary，全部取自主题变量
+  function ramp(t) {
+    t = Math.max(0, Math.min(1, t));
+    var s0 = THEME.bg, s1 = THEME.chart[0], s2 = THEME.primary;
+    return t < 0.5 ? mix(s0, s1, t * 2) : mix(s1, s2, (t - 0.5) * 2);
+  }
+
+  // ------------------------------------------------------------------ 画布与绘图工具
+  function prepCanvas(cv) {
+    var box = cv.parentNode || cv;
+    var w = Math.max(200, box.clientWidth || cv.clientWidth || 320);
+    var h = Math.max(140, box.clientHeight || cv.clientHeight || 240);
+    var dpr = window.devicePixelRatio || 1;
+    var pw = Math.round(w * dpr), ph = Math.round(h * dpr);
+    if (cv.width !== pw) cv.width = pw;
+    if (cv.height !== ph) cv.height = ph;
+    var ctx = cv.getContext('2d');
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    return { ctx: ctx, w: w, h: h };
+  }
+
+  function mkPlot(cv, pad) {
+    var s = prepCanvas(cv);
+    var p = { ctx: s.ctx, w: s.w, h: s.h, l: pad.l, t: pad.t, r: s.w - pad.r, b: s.h - pad.b };
+    p.setRange = function (x0, x1, y0, y1) { p.x0 = x0; p.x1 = x1; p.y0 = y0; p.y1 = y1; };
+    p.X = function (v) { return p.l + (v - p.x0) / (p.x1 - p.x0) * (p.r - p.l); };
+    p.Y = function (v) { return p.b - (v - p.y0) / (p.y1 - p.y0) * (p.b - p.t); };
+    return p;
+  }
+
+  function niceTicks(lo, hi, n) {
+    var span = hi - lo;
+    if (!(span > 0)) return [{ v: lo, label: fx(lo, 2) }];
+    var raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), norm = raw / mag;
+    var step = (norm <= 1 ? 1 : norm <= 2 ? 2 : norm <= 5 ? 5 : 10) * mag;
+    var start = Math.ceil(lo / step - 1e-9) * step, out = [];
+    var d = step >= 1 ? 0 : (step >= 0.1 ? 1 : (step >= 0.01 ? 2 : 3));
+    for (var i = 0; i < 60; i++) {
+      var v = start + i * step;
+      if (v > hi + 1e-9) break;
+      out.push({ v: v, label: v.toFixed(d) });
+    }
+    return out;
+  }
+
+  function axes(p, xt, yt, opt) {
+    opt = opt || {};
+    var ctx = p.ctx;
+    ctx.save();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = cssOf(THEME.border);
+    ctx.fillStyle = cssOf(THEME.muted);
+    ctx.font = '12px ' + FONT;
+    var i, y, x;
+    for (i = 0; i < yt.length; i++) {
+      y = p.Y(yt[i].v);
+      ctx.beginPath(); ctx.moveTo(p.l, y); ctx.lineTo(p.r, y); ctx.stroke();
+      ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+      ctx.fillText(yt[i].label, p.l - 6, y);
+    }
+    for (i = 0; i < xt.length; i++) {
+      x = p.X(xt[i].v);
+      ctx.beginPath(); ctx.moveTo(x, p.t); ctx.lineTo(x, p.b); ctx.stroke();
+      if (opt.rotate) {
+        ctx.save(); ctx.translate(x, p.b + 6); ctx.rotate(opt.rotate);
+        ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+        ctx.fillText(xt[i].label, 0, 0); ctx.restore();
+      } else {
+        ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        ctx.fillText(xt[i].label, x, p.b + 6);
+      }
+    }
+    ctx.strokeStyle = cssOf(THEME.muted);
+    ctx.beginPath(); ctx.moveTo(p.l, p.t); ctx.lineTo(p.l, p.b); ctx.lineTo(p.r, p.b); ctx.stroke();
+    if (opt.xlabel) {
+      ctx.textAlign = 'center'; ctx.textBaseline = 'bottom';
+      ctx.fillText(opt.xlabel, (p.l + p.r) / 2, p.h - 2);
+    }
+    if (opt.ylabel) {
+      ctx.save(); ctx.translate(13, (p.t + p.b) / 2); ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(opt.ylabel, 0, 0); ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  function polyline(p, pts, color, width, dash) {
+    var ctx = p.ctx;
+    ctx.save();
+    ctx.strokeStyle = cssOf(color); ctx.lineWidth = width || 2;
+    if (dash) ctx.setLineDash(dash);
+    ctx.beginPath();
+    for (var i = 0; i < pts.length; i++) {
+      var x = p.X(pts[i][0]), y = p.Y(pts[i][1]);
+      if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function markers(p, pts, color, r, hollow) {
+    var ctx = p.ctx;
+    ctx.save();
+    for (var i = 0; i < pts.length; i++) {
+      var x = p.X(pts[i][0]), y = p.Y(pts[i][1]);
+      ctx.beginPath(); ctx.arc(x, y, r || 3, 0, Math.PI * 2);
+      if (hollow && hollow[i]) {
+        ctx.strokeStyle = cssOf(color); ctx.lineWidth = 1.5; ctx.stroke();
+      } else {
+        ctx.fillStyle = cssOf(color); ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  function vbar(p, xc, wpx, v, color) {
+    var ctx = p.ctx, y = p.Y(v), y0 = p.Y(p.y0);
+    ctx.save();
+    ctx.fillStyle = cssOf(color);
+    ctx.fillRect(xc - wpx / 2, Math.min(y, y0), wpx, Math.max(1, Math.abs(y0 - y)));
+    ctx.restore();
+  }
+
+  function label(p, x, y, text, align, baseline, color) {
+    var ctx = p.ctx;
+    ctx.save();
+    ctx.font = '12px ' + FONT;
+    ctx.fillStyle = cssOf(color || THEME.muted);
+    ctx.textAlign = align || 'center';
+    ctx.textBaseline = baseline || 'middle';
+    ctx.fillText(text, x, y);
+    ctx.restore();
+  }
+
+  function legend(p, items, x, y, maxW) {
+    var ctx = p.ctx;
+    ctx.save();
+    ctx.font = '12px ' + FONT; ctx.textBaseline = 'middle'; ctx.textAlign = 'left';
+    var cx = x, cy = y;
+    for (var i = 0; i < items.length; i++) {
+      var it = items[i];
+      var tw = ctx.measureText(it.label).width;
+      var need = 26 + tw + 12;
+      if (cx + need > x + maxW && cx > x) { cx = x; cy += 16; }
+      ctx.strokeStyle = cssOf(it.color); ctx.lineWidth = 2;
+      if (it.dash) ctx.setLineDash([5, 4]); else ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + 18, cy); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = cssOf(THEME.muted);
+      ctx.fillText(it.label, cx + 24, cy);
+      cx += need;
+    }
+    ctx.restore();
+  }
+
+  // 23×23 热力图（flat 为行优先一维数组）
+  function heat(cv, flat, n, range) {
+    var s = prepCanvas(cv), ctx = s.ctx;
+    var padL = 6, padT = 6, padB = 6, padR = 54;
+    var availW = s.w - padL - padR, availH = s.h - padT - padB;
+    var size = Math.max(2, Math.min(availW, availH) / n);
+    var ox = padL + (availW - size * n) / 2, oy = padT + (availH - size * n) / 2;
+    var lo = range[0], hi = range[1], span = (hi - lo) || 1;
+    for (var i = 0; i < n * n; i++) {
+      var r = Math.floor(i / n), c = i % n;
+      ctx.fillStyle = cssOf(ramp((flat[i] - lo) / span));
+      ctx.fillRect(ox + c * size, oy + r * size, size + 0.6, size + 0.6);
+    }
+    ctx.strokeStyle = cssOf(THEME.border); ctx.lineWidth = 1;
+    ctx.strokeRect(ox, oy, size * n, size * n);
+    // 右侧色标
+    var bx = s.w - padR + 12, bw = 12, by = oy, bh = size * n;
+    for (var j = 0; j < bh; j += 1) {
+      ctx.fillStyle = cssOf(ramp(1 - j / bh));
+      ctx.fillRect(bx, by + j, bw, 1.4);
+    }
+    ctx.strokeRect(bx, by, bw, bh);
+    ctx.font = '12px ' + FONT;
+    ctx.fillStyle = cssOf(THEME.muted);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+    ctx.fillText(fx(hi, 1), bx + bw + 4, by);
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(fx(lo, 1), bx + bw + 4, by + bh);
+  }
+
+  function minMax(arr) {
+    var lo = Infinity, hi = -Infinity;
+    for (var i = 0; i < arr.length; i++) {
+      if (arr[i] < lo) lo = arr[i];
+      if (arr[i] > hi) hi = arr[i];
+    }
+    return [lo, hi];
+  }
+
+  // ------------------------------------------------------------------ 紧凑场解码
+  var FIELD_CACHE = {};
+  function decodeField(str) {
+    var A = ENC.alpha, base = ENC.base, off = ENC.off, sc = ENC.scale;
+    var n = str.length >> 1, out = new Array(n);
+    for (var i = 0; i < n; i++) {
+      var a = A.indexOf(str.charAt(i * 2)), b = A.indexOf(str.charAt(i * 2 + 1));
+      out[i] = (a * base + b - off) / sc;
+    }
+    return out;
+  }
+  function field(key, str) {
+    if (!FIELD_CACHE[key]) FIELD_CACHE[key] = decodeField(str);
+    return FIELD_CACHE[key];
+  }
+
+  function setTxt(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+  function setHTML(id, html) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  // ------------------------------------------------------------------ 交互状态
+  var BTN_BASE = 'border border-[var(--border)] rounded-lg px-3 py-1.5 text-[13px] cursor-pointer ';
+  var BTN_ON = BTN_BASE + 'bg-[var(--primary)] text-[var(--primary-foreground)]';
+  var BTN_OFF = BTN_BASE + 'bg-[var(--secondary)] text-[var(--secondary-foreground)]';
+  var PANEL_CLS = 'flex flex-col gap-4';
+
+  var STATE = { tab: 1, obj3: 'shock_vortex_field', k3: 4, model4: 'burgers', frame4: 0, timer: null };
+
+  function setBtn(id, on) {
+    var el = document.getElementById(id);
+    if (el) el.className = on ? BTN_ON : BTN_OFF;
+  }
+
+  // ------------------------------------------------------------------ 问题 1
+  function e2obj(p, name) {
+    var sc = PR.e2.scales[String(p)];
+    return sc && sc.objects ? sc.objects[name] : null;
+  }
+  function burnsideOf(p) {
+    for (var i = 0; i < PR.e2.burnside.length; i++) if (PR.e2.burnside[i].p === p) return PR.e2.burnside[i];
+    return null;
+  }
+
+  function renderTab1() {
+    var primes = PR.e2.primes, names = PR.e2.object_names;
+    var pMax = primes[primes.length - 1], pMin = primes[0];
+
+    // KPI 1：Ulam 螺旋在最高素数塔的峰均比与 Z-score
+    var u = e2obj(pMax, 'ulam_prime_spiral'), u0 = e2obj(pMin, 'ulam_prime_spiral');
+    setTxt('t1k1', fx(u.SL2_PM, 2));
+    setTxt('t1k1s', 'p=' + pMax + ' · Z = ' + fsign(u.SL2_Z, 2) + ' · p=' + pMin + ' 时 P/M ' + fx(u0.SL2_PM, 2));
+
+    // KPI 2：Rule 30 手性比值（左右各向异性 / 白噪声基线）
+    var r30 = e2obj(pMax, 'rule30_ca'), wn = e2obj(pMax, 'white_noise_mean');
+    var ratio = r30.anisotropy_lr / wn.anisotropy_lr;
+    setTxt('t1k2', fx(ratio, 2) + '×');
+    setTxt('t1k2s', 'p=' + pMax + ' · A_LR ' + fx(r30.anisotropy_lr, 4) + ' / 白噪声 ' + fx(wn.anisotropy_lr, 4));
+
+    // KPI 3：Burnside 闭式 vs 实测最大绝对误差
+    var best = null;
+    PR.e2.burnside.forEach(function (b) {
+      [['B_D4', b.B_D4_abs_err], ['B_mirror_x', b.B_mirror_x_abs_err]].forEach(function (pair) {
+        if (!best || pair[1] > best.err) best = { err: pair[1], p: b.p, key: pair[0] };
+      });
+    });
+    setTxt('t1k3', fx(best.err, 4));
+    setTxt('t1k3s', 'p=' + best.p + ' · ' + best.key + ' 实测 vs 闭式');
+
+    // KPI 4：伪随机对象的 |SL2_Z| 最大值
+    var PSEUDO = ['pi_digits', 'sha256_prng'];
+    var mx = null;
+    primes.forEach(function (p) {
+      PSEUDO.forEach(function (n) {
+        var o = e2obj(p, n);
+        if (o && (!mx || Math.abs(o.SL2_Z) > Math.abs(mx.z))) mx = { z: o.SL2_Z, p: p, name: n };
+      });
+    });
+    setTxt('t1k4', fx(Math.abs(mx.z), 2));
+    setTxt('t1k4s', sh(mx.name) + ' @ p=' + mx.p + ' · Z = ' + fsign(mx.z, 2));
+
+    // ---- 图 A：SL2 P/M 标度折线
+    var p1 = mkPlot(document.getElementById('cvT1a'), { l: 52, t: 48, r: 16, b: 40 });
+    var ymax = 0;
+    names.forEach(function (n) {
+      primes.forEach(function (p) { ymax = Math.max(ymax, e2obj(p, n).SL2_PM); });
+    });
+    p1.setRange(-0.3, primes.length - 0.7, 0, ymax * 1.08);
+    axes(p1,
+      primes.map(function (p, i) { return { v: i, label: 'p=' + p }; }),
+      niceTicks(0, ymax * 1.08, 5),
+      { xlabel: '素数塔高度 p', ylabel: 'SL(2, F_p) 峰均比 P/M' });
+    var items = [];
+    names.forEach(function (n, i) {
+      var pts = primes.map(function (p, j) { return [j, e2obj(p, n).SL2_PM]; });
+      var dash = (n === 'white_noise_mean');
+      polyline(p1, pts, THEME.pal[i % THEME.pal.length], 2, dash ? [5, 4] : null);
+      markers(p1, pts, THEME.pal[i % THEME.pal.length], 3);
+      items.push({ label: sh(n), color: THEME.pal[i % THEME.pal.length], dash: dash });
+    });
+    legend(p1, items, 8, 10, p1.w - 16);
+    setTxt('t1aSub', names.length + ' 类对象 × ' + primes.length + ' 个素数');
+
+    // ---- 图 B：白噪声实测 vs 理论闭式
+    var p2 = mkPlot(document.getElementById('cvT1b'), { l: 56, t: 48, r: 16, b: 40 });
+    p2.setRange(-0.3, primes.length - 0.7, 0.30, 1.0);
+    axes(p2,
+      primes.map(function (p, i) { return { v: i, label: 'p=' + p }; }),
+      niceTicks(0.30, 1.0, 7),
+      { xlabel: '素数塔高度 p', ylabel: '对称破缺度' });
+    var thD4 = primes.map(function (p, j) { return [j, (7 * p + 3) / (8 * (p + 1))]; });
+    var thMx = primes.map(function (p, j) { return [j, p / (2 * (p + 1))]; });
+    var mD4 = primes.map(function (p, j) { return [j, burnsideOf(p).B_D4_measured]; });
+    var mMx = primes.map(function (p, j) { return [j, burnsideOf(p).B_mirror_x_measured]; });
+    polyline(p2, thD4, THEME.chart[0], 2, null);
+    polyline(p2, thMx, THEME.chart[2], 2, null);
+    // 误差棒：白噪声 15 次样本的标准差
+    var ctx2 = p2.ctx;
+    ctx2.save(); ctx2.strokeStyle = cssOf(THEME.muted); ctx2.lineWidth = 1;
+    primes.forEach(function (p, j) {
+      var cal = PR.e2.cal[String(p)];
+      var sd = cal.stats.B_D4.std, sm = cal.stats.B_mirror_x.std;
+      var x = p2.X(j);
+      ctx2.beginPath(); ctx2.moveTo(x, p2.Y(mD4[j][1] - sd)); ctx2.lineTo(x, p2.Y(mD4[j][1] + sd)); ctx2.stroke();
+      ctx2.beginPath(); ctx2.moveTo(x, p2.Y(mMx[j][1] - sm)); ctx2.lineTo(x, p2.Y(mMx[j][1] + sm)); ctx2.stroke();
+    });
+    ctx2.restore();
+    markers(p2, mD4, THEME.chart[0], 4);
+    markers(p2, mMx, THEME.chart[2], 4);
+    legend(p2, [
+      { label: 'B_D4 实测均值', color: THEME.chart[0] },
+      { label: 'B_D4 闭式 (7p+3)/(8(p+1))', color: THEME.chart[0], dash: true },
+      { label: 'B_mirror_x 实测均值', color: THEME.chart[2] },
+      { label: 'B_mirror_x 闭式 p/(2(p+1))', color: THEME.chart[2], dash: true }
+    ], 8, 10, p2.w - 16);
+    // 闭式与 Burnside 精确值的一致性
+    var dev = 0;
+    PR.e2.burnside.forEach(function (b) {
+      dev = Math.max(dev,
+        Math.abs((7 * b.p + 3) / (8 * (b.p + 1)) - b.B_D4_exact),
+        Math.abs(b.p / (2 * (b.p + 1)) - b.B_mirror_x_exact));
+    });
+    setTxt('t1bSub', '闭式 vs Burnside 精确值最大偏差 ' + fsci(dev) + ' · 每 p ' + PR.e2.white_noise_runs + ' 次白噪声');
+
+    // ---- 图 C：Rule 30 手性攀升
+    var p3 = mkPlot(document.getElementById('cvT1c'), { l: 52, t: 32, r: 16, b: 38 });
+    var ratios = primes.map(function (p) {
+      return e2obj(p, 'rule30_ca').anisotropy_lr / e2obj(p, 'white_noise_mean').anisotropy_lr;
+    });
+    var rmax = Math.max.apply(null, ratios);
+    p3.setRange(-0.6, primes.length - 0.4, 0, rmax * 1.25);
+    axes(p3,
+      primes.map(function (p, i) { return { v: i, label: 'p=' + p }; }),
+      niceTicks(0, rmax * 1.25, 4),
+      { xlabel: '素数塔高度 p', ylabel: '手性比值' });
+    var bw = Math.max(18, (p3.r - p3.l) / primes.length * 0.42);
+    primes.forEach(function (p, i) {
+      vbar(p3, p3.X(i), bw, ratios[i], THEME.chart[1]);
+      label(p3, p3.X(i), p3.Y(ratios[i]) - 8, fx(ratios[i], 2) + '×', 'center', 'bottom', THEME.fg);
+    });
+    polyline(p3, [[-0.6, 1], [primes.length - 0.4, 1]], THEME.muted, 1.5, [5, 4]);
+    label(p3, p3.r - 4, p3.Y(1) - 8, '白噪声基线 1.0', 'right', 'bottom', THEME.muted);
+    setTxt('t1cSub', 'p=' + pMax + ' 时 ' + fx(ratios[ratios.length - 1], 2) + '×（p=' + pMin + ' 时 ' + fx(ratios[0], 2) + '×）');
+  }
+
+  // ------------------------------------------------------------------ 问题 2
+  function e1obj(name) {
+    var objs = PR.e1.objects;
+    for (var i = 0; i < objs.length; i++) if (objs[i].name === name) return objs[i];
+    return null;
+  }
+
+  function renderTab2() {
+    var objs = PR.e1.objects;
+    var s = e1obj('single_sine_wave');
+    var drop = (1 - s.v2_over_v1) * 100;
+    setTxt('t2k1', fx(drop, 1) + '%');
+    setTxt('t2k1s', 'v1 ' + fx(s.ADPC_v1, 5) + ' → v2 ' + fx(s.ADPC_v2, 5) + ' · v2/v1 ' + fx(s.v2_over_v1, 3));
+    ['rule110_ca', 'shock_vortex_field', 'random_white_noise'].forEach(function (n, i) {
+      var o = e1obj(n);
+      setTxt('t2k' + (i + 2), fx(o.ADPC_v2, 4));
+      setTxt('t2k' + (i + 2) + 's',
+        'v1 ' + fx(o.ADPC_v1, 4) + ' → v2 ' + fx(o.ADPC_v2, 4) + ' · 降幅 ' + fx((1 - o.v2_over_v1) * 100, 1) + '%');
+    });
+
+    // ---- 分组柱状图
+    var p = mkPlot(document.getElementById('cvT2a'), { l: 56, t: 46, r: 16, b: 62 });
+    var ymax = 0;
+    objs.forEach(function (o) { ymax = Math.max(ymax, o.ADPC_v1, o.ADPC_v2); });
+    p.setRange(-0.6, objs.length - 0.4, 0, ymax * 1.12);
+    axes(p,
+      objs.map(function (o, i) { return { v: i, label: sh(o.name) }; }),
+      niceTicks(0, ymax * 1.12, 5),
+      { xlabel: '基准对象（p = ' + PR.e1.p + '，23×23）', ylabel: 'ADPC', rotate: -0.5 });
+    var slot = (p.r - p.l) / objs.length, bw = Math.max(8, slot * 0.32);
+    objs.forEach(function (o, i) {
+      var xc = p.X(i);
+      vbar(p, xc - bw * 0.62, bw, o.ADPC_v1, THEME.chart[1]);
+      vbar(p, xc + bw * 0.62, bw, o.ADPC_v2, THEME.chart[0]);
+      label(p, xc + bw * 0.62, p.Y(o.ADPC_v2) - 6, fx(o.ADPC_v2, 3), 'center', 'bottom', THEME.muted);
+    });
+    legend(p, [
+      { label: 'ADPC_v1（旧指标）', color: THEME.chart[1] },
+      { label: 'ADPC_v2（LMC 门控）', color: THEME.chart[0] }
+    ], 8, 10, p.w - 16);
+    var maxRatio = 0, worst = '';
+    objs.forEach(function (o) { if (o.v2_over_v1 > maxRatio) { maxRatio = o.v2_over_v1; worst = o.name; } });
+    setTxt('t2aSub', objs.length + ' 类对象 · 最大 v2/v1 = ' + fx(maxRatio, 3) + '（' + sh(worst) + '）');
+
+    // ---- 完整对比表
+    var head = ['对象', 'ADPC_v1', 'ADPC_v2', 'v2/v1', '降幅', 'H_2D₀', 'LMC 门控₀', '⟨H_2D⟩', '⟨门控⟩',
+      'FA₀', 'E_fin', 'SL2 P/M', 'B_D4', 'B_mirror_x', 'A_LR', '主方向', '能量单调', '全部有限'];
+    var th = '<tr>';
+    head.forEach(function (h) {
+      th += '<th class="text-left font-semibold text-[var(--muted-foreground)] border-b border-[var(--border)] px-2 py-1.5 whitespace-nowrap">' + h + '</th>';
+    });
+    th += '</tr>';
+    setHTML('t2thead', th);
+    var rows = '';
+    objs.forEach(function (o) {
+      var cells = [
+        nm(o.name), fx(o.ADPC_v1, 6), fx(o.ADPC_v2, 6), fx(o.v2_over_v1, 3),
+        fx((1 - o.v2_over_v1) * 100, 1) + '%', fx(o.H_2D_0, 4), fx(o.lmc_gate_0, 4),
+        fx(o.mean_H_2D, 4), fx(o.mean_lmc_gate, 4), fx(o.mean_FA0, 4), fx(o.E_fin, 4),
+        fx(o.SL2_PM, 3), fx(o.B_D4, 4), fx(o.B_mirror_x, 4), fx(o.anisotropy_lr, 4),
+        o.dominant_direction, o.energy_monotone ? '是' : '否', o.all_finite ? '是' : '否'
+      ];
+      rows += '<tr class="border-b border-[var(--border)]">';
+      cells.forEach(function (c, i) {
+        rows += '<td class="px-2 py-1.5 whitespace-nowrap ' +
+          (i === 0 ? 'font-semibold' : 'font-mono') + '">' + c + '</td>';
+      });
+      rows += '</tr>';
+    });
+    setHTML('t2tbody', rows);
+    setTxt('t2tSub', 'v1 复现最大偏差 ' + fsci(PR.e1.replication_max_abs_dev_vs_v1) +
+      ' · 扩散步数 ' + PR.e1.steps + ' · dt ' + PR.e1.dt);
+  }
+
+  // ------------------------------------------------------------------ 问题 3
+  function underOf(key) {
+    for (var i = 0; i < PD.e3.under.length; i++) if (PD.e3.under[i].key === key) return PD.e3.under[i];
+    return null;
+  }
+  function rowOf(key, k) {
+    var u = underOf(key);
+    if (!u) return null;
+    for (var i = 0; i < u.rows.length; i++) if (u.rows[i].k === k) return u.rows[i];
+    return null;
+  }
+
+  function renderTab3() {
+    var e3 = PD.e3, key = STATE.obj3, k = STATE.k3;
+    setBtn('btnObj0', key === 'shock_vortex_field');
+    setBtn('btnObj1', key === 'structured_scene');
+    setBtn('btnK4', k === 4); setBtn('btnK8', k === 8);
+    setBtn('btnK12', k === 12); setBtn('btnK24', k === 24);
+
+    // ---- 徽章：双零点与满视角精确误差
+    var dz = e3.dual;
+    setTxt('t3b1', fsci(dz.max_error));
+    setTxt('t3b1s', '对极残差 ' + fsci(dz.max_epipolar_residual) + ' · 平均 ' + fsci(dz.mean_error) +
+      ' · ' + dz.n_vertices + ' 个三维顶点');
+    var ex = e3.exact.fields[key];
+    setTxt('t3b2', fsci(ex.max_abs_error_exact_inverse));
+    setTxt('t3b2s', '相对 L2 ' + fsci(ex.rel_l2_exact_inverse) + ' · min_norm ' +
+      fsci(ex.max_abs_error_min_norm_full) + ' · ' + ex.n_directions + ' 方向');
+
+    // ---- 三联热力图
+    var snap = e3.snap[key];
+    var orig = field(key + '.orig', snap.orig);
+    var mm = field(key + '.' + k + '.mn', snap.k[String(k)].min_norm);
+    var pc = field(key + '.' + k + '.pc', snap.k[String(k)].pocs);
+    var r1 = minMax(orig), r2 = minMax(mm), r3 = minMax(pc);
+    var range = [Math.min(r1[0], r2[0], r3[0]), Math.max(r1[1], r2[1], r3[1])];
+    var N = ENC.n;
+    heat(document.getElementById('cvT3a'), orig, N, range);
+    heat(document.getElementById('cvT3b'), mm, N, range);
+    heat(document.getElementById('cvT3c'), pc, N, range);
+    var row = rowOf(key, k);
+    setTxt('t3cap1', nm(key) + ' · 色标 [' + fx(range[0], 1) + ', ' + fx(range[1], 1) + ']');
+    setTxt('t3cap2', '相对 L2 ' + fx(row.rel_l2_min_norm, 4) + ' · PSNR ' + fx(row.psnr_min_norm, 2) + ' dB');
+    setTxt('t3cap3', '相对 L2 ' + fx(row.rel_l2_pocs, 4) + ' · PSNR ' + fx(row.psnr_pocs, 2) +
+      ' dB · 提升 ' + fsign(row.gain_pct, 2) + '%');
+    var u = underOf(key);
+    setHTML('t3views', '前 ' + k + ' 个视角（幽灵维数 ' + row.ghost_dim + ' / ' + (N * N) + '）：' +
+      u.labels.slice(0, k).join('、'));
+
+    // ---- 误差相变曲线（对数纵轴）
+    var ks = PD.meta.k_list;
+    var p = mkPlot(document.getElementById('cvT3d'), { l: 58, t: 48, r: 16, b: 40 });
+    var FLOOR = 1e-4, TOP = 0;
+    p.setRange(-0.4, ks.length - 0.6, Math.log10(FLOOR) - 0.2, TOP + 0.1);
+    axes(p,
+      ks.map(function (kk, i) { return { v: i, label: 'k=' + kk }; }),
+      [-4, -3, -2, -1, 0].map(function (e) { return { v: e, label: e === 0 ? '1' : '1e' + e }; }),
+      { xlabel: '视角数 k', ylabel: '相对 L2 误差（对数）' });
+    var items = [];
+    e3.under.forEach(function (uu, idx) {
+      var pts = uu.rows.map(function (r, j) { return [j, Math.log10(Math.max(r.rel_l2_pocs, FLOOR))]; });
+      var hollow = uu.rows.map(function (r) { return r.rel_l2_pocs < FLOOR; });
+      var color = THEME.pal[idx % THEME.pal.length];
+      polyline(p, pts, color, uu.key === key ? 2.6 : 1.8, null);
+      markers(p, pts, color, uu.key === key ? 4 : 3, hollow);
+      items.push({ label: sh(uu.key) + '（POCS-ADTC）', color: color });
+    });
+    var mpts = underOf(key).rows.map(function (r, j) { return [j, Math.log10(Math.max(r.rel_l2_min_norm, FLOOR))]; });
+    polyline(p, mpts, THEME.muted, 1.6, [5, 4]);
+    items.push({ label: sh(key) + '（min_norm 伪逆）', color: THEME.muted, dash: true });
+    legend(p, items, 8, 10, p.w - 16);
+    label(p, p.X(ks.length - 1) - 6, p.Y(Math.log10(FLOOR)) - 10, 'k=' + ks[ks.length - 1] + ' 满视角精确（≈1e-16）',
+      'right', 'bottom', THEME.muted);
+    setTxt('t3dSub', e3.under.length + ' 类场 · k = ' + ks[0] + '..' + ks[ks.length - 1] +
+      ' · 精确逆变换式：' + e3.exact.formula);
+  }
+
+  // ------------------------------------------------------------------ 问题 4
+  var MODEL_KEYS = ['burgers', 'swift_hohenberg'];
+  var MODEL_RANGE = {};
+  function modelRange(key) {
+    if (MODEL_RANGE[key]) return MODEL_RANGE[key];
+    var m = PD.e4[key], lo = Infinity, hi = -Infinity;
+    for (var f = 0; f < m.fields.length; f++) {
+      var arr = field(key + '.f' + f, m.fields[f]);
+      var mm = minMax(arr);
+      if (mm[0] < lo) lo = mm[0];
+      if (mm[1] > hi) hi = mm[1];
+    }
+    MODEL_RANGE[key] = [lo, hi];
+    return MODEL_RANGE[key];
+  }
+
+  function renderTab4() {
+    var key = STATE.model4, m = PD.e4[key], f = STATE.frame4;
+    setBtn('btnModel0', key === MODEL_KEYS[0]);
+    setBtn('btnModel1', key === MODEL_KEYS[1]);
+    var rng = document.getElementById('rngFrame');
+    if (rng) {
+      rng.max = String(m.n_frames - 1);
+      rng.value = String(f);
+    }
+    setTxt('lblFrame', '帧 ' + f + ' / ' + (m.n_frames - 1) + ' · t=' + fx(m.t[f], 3));
+    setTxt('btnPlay', STATE.timer ? '⏸ 暂停演化' : '▶ 播放演化');
+
+    // ---- 左侧热力图
+    var arr = field(key + '.f' + f, m.fields[f]);
+    var range = modelRange(key);
+    heat(document.getElementById('cvT4a'), arr, ENC.n, range);
+    setTxt('t4aSub', '色标 [' + fx(range[0], 1) + ', ' + fx(range[1], 1) + '] · ' + m.n_frames + ' 帧');
+
+    // ---- 右侧多序参量折线
+    var p = mkPlot(document.getElementById('cvT4b'), { l: 52, t: 48, r: 16, b: 40 });
+    p.setRange(0, m.n_frames - 1, -0.05, 1.12);
+    var xt = [];
+    for (var i = 0; i < m.n_frames; i += 5) xt.push({ v: i, label: String(i) });
+    if (xt[xt.length - 1].v !== m.n_frames - 1) xt.push({ v: m.n_frames - 1, label: String(m.n_frames - 1) });
+    axes(p, xt, [{ v: 0, label: '0' }, { v: 0.5, label: '0.5' }, { v: 1, label: '1' }],
+      { xlabel: '时间帧', ylabel: '归一化序参量' });
+    var items = [], read = '';
+    m.series.forEach(function (s, idx) {
+      var mm = minMax(s.values), span = (mm[1] - mm[0]) || 1;
+      var pts = s.values.map(function (v, j) { return [j, (v - mm[0]) / span]; });
+      var color = THEME.pal[idx % THEME.pal.length];
+      polyline(p, pts, color, 2, null);
+      markers(p, [[f, (s.values[f] - mm[0]) / span]], color, 4);
+      items.push({ label: SERIES_LABEL[s.key] || s.key, color: color });
+      read += '<div class="border border-[var(--border)] rounded-lg px-2 py-1.5 flex flex-col gap-0.5">' +
+        '<span class="text-[var(--muted-foreground)]">' + (SERIES_LABEL[s.key] || s.key) + '</span>' +
+        '<span class="font-mono text-[13px]">' + fx(s.values[f], 6) + '</span></div>';
+    });
+    legend(p, items, 8, 10, p.w - 16);
+    // 同步游标
+    var ctx = p.ctx;
+    ctx.save();
+    ctx.strokeStyle = cssOf(THEME.fg); ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(p.X(f), p.t); ctx.lineTo(p.X(f), p.b); ctx.stroke();
+    ctx.restore();
+    setTxt('t4bSub', '帧 ' + f + ' · t = ' + fx(m.t[f], 4));
+    setHTML('t4read', read);
+
+    // ---- 参数条
+    var info = [];
+    Object.keys(m.params).forEach(function (pk) {
+      var v = m.params[pk];
+      var txt = (typeof v === 'number') ? (Math.abs(v) >= 1e5 || (v !== 0 && Math.abs(v) < 1e-3) ? fsci(v) : fx(v, 4)) :
+        (typeof v === 'boolean' ? (v ? '是' : '否') : (Array.isArray(v) ? v.join('×') : String(v)));
+      info.push((PARAM_LABEL[pk] || pk) + ' = ' + txt);
+    });
+    setHTML('t4info', info.join(' · '));
+  }
+
+  function onChartClick(ev) {
+    var cv = document.getElementById('cvT4b');
+    var rect = cv.getBoundingClientRect();
+    var x = (ev.clientX || 0) - rect.left;
+    var m = PD.e4[STATE.model4];
+    var padL = 52, padR = 16;
+    var lo = padL, hi = rect.width - padR;
+    var t = (x - lo) / Math.max(1, hi - lo);
+    var f = Math.round(Math.max(0, Math.min(1, t)) * (m.n_frames - 1));
+    STATE.frame4 = f;
+    drawActiveTab();
+  }
+
+  function togglePlay() {
+    var m = PD.e4[STATE.model4];
+    if (STATE.timer) {
+      clearInterval(STATE.timer);
+      STATE.timer = null;
+    } else {
+      STATE.timer = setInterval(function () {
+        STATE.frame4 = (STATE.frame4 + 1) % m.n_frames;
+        drawActiveTab();
+      }, 140);
+    }
+    drawActiveTab();
+  }
+
+  // ------------------------------------------------------------------ 断言自检
+  function renderAssertions() {
+    var all = PR.assertions.concat(PD.assertions);
+    var passed = 0, html = '';
+    all.forEach(function (a) {
+      if (a.passed) passed++;
+      html += '<div class="flex items-start gap-2">' +
+        '<span class="font-mono text-[var(--muted-foreground)]">' + (a.passed ? '✓' : '✗') + '</span>' +
+        '<span class="font-semibold whitespace-nowrap">' + a.name + '</span>' +
+        '<span class="text-[var(--muted-foreground)]">' + a.detail + '</span></div>';
+    });
+    setHTML('assertList', html);
+    setTxt('assertSum', passed + ' / ' + all.length + ' 通过（实验 1–2：' +
+      PR.summary.passed + '/' + PR.summary.total + '，实验 3–4：' +
+      PD.summary.passed + '/' + PD.summary.total + '）');
+  }
+
+  // ------------------------------------------------------------------ Tab 调度
+  function drawActiveTab() {
+    refreshTheme();
+    if (STATE.tab === 1) renderTab1();
+    else if (STATE.tab === 2) renderTab2();
+    else if (STATE.tab === 3) renderTab3();
+    else renderTab4();
+  }
+
+  function setTab(n) {
+    STATE.tab = n;
+    for (var i = 1; i <= 4; i++) {
+      var panel = document.getElementById('panel' + i);
+      if (panel) panel.className = (i === n) ? PANEL_CLS : PANEL_CLS + ' hidden';
+      setBtn('btnTab' + i, i === n);
+    }
+    drawActiveTab();
+  }
+
+  function bind(id, ev, fn) {
+    if (typeof ev === 'function') { fn = ev; ev = 'click'; }
+    var el = document.getElementById(id);
+    if (el) el.addEventListener(ev, fn);
+  }
+
+  function init() {
+    bind('btnTab1', function () { setTab(1); });
+    bind('btnTab2', function () { setTab(2); });
+    bind('btnTab3', function () { setTab(3); });
+    bind('btnTab4', function () { setTab(4); });
+    bind('btnObj0', function () { STATE.obj3 = 'shock_vortex_field'; drawActiveTab(); });
+    bind('btnObj1', function () { STATE.obj3 = 'structured_scene'; drawActiveTab(); });
+    bind('btnK4', function () { STATE.k3 = 4; drawActiveTab(); });
+    bind('btnK8', function () { STATE.k3 = 8; drawActiveTab(); });
+    bind('btnK12', function () { STATE.k3 = 12; drawActiveTab(); });
+    bind('btnK24', function () { STATE.k3 = 24; drawActiveTab(); });
+    bind('btnModel0', function () { STATE.model4 = MODEL_KEYS[0]; STATE.frame4 = 0; drawActiveTab(); });
+    bind('btnModel1', function () { STATE.model4 = MODEL_KEYS[1]; STATE.frame4 = 0; drawActiveTab(); });
+    bind('rngFrame', 'input', function () {
+      var el = document.getElementById('rngFrame');
+      STATE.frame4 = parseInt(el.value, 10) || 0;
+      drawActiveTab();
+    });
+    bind('btnPlay', togglePlay);
+    bind('cvT4b', 'click', onChartClick);
+    window.addEventListener('themechange', drawActiveTab);
+    window.addEventListener('resize', drawActiveTab);
+    renderAssertions();
+    setTab(1);
+  }
+
+  window.ADTCV2 = {
+    data: DATA, state: STATE, setTab: setTab, drawActiveTab: drawActiveTab,
+    renderTab1: renderTab1, renderTab2: renderTab2, renderTab3: renderTab3, renderTab4: renderTab4,
+    decodeField: decodeField
+  };
+
+  init();
+})();
+
+</script>
+</body>
+</html>

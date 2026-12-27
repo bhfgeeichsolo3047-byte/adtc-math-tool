@@ -1,0 +1,470 @@
+{
+  "schema_version": "1.0",
+  "project": "adtc_verify",
+  "lean_version": "Lean (version 4.16.0, x86_64-w64-windows-gnu, commit 128a1e6b0a82, Release)",
+  "lake_version": "Lake version 5.0.0-128a1e6 (Lean version 4.16.0)",
+  "toolchain_file": "leanprover/lean4:v4.16.0",
+  "external_dependencies": "none (pure Lean 4.16.0 Init/Std)",
+  "build": {
+    "exit_code": 0,
+    "elapsed_sec": 3.1302,
+    "warnings_count": 0
+  },
+  "axiom_audit": {
+    "exit_code": 0,
+    "elapsed_sec": 0.7158,
+    "allowed_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "sorry_ax_count": 0
+  },
+  "source_scan": {
+    "files_scanned": [
+      "ADTC/Complexity.lean",
+      "ADTC/DynamicsPDE.lean",
+      "ADTC/InverseGeometry.lean",
+      "ADTC/NumberTheory.lean",
+      "ADTC.lean"
+    ],
+    "forbidden_hits": {
+      "sorry": [],
+      "admit": [],
+      "custom_axiom": []
+    },
+    "total_forbidden_hits": 0
+  },
+  "summary": {
+    "total_theorems": 38,
+    "passed_theorems": 38,
+    "zero_axiom_theorems": 5,
+    "by_module": {
+      "ADTC.NumberTheory": {
+        "problem": "Q1: 数论算术几何与有限域轨道",
+        "count": 13,
+        "passed": 13,
+        "zero_axiom_count": 2
+      },
+      "ADTC.Complexity": {
+        "problem": "Q2: 复杂度公理化与相位代理盲区",
+        "count": 9,
+        "passed": 9,
+        "zero_axiom_count": 1
+      },
+      "ADTC.InverseGeometry": {
+        "problem": "Q3: 离散断层与射影几何不变性",
+        "count": 10,
+        "passed": 10,
+        "zero_axiom_count": 2
+      },
+      "ADTC.DynamicsPDE": {
+        "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+        "count": 6,
+        "passed": 6,
+        "zero_axiom_count": 0
+      }
+    }
+  },
+  "theorems": [
+    {
+      "name": "ADTC.NumberTheory.parabolic_channel_count",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.prime_tower_channel_counts",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.vertical_parabola_partition_bijection",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.horizontal_parabola_partition_bijection",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.horizontal_parabola_not_graph_of_function",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.odd_parabola_b_zero_collision",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.odd_prime_horizontal_parabola_has_collision",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.burnside_D4_fixed_sum",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.burnside_D4_orbit_divisible",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.burnside_B_D4_exact_identity",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.burnside_B_mirror_exact_identity",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.beta_mean_identity",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.NumberTheory.beta_var_identity",
+      "module": "ADTC.NumberTheory",
+      "problem": "Q1: 数论算术几何与有限域轨道",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.torus_conj_involutive",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.torus_conj_fixed_iff_zero",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.odd_torus_nonzero_even",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.pure_spectrum_functional_phase_blind",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.gaussian_grad_fourth_moment_ratio",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.adpc_v3_nonneg",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.adpc_v3_zero_of_constant",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.adpc_v3_zero_of_zero_phase",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.Complexity.adpc_v3_zero_of_zero_topo",
+      "module": "ADTC.Complexity",
+      "problem": "Q2: 复杂度公理化与相位代理盲区",
+      "axioms": [
+        "propext"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_ghost_dim_formula",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_full_view_zero_ghost",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_underdetermined_ghost_pos",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.mobius_diff_identity",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.cross_ratio_mobius_invariant",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.fixed_baseline_5dof_no_collapse",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_gram_psd_quadratic",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_gram_dc_eigenvalue",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_gram_p5_symmetric",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.InverseGeometry.radon_gram_p5_diagonal_eq_k",
+      "module": "ADTC.InverseGeometry",
+      "problem": "Q3: 离散断层与射影几何不变性",
+      "axioms": [],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.diffusion_energy_monotone",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.sh_subcritical_slowing_down",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.sh_supercritical_balance_and_rms",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.ns2d_energy_enstrophy_dissipation",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.sumInt_shiftR",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    },
+    {
+      "name": "ADTC.DynamicsPDE.discrete_periodic_ibp",
+      "module": "ADTC.DynamicsPDE",
+      "problem": "Q4: 扩散耗散与非线性 PDE 临界标度",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ],
+      "non_standard_axioms": [],
+      "passed": true
+    }
+  ],
+  "all_passed": true
+}

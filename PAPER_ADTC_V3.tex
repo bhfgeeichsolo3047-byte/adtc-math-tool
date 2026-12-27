@@ -1,0 +1,375 @@
+% !TEX program = xelatex
+\documentclass[11pt,a4paper]{ctexart}
+
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{定理}[section]
+\newtheorem{proposition}[theorem]{命题}
+\newtheorem{definition}[theorem]{定义}
+\newtheorem{corollary}[theorem]{推论}
+
+\title{\textbf{算术–扩散张量微积分（ADTC）v3.0：有限域算术几何、有效复杂度度量、离散断层逆问题与临界动力学的统一框架及 Lean 4 形式化验证}\\[0.5em]
+\large Arithmetic--Diffusion Tensor Calculus (ADTC) v3.0: A Unified Framework for Finite-Field Arithmetic Geometry, Effective Complexity, Discrete Tomography, and Critical Dynamics with Lean 4 Formal Verification}
+\author{ADTC 研究项目组\\\small \url{https://github.com/bhfgeeichsolo3047-byte/adtc-math-tool}}
+\date{2026 年 12 月 27 日}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+本文提出并系统验证了\textbf{算术–扩散张量微积分（ADTC）v3.0}，这是一个统一融合有限域算术几何、各向异性空间扩散张量与射影不变量的数学分析框架。针对数论伪随机性与隐藏秩序、有效复杂度度量与相位代理对抗、欠定离散断层与射影几何逆问题、以及非线性 PDE 临界相变与早期预警四大核心问题，本文完成了理论推导、全流程可复现数值实测与零外部依赖的 \textbf{Lean 4.16.0 形式化机器验证}~\cite{lean4}。实验结果表明：（1）在 7 尺度素数塔（$p \in \{11,23,37,53,71,101,131\}$）与抛物线算术 Radon 谱~\cite{radon}（$M(p)=2p^2-p+1$）下，FFT 切片与直接采样最大偏差为 $1.388\times 10^{-16}$，Parseval 残差为 $4.441\times 10^{-16}$，Ulam 螺旋在 $p=131$ 处达 $W_{\max}=30.7486$（$-\log_{10} p_G = 53.0107$），线性盲区反例 \texttt{legendre\_parabola\_field} 在 $p=23$ 处线性峰均比精确等于 $(p+1)/p=1.043478260870$（误差 $2.22\times 10^{-16}$）并在 $p=131$ 的抛物线通道飙升至 $W_{\max}=99.0050$，而 $\pi$、SHA-256 PRNG 与 M\"obius 函数~\cite{sarnak}全尺度落在 Wilson--Hilferty~\cite{wilson} 与 Gumbel 零假设带内（最小 $p_G=0.029252$）；（2）升级后的 $\mathcal{C}_{\mathrm{AD}}^{(3)}$ 在 110 个等功率谱相位随机化代理~\cite{theiler}（最大谱误差 $9.100\times 10^{-16}$）攻击下使常数与正弦场严格归零，在 \texttt{structured\_scene} 上取得 $13.97\times$（$Z=+21.33$）的强分离；（3）18 个含噪欠定断层工况中基于 ADMM~\cite{boyd} 的 \texttt{admm\_tv\_adtc} 全面优于 \texttt{pocs\_adtc} 与 \texttt{min\_norm}（$\sigma\ge 5$ 时最小 PSNR 增益 $+3.85\text{ dB}$、最小 SSIM 增益 $+0.1011$），6 视角 Huber-IRLS~\cite{huber} 误差降幅 $85.45\%$，固定基线 $B_0=23.0$ 的 5-DoF 无塌缩外参自校准内点 3D RMSE 降幅达 $89.70\%$；（4）Swift--Hohenberg~\cite{sh} 临界指数 $\gamma_{\mathrm{SH}}=0.997040$、$\beta=0.499999$，慢坡 EWS~\cite{scheffer} 达到 $\tau(\mathrm{AC1})=0.8029$，Gray--Scott~\cite{pearson} 12 点 4 相态分类准确率达 $12/12$，2D 不可压 Navier--Stokes~\cite{kraichnan} 耗散残差为 $1.070\times 10^{-3}$、末段能谱斜率 $\alpha_{\mathrm{NS}}=-2.5392$；（5）全部 \textbf{38 条核心定理}在纯 Lean 4.16.0 内核下构造性验证通过（全量冷编译 $3.13\text{ s}$），零 \texttt{sorry}、零自定义公理、零 \texttt{Classical.choice}（其中 5 条不依赖任何公理）。文末明确声明了五条不可越过的理论极限。
+
+\medskip
+\noindent\textbf{关键词}：算术–扩散张量微积分；有限域抛物线 Radon 谱；相位随机化代理；离散断层成像；临界慢化预警；Lean 4 形式化验证
+\end{abstract}
+
+\renewcommand{\abstractname}{Abstract}
+\begin{abstract}
+We present and rigorously validate \textbf{Arithmetic--Diffusion Tensor Calculus (ADTC) v3.0}, a unified mathematical and computational framework that bridges finite-field arithmetic geometry, anisotropic spatial diffusion tensors, and projective invariants. Across four foundational problems---(1) finite-field arithmetic pseudorandomness versus hidden structure via a 7-scale prime tower ($p\in\{11,23,37,53,71,101,131\}$) and parabolic Radon FFT spectra~\cite{radon} ($M(p)=2p^2-p+1$) with Wilson--Hilferty~\cite{wilson} and Gumbel calibration; (2) effective complexity measurement via $\mathcal{C}_{\mathrm{AD}}^{(3)}$ (\texttt{ADPC-v3}), defeating both monochromatic sine-wave and iso-power-spectrum phase-randomized surrogate attacks~\cite{theiler}; (3) discrete arithmetic tomography and robust projective geometry using 2D-DFT-diagonalized Radon Gram ADMM-TV+ADTC solvers~\cite{boyd}, Huber-IRLS multi-view triangulation~\cite{huber}, and collapse-free 5-DoF fixed-baseline self-calibration~\cite{hartley}; and (4) nonlinear PDE phase transitions and early warning signals (EWS)~\cite{scheffer} covering Swift--Hohenberg critical slowing down~\cite{sh}, Gray--Scott 4-phase classification~\cite{pearson}, and 2D incompressible Navier--Stokes decaying turbulence~\cite{kraichnan}---all \textbf{38 core formal theorems} are constructively verified in zero-dependency Lean~4.16.0~\cite{lean4} (cold build $3.13\text{ s}$) with zero \texttt{sorry}, zero \texttt{admit}, zero custom axioms, and zero \texttt{Classical.choice} (5 axiom-free theorems). Numerical benchmarks pass \textbf{19/19} v3.0 assertions and \textbf{18/18} isolated v1.0/v2.0 regression assertions with \textbf{13/13} baseline files SHA-256 invariant. Five explicit epistemic boundaries conclude the paper.
+
+\medskip
+\noindent\textbf{Keywords}: Arithmetic--Diffusion Tensor Calculus (ADTC); Finite-Field Parabolic Radon Spectrum; Phase-Randomized Surrogates; Discrete Tomography; Critical Slowing Down; Lean 4 Formal Verification
+\end{abstract}
+
+\section{引言与研究动机}
+
+在二维离散标量场与三通道场分析中，传统局部统计、经典 LMC 统计复杂度~\cite{lmc} 与二维功率谱方法长期面临三类结构性盲区：其一，基于线性方向切片或 $SL(2,\mathbb{F}_p)$ 的方法对二次抛物线族算术结构（如由二次特征和指数和理论~\cite{weil} 刻画的 Legendre 抛物线场）存在能量均匀平摊的线性盲区；其二，任何仅依赖二维功率谱 $|F(u,v)|^2$ 的复杂度指标在共轭对称相位随机化代理~\cite{theiler} 攻击下必然失明；其三，欠定离散 Radon 逆问题~\cite{radon} 受制于不可消除的幽灵零空间，双零点外参优化~\cite{hartley} 面临 $O_2\to O_1$ 塌缩风险，非线性 PDE 临界分岔与二维湍流间歇性亦缺乏统一的几何与各向异性扩散诊断~\cite{weickert}。
+
+\begin{table}[htbp]
+\centering
+\caption{ADTC 框架三代演进对照（v1.0 $\to$ v2.0 $\to$ v3.0）}
+\small
+\begin{tabular}{p{2.3cm}p{3.6cm}p{4.0cm}p{4.6cm}}
+\toprule
+维度 & v1.0（基础骨架） & v2.0（理论深化与素数塔） & v3.0（本文工作） \\
+\midrule
+算术谱检测 & 单尺度线性 $SL(2,\mathbb{F}_p)$ 谱 & 5 尺度素数塔（$p\le 71$）与 Burnside 基线 & 7 尺度（$p\le 131$）+ 抛物线 FFT + Gumbel 校准 \\
+复杂度代理 & \texttt{ADPC-v1}（受单频反例干扰） & \texttt{ADPC-v2}（消除单频，仍怕相位代理） & \texttt{ADPC-v3}，击破 110 个等功率谱相位代理 \\
+逆问题与几何 & 交比修正与基础射影几何 & 满视角精确逆、幽灵维数与 \texttt{pocs\_adtc} & Gram DFT 对角化 + 含噪 ADMM + Huber + 5-DoF 自校准 \\
+PDE 动力学 & 各向异性扩散张量流~\cite{weickert} & Burgers 与 Swift--Hohenberg 初探 & SH 标度与 EWS + Gray--Scott 4 相态 + 2D NS 级联 \\
+形式化验证 & 纸面推导 + 断言 6/6 & 纸面推导 + 断言 7/7 + 5/5 & 纯 Lean 4.16.0 验证 \textbf{38/38} 定理 + 19/19 + 18/18 回归 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{理论框架、证明要点与 Lean 4 映射}
+
+设 $p$ 为奇素数，离散环面网格为 $\mathbb{F}_p^2$，零均值实值场 $H:\mathbb{F}_p^2\to\mathbb{R}$ 的二维离散傅里叶变换为 $F(u,v) = \sum_{x,y\in\mathbb{F}_p} H(x,y)e^{-2\pi i(ux+vy)/p}$。
+
+\subsection{有限域抛物线族 Radon 谱与极值校准}
+
+\begin{theorem}[抛物线族互斥轨道与精确 $p$-划分]
+定义竖直抛物线族 $\mathcal{P}_{\mathrm{V}}=\{y \equiv ax^2+bx+c \pmod p : (a,b)\in\mathbb{F}_p^2\}$（其中 $a=0$ 退化为直线簇）与非退化水平抛物线族 $\mathcal{P}_{\mathrm{H}}=\{x \equiv ay^2+by+c \pmod p : a\in\mathbb{F}_p^\times,\, b\in\mathbb{F}_p\}$，并入竖直线簇 $x\equiv c$。则每组固定参数诱导 $\mathbb{F}_p^2$ 的精确 $p$-划分；对任意奇数 $p\ge 3$，每条非退化水平抛物线与一切竖直抛物线严格不交；总通道数为 $M(p)=p^2+p(p-1)+1=2p^2-p+1$。
+\end{theorem}
+\noindent\textit{证明要点}：固定 $(a,b)$ 时，投影与重建在 $\mathbb{F}_p^2$ 上互为双侧逆；对非退化水平抛物线，$b\equiv 0$ 取 $y_1=1,y_2=p-1$，$b\not\equiv 0$ 取 $y_1=0,y_2\equiv -ba^{-1}\pmod p$，均可显式构造双值碰撞，故不可能为单值函数图像（对应 Lean 4 定理 \texttt{vertical\_parabola\_partition\_bijection}、\texttt{odd\_prime\_horizontal\_parabola\_has\_collision} 等）。\hfill$\square$
+
+\begin{theorem}[去二次曲率 Fourier 切片 Parseval 守恒]
+对竖直剪切场 $\widetilde{H}_a(x,y')=H(x,(y'+ax^2)\bmod p)$，抛物线投影的 1D DFT 严格满足
+\begin{equation}
+\widehat{S}_{a,b}^{\mathrm{V}}(m) = \bigl[\mathcal{F}_{2\mathrm{D}}(\widetilde{H}_a)\bigr]\bigl((-bm)\bmod p,\, m\bigr),
+\end{equation}
+水平剪切场同理（索引 $(m,(-bm)\bmod p)$），且归一化能量占比 $\rho_{a,b} = \frac{\sum_c S_{a,b}(c)^2}{p\sum_{x,y} H(x,y)^2} = \frac{\sum_{m=1}^{p-1}|\widehat{S}_{a,b}(m)|^2}{p^2\sum_{x,y} H(x,y)^2} \in [0,1]$。
+\end{theorem}
+\noindent\textit{证明要点}：经剪切替换 $y=(y'+ax^2)\bmod p$ 后，抛物线族化归为直线族 $y'\equiv bx+c$，结合二维 DFT 切片相位核与一维 Parseval 恒等式即证。\hfill$\square$
+
+\begin{theorem}[Beta 分布矩闭式与 Burnside 精确基线]
+在零均值高斯白噪声零假设下，任一固定 $p$-划分通道自由度为 $p-1$，正交补自由度为 $p(p-1)$，由 Cochran 定理得 $\rho \sim \mathrm{Beta}((p-1)/2,\, p(p-1)/2)$，因而 $\mathbb{E}[\rho]=1/(p+1)$、$\mathrm{Var}(\rho)=2p/((p+1)^2(p^2+1))$。经 Wilson--Hilferty 立方根变换~\cite{wilson} $W_j$ 后，极值 $W_{\max}=\max_{1\le j\le M(p)} W_j$ 采用 Gumbel 参数 $\mu_M=\sqrt{2\ln M}-\frac{\ln\ln M+\ln(4\pi)}{2\sqrt{2\ln M}}$、$\beta_M=(2\ln M)^{-1/2}$ 校准尾概率。奇数环面 $D_4$ 与镜像反射精确破缺基线分别为 $B_{D_4}^{\mathrm{exact}}(p)=\frac{7p+3}{8(p+1)}$ 与 $B_{\mathrm{mirror},x}^{\mathrm{exact}}(p)=\frac{p}{2(p+1)}$（对应 Lean 4 定理 \texttt{beta\_mean\_identity}、\texttt{beta\_var\_identity}、\texttt{burnside\_B\_D4\_exact\_identity}、\texttt{burnside\_B\_mirror\_exact\_identity}）。
+\end{theorem}
+
+\subsection{共轭相位随机化与 \texttt{ADPC-v3}}
+
+\begin{proposition}[奇素数环面共轭配对与纯谱盲区]
+对于奇数 $p=2k+1$，共轭反射 $(u,v)\mapsto((-u)\bmod p,(-v)\bmod p)$ 是以 $(0,0)$ 为唯一不动点的对合，非零频点恰分为 $2k^2+2k$ 个互斥共轭对。保功率谱相位随机化代理~\cite{theiler} 严格保持 $|F_{\mathrm{surr}}|^2 \equiv |F|^2$，故任何仅依赖功率谱的复杂度泛函在相位代理下输出严格相同（Lean 4：\texttt{torus\_conj\_involutive}、\texttt{torus\_conj\_fixed\_iff\_zero}、\texttt{pure\_spectrum\_functional\_phase\_blind}）。
+\end{proposition}
+
+\begin{proposition}[平稳高斯梯度四阶矩比值恒等式]
+若二维平稳高斯随机场梯度分量满足 $\mathbb{E}[H_x^2]=\mathbb{E}[H_y^2]=s$、$\mathbb{E}[H_x^4]=\mathbb{E}[H_y^4]=3s^2$、$\mathbb{E}[H_x^2 H_y^2]=s^2$，则 $G=|\nabla H|^2$ 恒满足 $\mathbb{E}[G^2]=3s^2+2s^2+3s^2=8s^2=2(\mathbb{E}[G])^2$（Lean 4：\texttt{gaussian\_grad\_fourth\_moment\_ratio}）。
+\end{proposition}
+
+\begin{definition}[第三代算术扩散持久复杂度]
+在 LMC 复杂度~\cite{lmc} 与各向异性扩散~\cite{weickert} 骨架上定义 $\mathcal{C}_{\mathrm{AD}}^{(3)}(H)=\mathcal{C}_{\mathrm{AD}}^{(2)}(H)\cdot\Phi_{\mathrm{phase}}(H)\cdot\Theta_{\mathrm{topo}}(H)$，其中 $\Phi_{\mathrm{phase}}$ 度量三等分径向频带的跨带相位相干性，$\Theta_{\mathrm{topo}}$ 度量各向异性扩散持久寿命（Lean 4：\texttt{adpc\_v3\_nonneg} 及三类归零定理）。
+\end{definition}
+
+\subsection{算术 Radon 对角化、交比不变性与 5-DoF 无塌缩参数化}
+
+\begin{theorem}[Radon Gram 2D DFT 对角化与幽灵维数]
+算术 Radon 正规算子满足 $\mathcal{R}_K^\top\mathcal{R}_K H = \mathcal{F}_{2\mathrm{D}}^{-1}(M_K \odot \mathcal{F}_{2\mathrm{D}}(H))$，其中 $M_K^{\mathrm{raw}}(u,v)=p\sum_{s\in K}\mathbf{1}[u+sv\equiv 0\pmod p]$；正规算子半正定且归一化直流重数为 $k/p$。在欠定条件 $k<p+1$ 下，幽灵零空间维数为 $(p^2-1)-k(p-1)=(p-1)(p+1-k)\ge p-1>0$（Lean 4：\texttt{radon\_ghost\_dim\_formula}、\texttt{radon\_gram\_psd\_quadratic}、\texttt{radon\_gram\_dc\_eigenvalue}）。
+\end{theorem}
+
+\begin{theorem}[Möbius 交比不变性与固定基线无塌缩]
+对非退化 Möbius 变换 $T(x)=(ax+b)/(cx+d)$（$ad-bc\ne 0$），恒有 $(ax+b)(cy+d)-(ay+b)(cx+d)=(ad-bc)(x-y)$，四点交比分子分母提取相同因子 $(ad-bc)^2$ 后严格不变。固定双零点相机基线~\cite{hartley} $O_2 = O_1 + B_0\mathbf{d}$（$B_0=23.0>0$，$\|\mathbf{d}\|_2=1$）的 5-DoF 参数化严格保证 $\|O_2-O_1\|^2=B_0^2>0$ 与 $O_2\ne O_1$（Lean 4：\texttt{cross\_ratio\_mobius\_invariant}、\texttt{fixed\_baseline\_5dof\_no\_collapse}）。
+\end{theorem}
+
+\subsection{扩散耗散、临界慢化与二维 Navier--Stokes 恒等式}
+
+显式离散扩散流 $u'=u-\Delta t L u$ 在 CFL 条件 $\Delta t\|Lu\|^2 \le 2\langle u,Lu\rangle$ 下满足能量单调非增 $E(u')\le E(u)$（Lean 4：\texttt{diffusion\_energy\_monotone}）。Swift--Hohenberg 方程~\cite{sh} 亚临界弛豫指数为 $\gamma_{\mathrm{SH}}=1$，超临界单模态（$1/2$ 去混叠截断）满足 $rA-\frac{3}{4}A^3=0$ 及 $A_{\mathrm{rms}}^2=\frac{2}{3}r$（$\beta=1/2$）。二维周期环面不可压 Navier--Stokes 方程~\cite{kraichnan} 由无散正交性与周期分部积分（Lean 4：\texttt{ns2d\_energy\_enstrophy\_dissipation}、\texttt{discrete\_periodic\_ibp}）严格满足 $\frac{dE}{dt}=-2\nu Z(t)\le 0$。
+
+\section{Lean 4 形式化机器验证结果}
+
+在 \texttt{lean4\_verify/} 目录下构建了零外部依赖的纯 Lean 4.16.0~\cite{lean4} 验证工程（commit \texttt{128a1e6b0a82}，Lake 5.0.0），在 \texttt{lake clean} 后通过 \texttt{run\_lean4\_audit.py} 执行全量冷编译（\textbf{3.13 s}）、源码禁令词扫描及 \texttt{\#print axioms} 内核公理审计（\textbf{0.72 s}）。全部 \textbf{38 条定理 100\% 通过}，编译警告数 \textbf{0}，\texttt{sorry}/\texttt{admit}/自定义公理数均为 \textbf{0}，依赖 \texttt{Classical.choice} 的定理数为 \textbf{0}，其中 5 条定理完全不依赖任何公理。完整清单见附录~A。
+
+\begin{table}[htbp]
+\centering
+\caption{Lean 4.16.0 分模块形式化验证统计汇总（冷编译 3.13 s）}
+\begin{tabular}{llrrrl}
+\toprule
+模块名称 & 对应核心问题 & 定理数 & 通过数 & 零公理数 & 依赖公理集合 \\
+\midrule
+\texttt{ADTC.NumberTheory} & Q1：数论算术几何与轨道 & 13 & 13 & 2 & $\emptyset$ / \texttt{propext} / \texttt{Quot.sound} \\
+\texttt{ADTC.Complexity} & Q2：复杂度与相位代理盲区 & 9 & 9 & 1 & $\emptyset$ / \texttt{propext} / \texttt{Quot.sound} \\
+\texttt{ADTC.InverseGeometry} & Q3：断层与射影几何不变性 & 10 & 10 & 2 & $\emptyset$ / \texttt{propext} / \texttt{Quot.sound} \\
+\texttt{ADTC.DynamicsPDE} & Q4：扩散耗散与 PDE 标度 & 6 & 6 & 0 & \texttt{propext}, \texttt{Quot.sound} \\
+\midrule
+\textbf{合计} & \textbf{全部四大核心问题} & \textbf{38} & \textbf{38} & \textbf{5} & \textbf{零自定义公理 / 零选择公理} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{数值实验与实证结果}
+
+\subsection{7 尺度素数塔与抛物线算术 Radon 谱（M1）}
+
+FFT 抛物线切片与直接像素采样最大绝对偏差为 $1.388\times 10^{-16}$，Parseval 最大残差为 $4.441\times 10^{-16}$。表~\ref{tab:m1} 汇总全部 7 尺度实测指标（含三类伪随机基线）。
+
+\begin{table}[htbp]
+\centering
+\caption{7 尺度素数塔与抛物线算术 Radon 谱实测结果（$M(p)=2p^2-p+1$）}
+\label{tab:m1}
+\small
+\begin{tabular}{rrrrrrrrrrr}
+\toprule
+$p$ & $M(p)$ & 理论 $\mathbb{E}[W_{\max}]$ & 经验均值 & Ulam 线 P/M & Ulam $W_{\max}$ & Leg. 线 P/M & Leg. $W_{\max}$ & $\pi$ $p_G$ & SHA-256 $p_G$ & $\mu$ $p_G$ \\
+\midrule
+11 & 232 & 2.8352 & 2.6040 & 2.1363 & 2.9106 & 1.090909 & 8.7988 & 0.7147 & 0.9035 & 0.1807 \\
+23 & 1036 & 3.2817 & 3.1390 & 3.5123 & 5.2752 & 1.043478 & 18.8510 & 0.9156 & 0.2217 & 0.8412 \\
+37 & 2702 & 3.5422 & 3.4973 & 5.0956 & 9.2530 & 1.027027 & 30.1416 & 0.0331 & 0.4886 & 0.0293 \\
+53 & 5566 & 3.7281 & 3.6102 & 6.4691 & 13.2712 & 1.018868 & 42.5876 & 0.5764 & 0.7014 & 0.9826 \\
+71 & 10012 & 3.8732 & 3.8848 & 7.5902 & 17.1879 & 1.014085 & 56.1438 & 0.1877 & 0.9114 & 0.2779 \\
+101 & 20302 & 4.0418 & 3.9255 & 9.4947 & 23.7533 & 1.009901 & 77.9490 & 0.9887 & 0.9981 & 0.5479 \\
+131 & 34192 & 4.1621 & 4.0855 & 11.6907 & 30.7486 & 1.007634 & 99.0050 & 0.4909 & 0.8189 & 0.5158 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在 $p=23$ 处，\texttt{legendre\_parabola\_field} 线性峰均比为 $1.043478260870$（与精确值 $(p+1)/p=24/23$ 的误差为 $2.22\times 10^{-16}$），抛物线通道锁定 $\rho_{\max}=1.0$（$W_{\max}=18.8510$，$-\log_{10} p_G = 25.4475$）；在 $p=131$ 处，\texttt{ulam\_prime\_spiral} 达 $-\log_{10} p_G = 53.0107$（$\Delta W_{\max}=26.6268$）；三类伪随机对象全尺度最小 $p_G=0.029252$。
+
+\subsection{等功率谱相位代理对抗与 \texttt{ADPC-v3}（M2）}
+
+对 11 类非平凡对象各生成 10 个共轭对称相位随机化代理~\cite{theiler}（共 110 个），2D 功率谱相对 $L_2$ 误差最大值 $9.100\times 10^{-16}$，$|\Delta H_{2\mathrm{D}}|$ 最大值 $3.331\times 10^{-16}$。
+
+\begin{table}[htbp]
+\centering
+\caption{12 类基准对象 $\mathcal{C}_{\mathrm{AD}}^{(3)}$ 与相位随机化代理对抗分离}
+\label{tab:m2}
+\small
+\begin{tabular}{lrrrrrr}
+\toprule
+对象名称 & $\mathcal{C}_{\mathrm{AD}}^{(2)}$ & $\Phi_{\mathrm{phase}}$ & $\Theta_{\mathrm{topo}}$ & $\mathcal{C}_{\mathrm{AD}}^{(3)}$ & 倍比 $R_{\mathrm{surr}}$ & $Z_{\mathrm{surr}}$ \\
+\midrule
+\texttt{constant\_field} & 0.000000 & 0.000000 & 0.000000 & 0.000000 & -- & -- \\
+\texttt{single\_sine\_wave} & 0.001334 & 0.000000 & 0.005327 & 0.000000 & -- & 0.00 \\
+\texttt{dual\_sine\_grid} & 0.018245 & 0.000000 & 0.445236 & 0.000000 & -- & 0.00 \\
+\texttt{random\_white\_noise} & 0.015926 & 0.016329 & 0.073350 & 0.000019 & 0.21$\times$ & $-1.27$ \\
+\texttt{pi\_digits} & 0.016651 & 0.000000 & 0.062992 & 0.000000 & 0.00$\times$ & $-1.61$ \\
+\texttt{sha256\_prng} & 0.022723 & 0.080114 & 0.072545 & 0.000132 & 2.00$\times$ & $+1.82$ \\
+\texttt{mobius\_mu} & 0.020372 & 0.046090 & 0.078923 & 0.000074 & 0.89$\times$ & $-0.14$ \\
+\texttt{rule30\_ca} & 0.076043 & 0.114389 & 0.100554 & 0.000875 & 2.96$\times$ & $+3.26$ \\
+\texttt{rule110\_ca} & 0.134862 & 0.285106 & 0.122878 & 0.004725 & 7.05$\times$ & $+16.02$ \\
+\texttt{ulam\_prime\_spiral} & 0.084975 & 0.492045 & 0.061004 & 0.002551 & 11.48$\times$ & $+19.43$ \\
+\texttt{structured\_scene} & 0.077068 & 0.694101 & 0.099144 & 0.005303 & 13.97$\times$ & $+21.33$ \\
+\texttt{shock\_vortex\_field} & 0.133640 & 0.946195 & 0.086926 & 0.010992 & 5.45$\times$ & $+5.10$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{含噪离散断层相变与鲁棒几何自校准（M3）}
+
+27 工况验证 Radon Gram 2D DFT 对角化最大残差 $3.553\times 10^{-14}$。全部 18 个含噪断层工况下 \texttt{admm\_tv\_adtc}~\cite{boyd} 严格击败 \texttt{pocs\_adtc} 与 \texttt{min\_norm}（$\sigma\ge 5$ 时最小 PSNR 增益 $+3.85\text{ dB}$、最小 SSIM 增益 $+0.1011$）。表~\ref{tab:m3a} 与表~\ref{tab:m3b} 分别给出代表工况断层指标与几何自校准结果。
+
+\begin{table}[htbp]
+\centering
+\caption{含噪欠定断层重建代表工况对比（$\sigma \in \{5.0, 10.0\}$）}
+\label{tab:m3a}
+\small
+\begin{tabular}{lrrrrrrr}
+\toprule
+测试场 & $K$ & $\sigma$ & \texttt{min\_norm} & \texttt{pocs\_adtc} & \texttt{admm\_tv\_adtc} & $\Delta$PSNR & $\Delta$SSIM \\
+\midrule
+\texttt{shock\_vortex\_field} & 8 & 5.0 & 14.99 / 0.8515 & 13.75 / 0.8124 & \textbf{20.76 / 0.9526} & $+7.01$ dB & $+0.1402$ \\
+\texttt{shock\_vortex\_field} & 8 & 10.0 & 8.45 / 0.5707 & 7.01 / 0.4900 & \textbf{16.46 / 0.8785} & $\mathbf{+9.45}$ dB & $\mathbf{+0.3886}$ \\
+\texttt{shock\_vortex\_field} & 12 & 5.0 & 13.02 / 0.7851 & 11.29 / 0.7107 & \textbf{18.36 / 0.9209} & $+7.06$ dB & $+0.2102$ \\
+\texttt{shock\_vortex\_field} & 12 & 10.0 & 7.36 / 0.5339 & 6.50 / 0.4849 & \textbf{15.21 / 0.8596} & $+8.71$ dB & $+0.3747$ \\
+\texttt{shock\_vortex\_field} & 24 & 5.0 & 9.93 / 0.6521 & 9.93 / 0.6521 & \textbf{17.24 / 0.9008} & $+7.31$ dB & $+0.2487$ \\
+\texttt{shock\_vortex\_field} & 24 & 10.0 & 4.06 / 0.2971 & 4.06 / 0.2971 & \textbf{12.78 / 0.7065} & $+8.71$ dB & $+0.4094$ \\
+\texttt{structured\_scene} & 8 & 5.0 & 14.02 / 0.6222 & 13.54 / 0.6001 & \textbf{17.87 / 0.7616} & $+4.33$ dB & $+0.1616$ \\
+\texttt{structured\_scene} & 8 & 10.0 & 8.48 / 0.2763 & 7.41 / 0.2294 & \textbf{15.86 / 0.6080} & $+8.45$ dB & $+0.3786$ \\
+\texttt{structured\_scene} & 12 & 5.0 & 12.67 / 0.5767 & 11.80 / 0.5273 & \textbf{17.93 / 0.7646} & $+6.13$ dB & $+0.2373$ \\
+\texttt{structured\_scene} & 12 & 10.0 & 6.44 / 0.2698 & 5.64 / 0.2378 & \textbf{14.46 / 0.6177} & $+8.82$ dB & $+0.3798$ \\
+\texttt{structured\_scene} & 24 & 5.0 & 10.27 / 0.4258 & 10.27 / 0.4258 & \textbf{16.37 / 0.7009} & $+6.11$ dB & $+0.2752$ \\
+\texttt{structured\_scene} & 24 & 10.0 & 3.59 / 0.1173 & 3.59 / 0.1173 & \textbf{12.58 / 0.3851} & $+8.99$ dB & $+0.2679$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{多视角 Huber-IRLS~\cite{huber} 鲁棒三角测量（\texttt{F3}）与 5-DoF 无塌缩外参自校准（\texttt{F4}）}
+\label{tab:m3b}
+\small
+\begin{tabular}{llrrr}
+\toprule
+任务与条件 & 核心指标 & 优化前 / L2 & 优化后 / 鲁棒 & 相对变化 \\
+\midrule
+6 视角（$\sigma_{\mathrm{pix}}=0.3$，1 个 15 px 外点） & 平均欧氏误差 & 2.3145 & \textbf{0.3367} & $\mathbf{-85.45\%}$ \\
+5-DoF 自校准（120 点 / 12 外点，9 次 LM） & 内点 3D RMSE & 7.6954 & \textbf{0.7930} & $\mathbf{-89.70\%}$ \\
+5-DoF 自校准（基线初值偏转 $4.0^\circ$） & 全点中位对极残差 & 1.5380 & \textbf{0.0711} & $\mathbf{-95.38\%}$ \\
+5-DoF 自校准（固定基线球面） & 基线长度 $\|O_2-O_1\|$ & 23.000000 & \textbf{23.000000} & 严格无塌缩 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{非线性 PDE 临界相变与早期预警（M4）}
+
+\begin{table}[htbp]
+\centering
+\caption{非线性 PDE 临界标度、早期预警、相态分类与 2D 湍流级联定量结果}
+\label{tab:m4}
+\small
+\begin{tabular}{p{3.6cm}p{3.5cm}p{4.6cm}p{2.7cm}}
+\toprule
+子模块 & 关键参数 & 实测指标 & 理论参考 / 判据 \\
+\midrule
+Swift--Hohenberg~\cite{sh} 静态 & 亚临界 / 超临界 & $\gamma_{\mathrm{SH}}=0.997040\ (R^2=0.999999)$；$\beta=0.499999\ (R^2=1.000000)$ & $\gamma=1.0,\ \beta=0.5$ \\
+Swift--Hohenberg 慢坡 EWS~\cite{scheffer} & 601 帧（窗 322 帧） & $\tau(\mathrm{Var})=0.7526\ (p=2.81\times 10^{-90})$；$\tau(\mathrm{AC1})=0.8029\ (p=1.71\times 10^{-102})$ & $\tau>0.65,\ p<10^{-3}$ \\
+Gray--Scott~\cite{pearson} 分类 & $M=53$，12 组 $(F,k)$ & 4 相态各 3 组：\textbf{12/12（100\%）} & $\ge 10/12$，无泄漏 \\
+2D 不可压 NS~\cite{kraichnan} 守恒 & $N=67,\nu=3\times 10^{-4}$ & 耗散残差 $1.070\times 10^{-3}$；$E:0.8127\to 0.7731$ & 残差 $<0.03$ \\
+2D 不可压 NS 级联与间歇 & 末段 21 帧（$t\ge 3.2$） & $\alpha_{\mathrm{NS}}=-2.5392\ (R^2=0.9656)$；$\max_t\mathrm{Kurt}(|\nabla\omega|)=5.4178$（$1.8812\times$） & $\alpha\in[-3.9,-2.3]$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{跨代总回归与基线完整性汇总}
+
+\begin{table}[htbp]
+\centering
+\caption{ADTC 全量门控与基线完整性验证汇总}
+\small
+\begin{tabular}{lcl}
+\toprule
+验证门控 & 结果 & 说明 \\
+\midrule
+Lean 4.16.0 形式化机器验证 & \textbf{38 / 38 PASS} & 全量冷编译 3.13 s，零 \texttt{sorry}/自定义公理，5 条零公理 \\
+v3.0 数值验收断言（\texttt{D1..G5}） & \textbf{19 / 19 PASS} & 覆盖 M1(5)、M2(5)、M3(4)、M4(5) \\
+v1.0 / v2.0 隔离回归 & \textbf{18 / 18 PASS} & 在 \texttt{tempfile.TemporaryDirectory()} 独立运行 \\
+13 个受保护基线文件 SHA-256 & \textbf{13 / 13 零篡改} & 回归前后逐字节完全一致 \\
+交互实验室 \texttt{adtc\_v3\_lab.html} & \textbf{9 / 9 PASS} & 214.40 KB，唯一白名单 CDN，动态主题变量合规 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{不可越过理论极限声明}
+
+本文严格界定以下五条不可越过的科学边界：
+\begin{enumerate}
+  \item \textbf{不构成黎曼猜想、M\"obius/Sarnak 随机性猜想~\cite{sarnak} 或 $\pi$ 正规性的无穷证明}：有限素数塔（$p\le 131$）上未检出统计显著偏差仅属有限样本观测事实。
+  \item \textbf{不构成 SHA-256 密码学单向性证明或密码分析攻击}：\texttt{sha256\_prng} 与真随机白噪声不可区分既不证明其安全性，也不代表存在任何破解。
+  \item \textbf{\texttt{ADPC-v3} 不等价于不可计算的 Kolmogorov 复杂度}：$\mathcal{C}_{\mathrm{AD}}^{(3)}$ 仍为多项式时间可计算代理测度，受图灵--Chaitin 不可计算性定理制约。
+  \item \textbf{不涉及三维不可压 Navier--Stokes 方程光滑解存在性与全局正则性}：本文仅研究缺乏涡旋拉伸项的二维周期环面衰减湍流。
+  \item \textbf{欠定幽灵零空间与 EWS 条件依赖性}：幽灵维数下界 $(p-1)(p+1-k)$ 不可消除；EWS 预警依赖准静态慢坡与弱加性涨落假设。
+\end{enumerate}
+
+\section{结论与展望}
+
+ADTC v3.0 建立了融合有限域抛物线算术几何、抗相位随机化复杂度、含噪离散断层逆问题与临界动力学的统一计算框架，并通过 38 条纯 Lean 4.16.0 构造性定理机器验证、19/19 项 v3.0 数值断言与 18/18 项 v1.0/v2.0 隔离回归（13/13 基线文件 SHA-256 零篡改）。未来工作将推进基于 Mathlib4 的连续测度论、FFT 对角化及 Sobolev 估计完整形式化，拓展高次代数曲线簇 Radon 变换，并检验真实科学成像与流场数据上的泛化界。
+
+\begin{thebibliography}{99}
+\bibitem{lean4} de Moura, L., \& Ullrich, S. (2021). The Lean 4 Theorem Prover and Programming Language. \emph{CADE 28}, LNCS 12699, 625--635.
+\bibitem{radon} Radon, J. (1917). \"Uber die Bestimmung von Funktionen durch ihre Integralwerte l\"angs gewisser Mannigfaltigkeiten. \emph{Ber. Verh. K\"onigl. S\"achs. Ges. Wiss. Leipzig}, 69, 262--277.
+\bibitem{weil} Weil, A. (1948). On some exponential sums. \emph{PNAS}, 34(5), 204--207.
+\bibitem{sarnak} Sarnak, P. (2011). Three lectures on the M\"obius function, randomness and dynamics. \emph{IAS Lecture Notes}.
+\bibitem{wilson} Wilson, E. B., \& Hilferty, M. M. (1931). The distribution of chi-square. \emph{PNAS}, 17(12), 684--688.
+\bibitem{lmc} L\'opez-Ruiz, R., Mancini, H. L., \& Calbet, X. (1995). A statistical measure of complexity. \emph{Physics Letters A}, 209(5--6), 321--326.
+\bibitem{theiler} Theiler, J., Eubank, S., Longtin, A., Galdrikian, B., \& Farmer, J. D. (1992). Testing for nonlinearity in time series: the method of surrogate data. \emph{Physica D}, 58(1--4), 77--94.
+\bibitem{weickert} Weickert, J. (1998). \emph{Anisotropic Diffusion in Image Processing}. B. G. Teubner, Stuttgart.
+\bibitem{boyd} Boyd, S., Parikh, N., Chu, E., Peleato, B., \& Eckstein, J. (2011). Distributed optimization and statistical learning via ADMM. \emph{Found. Trends Mach. Learn.}, 3(1), 1--122.
+\bibitem{huber} Huber, P. J. (1964). Robust estimation of a location parameter. \emph{Ann. Math. Statist.}, 35(1), 73--101.
+\bibitem{hartley} Hartley, R., \& Zisserman, A. (2004). \emph{Multiple View Geometry in Computer Vision} (2nd ed.). Cambridge University Press.
+\bibitem{sh} Swift, J., \& Hohenberg, P. C. (1977). Hydrodynamic fluctuations at the convective instability. \emph{Phys. Rev. A}, 15(1), 319--328.
+\bibitem{pearson} Pearson, J. E. (1993). Complex patterns in a simple system. \emph{Science}, 261(5118), 189--192.
+\bibitem{kraichnan} Kraichnan, R. H. (1967). Inertial ranges in two-dimensional turbulence. \emph{Phys. Fluids}, 10(7), 1417--1423.
+\bibitem{scheffer} Scheffer, M., et al. (2009). Early-warning signals for critical transitions. \emph{Nature}, 461, 53--59.
+\end{thebibliography}
+
+\appendix
+\section{全部 38 条 Lean 4 形式化定理公理审计清单}
+
+\small
+\begin{longtable}{rll}
+\toprule
+\# & 定理标识符 & 内核公理依赖 \\
+\midrule
+\endhead
+1 & \texttt{ADTC.NumberTheory.parabolic\_channel\_count} & \texttt{propext, Quot.sound} \\
+2 & \texttt{ADTC.NumberTheory.prime\_tower\_channel\_counts} & $\emptyset$（零公理） \\
+3 & \texttt{ADTC.NumberTheory.vertical\_parabola\_partition\_bijection} & \texttt{propext, Quot.sound} \\
+4 & \texttt{ADTC.NumberTheory.horizontal\_parabola\_partition\_bijection} & \texttt{propext, Quot.sound} \\
+5 & \texttt{ADTC.NumberTheory.horizontal\_parabola\_not\_graph\_of\_function} & $\emptyset$（零公理） \\
+6 & \texttt{ADTC.NumberTheory.odd\_parabola\_b\_zero\_collision} & \texttt{propext, Quot.sound} \\
+7 & \texttt{ADTC.NumberTheory.odd\_prime\_horizontal\_parabola\_has\_collision} & \texttt{propext, Quot.sound} \\
+8 & \texttt{ADTC.NumberTheory.burnside\_D4\_fixed\_sum} & \texttt{propext, Quot.sound} \\
+9 & \texttt{ADTC.NumberTheory.burnside\_D4\_orbit\_divisible} & \texttt{propext, Quot.sound} \\
+10 & \texttt{ADTC.NumberTheory.burnside\_B\_D4\_exact\_identity} & \texttt{propext, Quot.sound} \\
+11 & \texttt{ADTC.NumberTheory.burnside\_B\_mirror\_exact\_identity} & \texttt{propext, Quot.sound} \\
+12 & \texttt{ADTC.NumberTheory.beta\_mean\_identity} & \texttt{propext} \\
+13 & \texttt{ADTC.NumberTheory.beta\_var\_identity} & \texttt{propext, Quot.sound} \\
+14 & \texttt{ADTC.Complexity.torus\_conj\_involutive} & \texttt{propext, Quot.sound} \\
+15 & \texttt{ADTC.Complexity.torus\_conj\_fixed\_iff\_zero} & \texttt{propext, Quot.sound} \\
+16 & \texttt{ADTC.Complexity.odd\_torus\_nonzero\_even} & \texttt{propext, Quot.sound} \\
+17 & \texttt{ADTC.Complexity.pure\_spectrum\_functional\_phase\_blind} & $\emptyset$（零公理） \\
+18 & \texttt{ADTC.Complexity.gaussian\_grad\_fourth\_moment\_ratio} & \texttt{propext, Quot.sound} \\
+19 & \texttt{ADTC.Complexity.adpc\_v3\_nonneg} & \texttt{propext} \\
+20 & \texttt{ADTC.Complexity.adpc\_v3\_zero\_of\_constant} & \texttt{propext} \\
+21 & \texttt{ADTC.Complexity.adpc\_v3\_zero\_of\_zero\_phase} & \texttt{propext} \\
+22 & \texttt{ADTC.Complexity.adpc\_v3\_zero\_of\_zero\_topo} & \texttt{propext} \\
+23 & \texttt{ADTC.InverseGeometry.radon\_ghost\_dim\_formula} & \texttt{propext, Quot.sound} \\
+24 & \texttt{ADTC.InverseGeometry.radon\_full\_view\_zero\_ghost} & \texttt{propext, Quot.sound} \\
+25 & \texttt{ADTC.InverseGeometry.radon\_underdetermined\_ghost\_pos} & \texttt{propext, Quot.sound} \\
+26 & \texttt{ADTC.InverseGeometry.mobius\_diff\_identity} & \texttt{propext, Quot.sound} \\
+27 & \texttt{ADTC.InverseGeometry.cross\_ratio\_mobius\_invariant} & \texttt{propext, Quot.sound} \\
+28 & \texttt{ADTC.InverseGeometry.fixed\_baseline\_5dof\_no\_collapse} & \texttt{propext, Quot.sound} \\
+29 & \texttt{ADTC.InverseGeometry.radon\_gram\_psd\_quadratic} & \texttt{propext, Quot.sound} \\
+30 & \texttt{ADTC.InverseGeometry.radon\_gram\_dc\_eigenvalue} & \texttt{propext, Quot.sound} \\
+31 & \texttt{ADTC.InverseGeometry.radon\_gram\_p5\_symmetric} & $\emptyset$（零公理） \\
+32 & \texttt{ADTC.InverseGeometry.radon\_gram\_p5\_diagonal\_eq\_k} & $\emptyset$（零公理） \\
+33 & \texttt{ADTC.DynamicsPDE.diffusion\_energy\_monotone} & \texttt{propext, Quot.sound} \\
+34 & \texttt{ADTC.DynamicsPDE.sh\_subcritical\_slowing\_down} & \texttt{propext, Quot.sound} \\
+35 & \texttt{ADTC.DynamicsPDE.sh\_supercritical\_balance\_and\_rms} & \texttt{propext, Quot.sound} \\
+36 & \texttt{ADTC.DynamicsPDE.ns2d\_energy\_enstrophy\_dissipation} & \texttt{propext, Quot.sound} \\
+37 & \texttt{ADTC.DynamicsPDE.sumInt\_shiftR} & \texttt{propext, Quot.sound} \\
+38 & \texttt{ADTC.DynamicsPDE.discrete\_periodic\_ibp} & \texttt{propext, Quot.sound} \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\section{开源复现指南}
+
+完整源码、Lean 4 证明工程、JSON 实测数据与交互实验室已开源至 \url{https://github.com/bhfgeeichsolo3047-byte/adtc-math-tool}（MIT License）：
+\begin{itemize}
+  \item Lean 4 形式化冷编译与公理审计：\texttt{cd lean4\_verify \&\& lake clean \&\& python run\_lean4\_audit.py}
+  \item v3.0 全量基准与 v1.0/v2.0 隔离回归：\texttt{python run\_benchmarks\_v3.py}
+  \item 重新生成交互实验室：\texttt{python build\_explorer\_v3.py}（产出 \texttt{adtc\_v3\_lab.html}）
+\end{itemize}
+
+\end{document}

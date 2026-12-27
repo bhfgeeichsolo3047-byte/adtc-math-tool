@@ -1,0 +1,2456 @@
+{
+ "schema_version": "3.0",
+ "module": "run_benchmarks_v3",
+ "meta": {
+  "python_version": "3.11.9",
+  "numpy_version": "2.4.6",
+  "platform": "Windows-10-10.0.28000-SP0",
+  "seed_policy": "本脚本不产生随机数；v1/v2 回归沿用各自脚本的固定种子，隔离副本与主工作区结果应逐断言一致",
+  "isolation_policy": "v1.0 / v2.0 基准脚本全部在 tempfile.TemporaryDirectory() 隔离副本中执行，产物只写入临时目录",
+  "read_only_sources": [
+   "number_theory_v3_results.json",
+   "complexity_v3_results.json",
+   "inverse_v3_results.json",
+   "pde_ews_v3_results.json"
+  ]
+ },
+ "v3_assertions": {
+  "total": 19,
+  "passed": 19,
+  "all_passed": true,
+  "expected_ids": [
+   "D1_parabolic_fft_equivalence",
+   "D2_gumbel_calibration_accuracy",
+   "D3_ulam_gumbel_significance",
+   "D4_weil_parabola_stealth_breakthrough",
+   "D5_pseudorandom_null_band",
+   "E1_surrogate_spectrum_invariance",
+   "E2_trivial_and_sine_eliminated",
+   "E3_noise_and_prng_suppressed",
+   "E4_surrogate_adversarial_separation",
+   "E5_complexity_ordering_preserved",
+   "F1_radon_gram_fft_identity",
+   "F2_noisy_tomography_phase_gain",
+   "F3_multi_view_robust_triangulation",
+   "F4_noisy_extrinsic_self_calibration",
+   "G1_sh_critical_slowing_down",
+   "G2_sh_ews_detection",
+   "G3_gray_scott_phase_classification",
+   "G4_ns2d_cascade_and_conservation",
+   "G5_ns2d_intermittency_curvature"
+  ],
+  "modules": [
+   {
+    "milestone": "M1",
+    "module": "adtc_v3_number_theory",
+    "script": "adtc_v3_number_theory.py",
+    "json": "number_theory_v3_results.json",
+    "json_bytes": 199246,
+    "json_sha256": "e164801a53809cccc1951617afdb6e4ecfca8cb1e99d73d794d636ff49f7f19e",
+    "schema_version": "3.0",
+    "meta": {
+     "python_version": "3.11.9",
+     "numpy_version": "2.4.6",
+     "seed_policy": "白噪声 Monte Carlo 种子 = 1000*p + s（s=0..N_mc-1，p<=71 取 N_mc=30，p in [101, 131] 取 N_mc=20）；D1 直接采样校验场种子 = 1000*p + 77；其余 7 类确定性对象无随机性。",
+     "int_max_str_digits": 50000,
+     "runtime_env": "Python 3.11 + NumPy（无 SciPy / PIL / matplotlib）"
+    },
+    "all_passed_declared": true,
+    "runtime_sec": 17.603865299999597,
+    "assertions_total": 5,
+    "assertions_passed": 5,
+    "assertions": [
+     {
+      "id": "D1_parabolic_fft_equivalence",
+      "module": "adtc_v3_number_theory",
+      "milestone": "M1",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "p∈{11,23}：FFT 抛物线谱与直接像素采样最大绝对偏差 < 1e-12，且全切片 Parseval 残差 < 1e-12",
+      "detail": "p=[11, 23] 上 FFT 抛物线谱与直接像素采样最大绝对偏差=1.388e-16（要求 < 1e-12）；全切片 Parseval 残差最大值=4.441e-16（要求 < 1e-12）",
+      "checks": [
+       {
+        "name": "direct_check_primes",
+        "value": [
+         11,
+         23
+        ],
+        "bound": "== [11, 23]",
+        "ok": true
+       },
+       {
+        "name": "max_abs_dev_fft_vs_direct",
+        "value": 1.3877787807814457e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       },
+       {
+        "name": "max_parseval_residual",
+        "value": 4.440892098500626e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       },
+       {
+        "name": "parseval_residual_max@p=11",
+        "value": 3.3306690738754696e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       },
+       {
+        "name": "parseval_residual_max@p=23",
+        "value": 4.440892098500626e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "D2_gumbel_calibration_accuracy",
+      "module": "adtc_v3_number_theory",
+      "milestone": "M1",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "p>=23：白噪声系综经验 W_max 均值与理论 mu_M+gamma_EM*beta_M 绝对差 < 0.35，标准差绝对差 < 0.15",
+      "detail": "白噪声系综经验 W_max 与理论 μ_M+γ_EM·β_M 的绝对差（要求均值 < 0.35、标准差 < 0.15）：p=23: |Δ均值|=0.1428 |Δ标准差|=0.0040 -> OK；p=37: |Δ均值|=0.0449 |Δ标准差|=0.0095 -> OK；p=53: |Δ均值|=0.1179 |Δ标准差|=0.0907 -> OK；p=71: |Δ均值|=0.0116 |Δ标准差|=0.1250 -> OK；p=101: |Δ均值|=0.1163 |Δ标准差|=0.0105 -> OK；p=131: |Δ均值|=0.0766 |Δ标准差|=0.0323 -> OK",
+      "checks": [
+       {
+        "name": "|Δ均值|@p=23",
+        "value": 0.1427643460758734,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=23",
+        "value": 0.004034199210245171,
+        "bound": "< 0.15",
+        "ok": true
+       },
+       {
+        "name": "|Δ均值|@p=37",
+        "value": 0.04489723409472468,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=37",
+        "value": 0.009498174110716628,
+        "bound": "< 0.15",
+        "ok": true
+       },
+       {
+        "name": "|Δ均值|@p=53",
+        "value": 0.117903669656787,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=53",
+        "value": 0.09070965622448199,
+        "bound": "< 0.15",
+        "ok": true
+       },
+       {
+        "name": "|Δ均值|@p=71",
+        "value": 0.011606105866178051,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=71",
+        "value": 0.12495962636254454,
+        "bound": "< 0.15",
+        "ok": true
+       },
+       {
+        "name": "|Δ均值|@p=101",
+        "value": 0.11628523418369774,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=101",
+        "value": 0.010492183767955354,
+        "bound": "< 0.15",
+        "ok": true
+       },
+       {
+        "name": "|Δ均值|@p=131",
+        "value": 0.07656632642124261,
+        "bound": "< 0.35",
+        "ok": true
+       },
+       {
+        "name": "|Δ标准差|@p=131",
+        "value": 0.03228174080529267,
+        "bound": "< 0.15",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "D3_ulam_gumbel_significance",
+      "module": "adtc_v3_number_theory",
+      "milestone": "M1",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "ulam_prime_spiral 在 p=131 处 W_max > 15.0 且 -log10 p_Gumbel > 10；最大线谱峰均比自 p=11 至 p=131 严格递增",
+      "detail": "ulam_prime_spiral 在 p=131：W_max=30.7486 > 15.0、-log10 p_Gumbel=53.0107 > 10；最大线谱峰均比 p=11→131 = 2.1363 → 3.5123 → 5.0956 → 6.4691 → 7.5902 → 9.4947 → 11.6907，严格递增=是",
+      "checks": [
+       {
+        "name": "W_max@p=131",
+        "value": 30.748601620164113,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=131",
+        "value": 53.01074432994064,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "linear_peak_to_mean 序列",
+        "value": [
+         2.136263736263736,
+         3.5123326286116994,
+         5.095636291443319,
+         6.469107579462105,
+         7.590239731256682,
+         9.494705353767193,
+         11.690727718462837
+        ],
+        "bound": "严格递增（p=11→131）",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "D4_weil_parabola_stealth_breakthrough",
+      "module": "adtc_v3_number_theory",
+      "milestone": "M1",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "p>=23：legendre_parabola_field 全部线性方向最大峰均比精确等于 (p+1)/p < 1.5（误差 < 1e-12），但抛物线谱 (p+1)*rho_max > 0.5p 且 W_max > 15.0、-log10 p_Gumbel > 10",
+      "detail": "legendre_parabola_field（Jacobsthal 二次和均匀平摊 vs 抛物线去切变）：p=23: 线谱峰均比=1.043478260870（精确 (p+1)/p=1.043478260870，误差 2.22e-16）；抛物线 (p+1)ρ_max=24.0000 > 11.5；W_max=18.8510；-log10 p=25.4475 -> OK；p=37: 线谱峰均比=1.027027027027（精确 (p+1)/p=1.027027027027，误差 2.22e-16）；抛物线 (p+1)ρ_max=38.0000 > 18.5；W_max=30.1416；-log10 p=46.1739 -> OK；p=53: 线谱峰均比=1.018867924528（精确 (p+1)/p=1.018867924528，误差 4.44e-16）；抛物线 (p+1)ρ_max=54.0000 > 26.5；W_max=42.5876；-log10 p=70.3416 -> OK；p=71: 线谱峰均比=1.014084507042（精确 (p+1)/p=1.014084507042，误差 0.00e+00）；抛物线 (p+1)ρ_max=72.0000 > 35.5；W_max=56.1438；-log10 p=97.6874 -> OK；p=101: 线谱峰均比=1.009900990099（精确 (p+1)/p=1.009900990099，误差 2.22e-16）；抛物线 (p+1)ρ_max=102.0000 > 50.5；W_max=77.9490；-log10 p=143.2088 -> OK；p=131: 线谱峰均比=1.007633587786（精确 (p+1)/p=1.007633587786，误差 2.22e-16）；抛物线 (p+1)ρ_max=132.0000 > 65.5；W_max=99.0050；-log10 p=188.4634 -> OK",
+      "checks": [
+       {
+        "name": "线性峰均比@p=23",
+        "value": 1.0434782608695654,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=23",
+        "value": 1.0434782608695654,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=23",
+        "value": 24.0,
+        "bound": "> 0.5p = 11.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=23",
+        "value": 18.85103348302556,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=23",
+        "value": 25.447532712993326,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比@p=37",
+        "value": 1.0270270270270272,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=37",
+        "value": 1.0270270270270272,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=37",
+        "value": 38.0,
+        "bound": "> 0.5p = 18.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=37",
+        "value": 30.141606308713058,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=37",
+        "value": 46.173896205969676,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比@p=53",
+        "value": 1.0188679245283023,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=53",
+        "value": 1.0188679245283023,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=53",
+        "value": 54.0,
+        "bound": "> 0.5p = 26.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=53",
+        "value": 42.5875716752701,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=53",
+        "value": 70.3416316545569,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比@p=71",
+        "value": 1.0140845070422535,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=71",
+        "value": 1.0140845070422535,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=71",
+        "value": 72.0,
+        "bound": "> 0.5p = 35.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=71",
+        "value": 56.143755383942626,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=71",
+        "value": 97.68739181328027,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比@p=101",
+        "value": 1.0099009900990101,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=101",
+        "value": 1.0099009900990101,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=101",
+        "value": 102.0,
+        "bound": "> 0.5p = 50.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=101",
+        "value": 77.94899684906433,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=101",
+        "value": 143.20877285670727,
+        "bound": "> 10.0",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比@p=131",
+        "value": 1.0076335877862597,
+        "bound": "== (p+1)/p，误差 < 1e-12",
+        "ok": true
+       },
+       {
+        "name": "线性峰均比 < 1.5@p=131",
+        "value": 1.0076335877862597,
+        "bound": "< 1.5",
+        "ok": true
+       },
+       {
+        "name": "抛物线 (p+1)rho_max@p=131",
+        "value": 131.99999999999997,
+        "bound": "> 0.5p = 65.5",
+        "ok": true
+       },
+       {
+        "name": "W_max@p=131",
+        "value": 99.00499529246453,
+        "bound": "> 15.0",
+        "ok": true
+       },
+       {
+        "name": "-log10 p_Gumbel@p=131",
+        "value": 188.4634343267246,
+        "bound": "> 10.0",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "D5_pseudorandom_null_band",
+      "module": "adtc_v3_number_theory",
+      "milestone": "M1",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "全 7 尺度上 pi_digits / sha256_prng / mobius_mu 的 p_Gumbel > 0.01；p=131 处 ΔW_max = W_max(Ulam) - max{W_max(π), W_max(SHA256)} > 10.0",
+      "detail": "全 7 尺度 pi_digits / sha256_prng / mobius_mu 的 p_Gumbel 最小值=0.029252（mobius_mu@p=37，要求 > 0.01）；p=131 分离度 ΔW_max = W_max(Ulam) - max{W_max(π), W_max(SHA256)} = 30.7486 - 4.1218 = 26.6268（要求 > 10.0）",
+      "checks": [
+       {
+        "name": "min p_Gumbel（7 尺度 × 3 对象）",
+        "value": 0.02925174123452677,
+        "bound": "> 0.01",
+        "ok": true
+       },
+       {
+        "name": "min p_Gumbel 出现位置",
+        "value": "mobius_mu@p=37",
+        "bound": "记录项",
+        "ok": true
+       },
+       {
+        "name": "ΔW_max@p=131",
+        "value": 26.626848043200294,
+        "bound": "> 10.0",
+        "ok": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "milestone": "M2",
+    "module": "adtc_v3_complexity",
+    "script": "adtc_v3_complexity.py",
+    "json": "complexity_v3_results.json",
+    "json_bytes": 161424,
+    "json_sha256": "a6a82ee48dedaa79da58f3d9f4a4fa919ba195acf2df066ac0a03a91acf68b0f",
+    "schema_version": "3.0",
+    "meta": {
+     "python_version": "3.11.9",
+     "numpy_version": "2.4.6",
+     "seed_policy": "相位代理独立种子 seed=100..109（np.random.default_rng）",
+     "elapsed_seconds": 6.034276700000191,
+     "int_max_str_digits": 50000,
+     "dependencies": "Python 3.11 标准库 + NumPy（无 SciPy / PIL / matplotlib）"
+    },
+    "all_passed_declared": true,
+    "runtime_sec": 6.034276700000191,
+    "assertions_total": 5,
+    "assertions_passed": 5,
+    "assertions": [
+     {
+      "id": "E1_surrogate_spectrum_invariance",
+      "module": "adtc_v3_complexity",
+      "milestone": "M2",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "全部非零方差代理场（显式排除零方差 constant_field）的 2D 功率谱相对 L2 误差 < 1e-12，且 |H_2D(H) - H_2D(H_surr)| < 1e-12",
+      "detail": "显式排除零方差 constant_field 后，对 11 类非平凡对象的 110 个代理场：2D 功率谱相对 L2 误差最大值=9.100e-16（要求 < 1e-12）；|H_2D(H) - H_2D(H_surr)| 最大值=3.331e-16（要求 < 1e-12）",
+      "checks": [
+       {
+        "name": "参与对象数（已排除 constant_field）",
+        "value": 11,
+        "bound": "== 11",
+        "ok": true
+       },
+       {
+        "name": "max 功率谱相对 L2 误差",
+        "value": 9.10036111253e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       },
+       {
+        "name": "max |ΔH_2D|",
+        "value": 3.33066907388e-16,
+        "bound": "< 1e-12",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "E2_trivial_and_sine_eliminated",
+      "module": "adtc_v3_complexity",
+      "milestone": "M2",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "constant_field / single_sine_wave / dual_sine_grid 的 C_AD^(3) < 1e-5",
+      "detail": "constant_field C_AD^(3)=0.000e+00（要求 < 1e-5）；single_sine_wave C_AD^(3)=0.000e+00（要求 < 1e-5）；dual_sine_grid C_AD^(3)=0.000e+00（要求 < 1e-5）",
+      "checks": [
+       {
+        "name": "C_AD^(3)[constant_field]",
+        "value": 0.0,
+        "bound": "< 1e-5",
+        "ok": true
+       },
+       {
+        "name": "C_AD^(3)[single_sine_wave]",
+        "value": 0.0,
+        "bound": "< 1e-5",
+        "ok": true
+       },
+       {
+        "name": "C_AD^(3)[dual_sine_grid]",
+        "value": 0.0,
+        "bound": "< 1e-5",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "E3_noise_and_prng_suppressed",
+      "module": "adtc_v3_complexity",
+      "milestone": "M2",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "random_white_noise 与 sha256_prng 的 C_AD^(3) 均 < 0.25*min{C_AD^(3)(structured_scene), C_AD^(3)(rule110_ca)}",
+      "detail": "min{structured_scene=0.005303, rule110_ca=0.004725}=0.004725，阈值 0.25*min=0.001181；random_white_noise=0.000019（OK）；sha256_prng=0.000132（OK）",
+      "checks": [
+       {
+        "name": "min{structured_scene, rule110_ca}",
+        "value": 0.0047246493,
+        "bound": "记录项",
+        "ok": true
+       },
+       {
+        "name": "压制阈值 0.25*min",
+        "value": 0.001181162325,
+        "bound": "记录项",
+        "ok": true
+       },
+       {
+        "name": "C_AD^(3)[random_white_noise]",
+        "value": 1.90754e-05,
+        "bound": "< 0.001181",
+        "ok": true
+       },
+       {
+        "name": "C_AD^(3)[sha256_prng]",
+        "value": 0.0001320614,
+        "bound": "< 0.001181",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "E4_surrogate_adversarial_separation",
+      "module": "adtc_v3_complexity",
+      "milestone": "M2",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "structured_scene / shock_vortex_field / rule110_ca / ulam_prime_spiral 均满足 R_surr >= 2.0 且 Z_surr > 3.0；random_white_noise 与其代理场同量级（|Z_surr| < 3.0 或绝对差 < 1e-3）",
+      "detail": "structured_scene: C_AD^(3)=0.005303 vs 代理 0.000380±0.000231，R=13.97x（>=2.0 -> OK），Z=+21.33（>3.0 -> OK）；shock_vortex_field: C_AD^(3)=0.010992 vs 代理 0.002016±0.001758，R=5.45x（>=2.0 -> OK），Z=+5.10（>3.0 -> OK）；rule110_ca: C_AD^(3)=0.004725 vs 代理 0.000670±0.000253，R=7.05x（>=2.0 -> OK），Z=+16.02（>3.0 -> OK）；ulam_prime_spiral: C_AD^(3)=0.002551 vs 代理 0.000222±0.000120，R=11.48x（>=2.0 -> OK），Z=+19.43（>3.0 -> OK）；random_white_noise 与其代理场同量级：Z=-1.27（|Z|<3.0 -> OK），绝对差=7.270e-05（<1e-3 -> OK）",
+      "checks": [
+       {
+        "name": "R_surr[structured_scene]",
+        "value": 13.9676703656,
+        "bound": ">= 2.0",
+        "ok": true
+       },
+       {
+        "name": "Z_surr[structured_scene]",
+        "value": 21.3294808099,
+        "bound": "> 3.0",
+        "ok": true
+       },
+       {
+        "name": "R_surr[shock_vortex_field]",
+        "value": 5.4510192414,
+        "bound": ">= 2.0",
+        "ok": true
+       },
+       {
+        "name": "Z_surr[shock_vortex_field]",
+        "value": 5.1048693183,
+        "bound": "> 3.0",
+        "ok": true
+       },
+       {
+        "name": "R_surr[rule110_ca]",
+        "value": 7.0533370718,
+        "bound": ">= 2.0",
+        "ok": true
+       },
+       {
+        "name": "Z_surr[rule110_ca]",
+        "value": 16.0179828535,
+        "bound": "> 3.0",
+        "ok": true
+       },
+       {
+        "name": "R_surr[ulam_prime_spiral]",
+        "value": 11.4780575965,
+        "bound": ">= 2.0",
+        "ok": true
+       },
+       {
+        "name": "Z_surr[ulam_prime_spiral]",
+        "value": 19.4324784495,
+        "bound": "> 3.0",
+        "ok": true
+       },
+       {
+        "name": "random_white_noise |Z_surr| 或绝对差",
+        "value": {
+         "Z_surr": -1.2732574485,
+         "abs_diff": 7.27009e-05
+        },
+        "bound": "|Z| < 3.0 或 abs_diff < 1e-3",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "E5_complexity_ordering_preserved",
+      "module": "adtc_v3_complexity",
+      "milestone": "M2",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "C_AD^(3)(rule110_ca) > C_AD^(3)(rule30_ca) > C_AD^(3)(random_white_noise) > C_AD^(3)(single_sine_wave)",
+      "detail": "rule110_ca=0.004725 > rule30_ca=0.000875 > random_white_noise=0.000019 > single_sine_wave=0.000000 -> OK",
+      "checks": [
+       {
+        "name": "rule110_ca",
+        "value": 0.0047246493,
+        "bound": "> rule30_ca",
+        "ok": true
+       },
+       {
+        "name": "rule30_ca",
+        "value": 0.0008746679,
+        "bound": "> random_white_noise",
+        "ok": true
+       },
+       {
+        "name": "random_white_noise",
+        "value": 1.90754e-05,
+        "bound": "> single_sine_wave",
+        "ok": true
+       },
+       {
+        "name": "single_sine_wave",
+        "value": 0.0,
+        "bound": "记录项",
+        "ok": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "milestone": "M3",
+    "module": "adtc_v3_inverse",
+    "script": "adtc_v3_inverse.py",
+    "json": "inverse_v3_results.json",
+    "json_bytes": 210707,
+    "json_sha256": "1768ecdac74fedd8c9f8f5c08ae3472790af13d131acad12b35c09fa31e0a6e9",
+    "schema_version": "3.0",
+    "meta": {
+     "python_version": "3.11.9",
+     "numpy_version": "2.4.6",
+     "seed_policy": "观测噪声种子 = 700000 + 1000*场序号 + 10*K + 噪声序号（np.random.default_rng）；F1 随机复现场 seed=20260301；三角测量种子 = 800000 + 1000*N_cam + 10*sigma_pix*10 + 离群标志；自校准像点噪声 seed=20260401、标定点云 seed=20260301",
+     "elapsed_seconds": 8.2324,
+     "dependencies": "Python 3.11 标准库 + NumPy（无 SciPy / PIL / matplotlib）",
+     "reuse": "只读 import：adtc_core / run_benchmarks / adtc_v2_inverse_pde（_line_index, sl2_radon_forward, min_norm_backproj, pocs_adtc_reconstruct, _view_order, _dodecahedron_vertices, _psnr, _rel_l2）"
+    },
+    "all_passed_declared": true,
+    "runtime_sec": 8.2324,
+    "assertions_total": 4,
+    "assertions_passed": 4,
+    "assertions": [
+     {
+      "id": "F1_radon_gram_fft_identity",
+      "module": "adtc_v3_inverse",
+      "milestone": "M3",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "R_K^T R_K H 与 F^-1(M_K F(H)) 最大绝对误差 < 1e-12，且 M_K(0,0)=k/p 全部成立",
+      "detail": "27 个工况（4 场 × 6 视角 + 3 随机复现场）下 max|R_K^T R_K H - F^-1(M_K F(H))| = 3.553e-14（要求 < 1e-12）；M_K(0,0)=k/p 全部成立=True",
+      "checks": [
+       {
+        "name": "max_abs_error",
+        "value": 3.552713678800501e-14,
+        "bound": "< 1e-12",
+        "ok": true
+       },
+       {
+        "name": "dc_multiplier_ok",
+        "value": true,
+        "bound": "== True",
+        "ok": true
+       },
+       {
+        "name": "n_checks",
+        "value": 27,
+        "bound": ">= 1",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "F2_noisy_tomography_phase_gain",
+      "module": "adtc_v3_inverse",
+      "milestone": "M3",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "shock_vortex_field 与 structured_scene 上 sigma∈{2,5,10}、K∈{8,12,24} 共 18 工况：admm_tv_adtc 的 PSNR 严格高于 pocs_adtc 与 min_norm；sigma>=5 时 PSNR 增益 >= 3.0 dB、SSIM 增益 >= 0.08",
+      "detail": "共 18 个工况（2 场 × K∈[8, 12, 24] × σ∈[2.0, 5.0, 10.0]）全部满足 admm_tv_adtc PSNR 严格高于 pocs_adtc 与 min_norm；σ≥5 时最小 PSNR 增益=3.85 dB（要求 ≥ 3.0）、最小 SSIM 增益=0.1011（要求 ≥ 0.08）。shock_vortex_field K=8 σ=2: PSNR 24.81 dB（vs pocs +3.19 / vs min_norm +2.70），SSIM 0.9812（vs pocs +0.0182 / vs min_norm +0.0144）；shock_vortex_field K=8 σ=5: PSNR 20.76 dB（vs pocs +7.01 / vs min_norm +5.77），SSIM 0.9526（vs pocs +0.1402 / vs min_norm +0.1011）；shock_vortex_field K=8 σ=10: PSNR 16.46 dB（vs pocs +9.45 / vs min_norm +8.00），SSIM 0.8785（vs pocs +0.3886 / vs min_norm +0.3078）；shock_vortex_field K=12 σ=2: PSNR 24.41 dB（vs pocs +3.92 / vs min_norm +3.30），SSIM 0.9798（vs pocs +0.0266 / vs min_norm +0.0207）；shock_vortex_field K=12 σ=5: PSNR 18.36 dB（vs pocs +7.06 / vs min_norm +5.34），SSIM 0.9209（vs pocs +0.2102 / vs min_norm +0.1357）；shock_vortex_field K=12 σ=10: PSNR 15.21 dB（vs pocs +8.71 / vs min_norm +7.85），SSIM 0.8596（vs pocs +0.3747 / vs min_norm +0.3257）；shock_vortex_field K=24 σ=2: PSNR 23.03 dB（vs pocs +5.00 / vs min_norm +5.00），SSIM 0.9734（vs pocs +0.0503 / vs min_norm +0.0503）；shock_vortex_field K=24 σ=5: PSNR 17.24 dB（vs pocs +7.31 / vs min_norm +7.31），SSIM 0.9008（vs pocs +0.2487 / vs min_norm +0.2487）；shock_vortex_field K=24 σ=10: PSNR 12.78 dB（vs pocs +8.71 / vs min_norm +8.71），SSIM 0.7065（vs pocs +0.4094 / vs min_norm +0.4094）；structured_scene K=8 σ=2: PSNR 20.06 dB（vs pocs +1.06 / vs min_norm +0.90），SSIM 0.8629（vs pocs +0.0132 / vs min_norm +0.0109）；structured_scene K=8 σ=5: PSNR 17.87 dB（vs pocs +4.33 / vs min_norm +3.85），SSIM 0.7616（vs pocs +0.1616 / vs min_norm +0.1394）；structured_scene K=8 σ=10: PSNR 15.86 dB（vs pocs +8.45 / vs min_norm +7.38），SSIM 0.6080（vs pocs +0.3786 / vs min_norm +0.3317）；structured_scene K=12 σ=2: PSNR 20.68 dB（vs pocs +1.48 / vs min_norm +1.49），SSIM 0.8794（vs pocs +0.0200 / vs min_norm +0.0227）；structured_scene K=12 σ=5: PSNR 17.93 dB（vs pocs +6.13 / vs min_norm +5.25），SSIM 0.7646（vs pocs +0.2373 / vs min_norm +0.1879）；structured_scene K=12 σ=10: PSNR 14.46 dB（vs pocs +8.82 / vs min_norm +8.02），SSIM 0.6177（vs pocs +0.3798 / vs min_norm +0.3478）；structured_scene K=24 σ=2: PSNR 21.99 dB（vs pocs +4.26 / vs min_norm +4.26），SSIM 0.9127（vs pocs +0.0895 / vs min_norm +0.0895）；structured_scene K=24 σ=5: PSNR 16.37 dB（vs pocs +6.11 / vs min_norm +6.11），SSIM 0.7009（vs pocs +0.2752 / vs min_norm +0.2752）；structured_scene K=24 σ=10: PSNR 12.58 dB（vs pocs +8.99 / vs min_norm +8.99），SSIM 0.3851（vs pocs +0.2679 / vs min_norm +0.2679）",
+      "checks": [
+       {
+        "name": "工况数",
+        "value": 18,
+        "bound": "== 18",
+        "ok": true
+       },
+       {
+        "name": "工况集合覆盖",
+        "value": [
+         [
+          "shock_vortex_field",
+          8,
+          2.0
+         ],
+         [
+          "shock_vortex_field",
+          8,
+          5.0
+         ],
+         [
+          "shock_vortex_field",
+          8,
+          10.0
+         ],
+         [
+          "shock_vortex_field",
+          12,
+          2.0
+         ],
+         [
+          "shock_vortex_field",
+          12,
+          5.0
+         ],
+         [
+          "shock_vortex_field",
+          12,
+          10.0
+         ],
+         [
+          "shock_vortex_field",
+          24,
+          2.0
+         ],
+         [
+          "shock_vortex_field",
+          24,
+          5.0
+         ],
+         [
+          "shock_vortex_field",
+          24,
+          10.0
+         ],
+         [
+          "structured_scene",
+          8,
+          2.0
+         ],
+         [
+          "structured_scene",
+          8,
+          5.0
+         ],
+         [
+          "structured_scene",
+          8,
+          10.0
+         ],
+         [
+          "structured_scene",
+          12,
+          2.0
+         ],
+         [
+          "structured_scene",
+          12,
+          5.0
+         ],
+         [
+          "structured_scene",
+          12,
+          10.0
+         ],
+         [
+          "structured_scene",
+          24,
+          2.0
+         ],
+         [
+          "structured_scene",
+          24,
+          5.0
+         ],
+         [
+          "structured_scene",
+          24,
+          10.0
+         ]
+        ],
+        "bound": "== 2 场 × 3 K × 3 sigma",
+        "ok": true
+       },
+       {
+        "name": "全 18 工况最小 PSNR 增益（dB）",
+        "value": 0.8963,
+        "bound": "> 0（严格高于）",
+        "ok": true
+       },
+       {
+        "name": "sigma>=5 工况数",
+        "value": 12,
+        "bound": "== 12",
+        "ok": true
+       },
+       {
+        "name": "sigma>=5 最小 PSNR 增益（dB）",
+        "value": 3.8516,
+        "bound": ">= 3.0",
+        "ok": true
+       },
+       {
+        "name": "sigma>=5 最小 SSIM 增益",
+        "value": 0.101071,
+        "bound": ">= 0.08",
+        "ok": true
+       },
+       {
+        "name": "全部工况 passed 标记",
+        "value": true,
+        "bound": "== True",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "F3_multi_view_robust_triangulation",
+      "module": "adtc_v3_inverse",
+      "milestone": "M3",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "N_cam=6、sigma_pix=0.3 且每点 1 个外点视角下，Huber-IRLS 三角重建平均欧氏误差较普通 L2 降低 >= 70%",
+      "detail": "N_cam=6、σ_pix=0.3、每点 1 个离群视角（偏移 15.0 像素）下：普通 L2 交会平均欧氏误差=2.3145，Huber-IRLS=0.3367，降幅=85.45%（要求 ≥ 70.0%）",
+      "checks": [
+       {
+        "name": "目标工况存在",
+        "value": true,
+        "bound": "== True",
+        "ok": true
+       },
+       {
+        "name": "mean_err_l2",
+        "value": 2.31451,
+        "bound": "记录项",
+        "ok": true
+       },
+       {
+        "name": "mean_err_huber",
+        "value": 0.336732,
+        "bound": "记录项",
+        "ok": true
+       },
+       {
+        "name": "reduction_pct",
+        "value": 85.4513,
+        "bound": ">= 70.0",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "F4_noisy_extrinsic_self_calibration",
+      "module": "adtc_v3_inverse",
+      "milestone": "M3",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "保持基线长度 B0=23.0 的 5-DoF 外参扰动 + sigma_pix=0.15 + 10% 外点下，Huber-IRLS 5-DoF 自校准使内点 3D 重建 RMSE 与全点中位对极残差均降低 >= 60%",
+      "detail": "5-DoF 扰动（基线方向 4.0° 偏转 + 旋转 [0.05, -0.06, 0.05] rad）+ 像点噪声 σ_pix=0.15 + 12/120 外点下：内点 3D 重建 RMSE 7.6954 -> 0.7930（降幅 89.70%，要求 ≥ 60.0%）；全点中位对极残差 1.5380 -> 0.0711（降幅 95.38%，要求 ≥ 60.0%）；基线长度恒为 |O2*-O1|=23.000000000000（B_0=23.0，无塌缩）",
+      "checks": [
+       {
+        "name": "B0",
+        "value": 23.0,
+        "bound": "== 23.0",
+        "ok": true
+       },
+       {
+        "name": "校准后基线长度",
+        "value": 23.0,
+        "bound": "|Δ| < 1e-9（无塌缩）",
+        "ok": true
+       },
+       {
+        "name": "after.baseline_length",
+        "value": 23.0,
+        "bound": "|Δ| < 1e-9",
+        "ok": true
+       },
+       {
+        "name": "内点 3D 重建 RMSE 降幅（%）",
+        "value": 89.6952,
+        "bound": ">= 60.0",
+        "ok": true
+       },
+       {
+        "name": "全点中位对极残差降幅（%）",
+        "value": 95.378,
+        "bound": ">= 60.0",
+        "ok": true
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "milestone": "M4",
+    "module": "adtc_v3_pde_ews",
+    "script": "adtc_v3_pde_ews.py",
+    "json": "pde_ews_v3_results.json",
+    "json_bytes": 233424,
+    "json_sha256": "c3aae2898c87a019dac09306eebec5cb146c23c6ff99f79372ff2e251b09abaa",
+    "schema_version": "3.0",
+    "meta": {
+     "python_version": "3.11.9",
+     "numpy_version": "2.4.6",
+     "seed_policy": "SH 慢坡热噪声 seed=2026；Gray–Scott 统一初值微扰 seed=2026；2D NS 初态涡量 seed=202604（全部 np.random.default_rng）",
+     "elapsed_seconds": 9.505180700001802,
+     "module_timings_sec": {
+      "sh_static_scan": 3.662,
+      "sh_slow_ramp": 3.051,
+      "gray_scott": 0.597,
+      "ns2d": 2.194
+     },
+     "dependencies": "Python 3.11 标准库 + NumPy（无 SciPy / PIL / matplotlib）",
+     "baseline_reuse": "只读 import adtc_core（compute_structure_tensor / sl2_arithmetic_spectrum / spectral_entropy）"
+    },
+    "all_passed_declared": true,
+    "runtime_sec": 9.505180700001802,
+    "assertions_total": 5,
+    "assertions_passed": 5,
+    "assertions": [
+     {
+      "id": "G1_sh_critical_slowing_down",
+      "module": "adtc_v3_pde_ews",
+      "milestone": "M4",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "亚临界弛豫标度指数 gamma_SH ∈ [0.90, 1.10]（R^2 > 0.98）；超临界振幅标度指数 beta ∈ [0.42, 0.58]（R^2 > 0.96）",
+      "detail": "gamma_SH=0.997040 in [0.90,1.10] (R^2=0.999999>0.98)；beta=0.499999 in [0.42,0.58] (R^2=1.000000>0.96)",
+      "checks": [
+       {
+        "name": "gamma_SH",
+        "value": 0.99703985,
+        "bound": "∈ [0.90, 1.10]",
+        "ok": true
+       },
+       {
+        "name": "gamma_SH R^2",
+        "value": 0.99999857,
+        "bound": "> 0.98",
+        "ok": true
+       },
+       {
+        "name": "beta",
+        "value": 0.49999934,
+        "bound": "∈ [0.42, 0.58]",
+        "ok": true
+       },
+       {
+        "name": "beta R^2",
+        "value": 1.0,
+        "bound": "> 0.96",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "G2_sh_ews_detection",
+      "module": "adtc_v3_pde_ews",
+      "milestone": "M4",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "慢坡穿越 r_c=0 前的预警窗内 Kendall tau(Var) > 0.65 且 tau(AC1) > 0.65（双侧 p < 1e-3）",
+      "detail": "预警窗 tau(Var)=0.7526>0.65 (p=2.81e-90)，tau(AC1)=0.8029>0.65 (p=1.71e-102)",
+      "checks": [
+       {
+        "name": "tau(Var)",
+        "value": 0.752598,
+        "bound": "> 0.65",
+        "ok": true
+       },
+       {
+        "name": "p_value(Var)",
+        "value": 2.81448e-90,
+        "bound": "< 1e-3",
+        "ok": true
+       },
+       {
+        "name": "tau(AC(1))",
+        "value": 0.802945,
+        "bound": "> 0.65",
+        "ok": true
+       },
+       {
+        "name": "p_value(AC(1))",
+        "value": 1.71062e-102,
+        "bound": "< 1e-3",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "G3_gray_scott_phase_classification",
+      "module": "adtc_v3_pde_ews",
+      "milestone": "M4",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "12 组 Gray–Scott 参数全部数值有限（无 NaN/Inf），自动分类器识别 4 类相态且分类一致率 >= 10/12（>= 83.3%）",
+      "detail": "12 组全部数值有限=True；分类一致率 12/12 >= 10/12；4 类相态全部出现=True",
+      "checks": [
+       {
+        "name": "all_finite",
+        "value": true,
+        "bound": "== True",
+        "ok": true
+       },
+       {
+        "name": "n_total",
+        "value": 12,
+        "bound": "== 12",
+        "ok": true
+       },
+       {
+        "name": "n_correct",
+        "value": 12,
+        "bound": ">= 10",
+        "ok": true
+       },
+       {
+        "name": "accuracy",
+        "value": 1.0,
+        "bound": ">= 10/12",
+        "ok": true
+       },
+       {
+        "name": "4 类相态均被正确识别",
+        "value": true,
+        "bound": "== True",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "G4_ns2d_cascade_and_conservation",
+      "module": "adtc_v3_pde_ews",
+      "milestone": "M4",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "2D NS 能量耗散平衡平均相对残差 < 0.03；末段惯性区能谱斜率 alpha_NS ∈ [-3.9, -2.3]",
+      "detail": "能量耗散平衡平均相对残差 1.070e-03 < 0.03；alpha_NS = -2.5392 in [-3.9,-2.3]",
+      "checks": [
+       {
+        "name": "mean_rel_residual",
+        "value": 0.00106987,
+        "bound": "< 0.03",
+        "ok": true
+       },
+       {
+        "name": "alpha_NS",
+        "value": -2.539185,
+        "bound": "∈ [-3.9, -2.3]",
+        "ok": true
+       }
+      ]
+     },
+     {
+      "id": "G5_ns2d_intermittency_curvature",
+      "module": "adtc_v3_pde_ews",
+      "milestone": "M4",
+      "declared_passed": true,
+      "recheck_passed": true,
+      "passed": true,
+      "criteria": "max_t Kurt(|grad omega|) > 5.0 且相对初态提升 >= 1.8x",
+      "detail": "max_t Kurt(|grad omega|) = 5.4178 > 5.0，相对初态提升 1.8812x >= 1.8x",
+      "checks": [
+       {
+        "name": "max_t Kurt(|grad omega|)",
+        "value": 5.417753,
+        "bound": "> 5.0",
+        "ok": true
+       },
+       {
+        "name": "相对初态提升倍数",
+        "value": 1.881224,
+        "bound": ">= 1.8",
+        "ok": true
+       }
+      ]
+     }
+    ]
+   }
+  ],
+  "assertions": [
+   {
+    "id": "D1_parabolic_fft_equivalence",
+    "module": "adtc_v3_number_theory",
+    "milestone": "M1",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "p∈{11,23}：FFT 抛物线谱与直接像素采样最大绝对偏差 < 1e-12，且全切片 Parseval 残差 < 1e-12",
+    "detail": "p=[11, 23] 上 FFT 抛物线谱与直接像素采样最大绝对偏差=1.388e-16（要求 < 1e-12）；全切片 Parseval 残差最大值=4.441e-16（要求 < 1e-12）",
+    "checks": [
+     {
+      "name": "direct_check_primes",
+      "value": [
+       11,
+       23
+      ],
+      "bound": "== [11, 23]",
+      "ok": true
+     },
+     {
+      "name": "max_abs_dev_fft_vs_direct",
+      "value": 1.3877787807814457e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     },
+     {
+      "name": "max_parseval_residual",
+      "value": 4.440892098500626e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     },
+     {
+      "name": "parseval_residual_max@p=11",
+      "value": 3.3306690738754696e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     },
+     {
+      "name": "parseval_residual_max@p=23",
+      "value": 4.440892098500626e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "D2_gumbel_calibration_accuracy",
+    "module": "adtc_v3_number_theory",
+    "milestone": "M1",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "p>=23：白噪声系综经验 W_max 均值与理论 mu_M+gamma_EM*beta_M 绝对差 < 0.35，标准差绝对差 < 0.15",
+    "detail": "白噪声系综经验 W_max 与理论 μ_M+γ_EM·β_M 的绝对差（要求均值 < 0.35、标准差 < 0.15）：p=23: |Δ均值|=0.1428 |Δ标准差|=0.0040 -> OK；p=37: |Δ均值|=0.0449 |Δ标准差|=0.0095 -> OK；p=53: |Δ均值|=0.1179 |Δ标准差|=0.0907 -> OK；p=71: |Δ均值|=0.0116 |Δ标准差|=0.1250 -> OK；p=101: |Δ均值|=0.1163 |Δ标准差|=0.0105 -> OK；p=131: |Δ均值|=0.0766 |Δ标准差|=0.0323 -> OK",
+    "checks": [
+     {
+      "name": "|Δ均值|@p=23",
+      "value": 0.1427643460758734,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=23",
+      "value": 0.004034199210245171,
+      "bound": "< 0.15",
+      "ok": true
+     },
+     {
+      "name": "|Δ均值|@p=37",
+      "value": 0.04489723409472468,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=37",
+      "value": 0.009498174110716628,
+      "bound": "< 0.15",
+      "ok": true
+     },
+     {
+      "name": "|Δ均值|@p=53",
+      "value": 0.117903669656787,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=53",
+      "value": 0.09070965622448199,
+      "bound": "< 0.15",
+      "ok": true
+     },
+     {
+      "name": "|Δ均值|@p=71",
+      "value": 0.011606105866178051,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=71",
+      "value": 0.12495962636254454,
+      "bound": "< 0.15",
+      "ok": true
+     },
+     {
+      "name": "|Δ均值|@p=101",
+      "value": 0.11628523418369774,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=101",
+      "value": 0.010492183767955354,
+      "bound": "< 0.15",
+      "ok": true
+     },
+     {
+      "name": "|Δ均值|@p=131",
+      "value": 0.07656632642124261,
+      "bound": "< 0.35",
+      "ok": true
+     },
+     {
+      "name": "|Δ标准差|@p=131",
+      "value": 0.03228174080529267,
+      "bound": "< 0.15",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "D3_ulam_gumbel_significance",
+    "module": "adtc_v3_number_theory",
+    "milestone": "M1",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "ulam_prime_spiral 在 p=131 处 W_max > 15.0 且 -log10 p_Gumbel > 10；最大线谱峰均比自 p=11 至 p=131 严格递增",
+    "detail": "ulam_prime_spiral 在 p=131：W_max=30.7486 > 15.0、-log10 p_Gumbel=53.0107 > 10；最大线谱峰均比 p=11→131 = 2.1363 → 3.5123 → 5.0956 → 6.4691 → 7.5902 → 9.4947 → 11.6907，严格递增=是",
+    "checks": [
+     {
+      "name": "W_max@p=131",
+      "value": 30.748601620164113,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=131",
+      "value": 53.01074432994064,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "linear_peak_to_mean 序列",
+      "value": [
+       2.136263736263736,
+       3.5123326286116994,
+       5.095636291443319,
+       6.469107579462105,
+       7.590239731256682,
+       9.494705353767193,
+       11.690727718462837
+      ],
+      "bound": "严格递增（p=11→131）",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "D4_weil_parabola_stealth_breakthrough",
+    "module": "adtc_v3_number_theory",
+    "milestone": "M1",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "p>=23：legendre_parabola_field 全部线性方向最大峰均比精确等于 (p+1)/p < 1.5（误差 < 1e-12），但抛物线谱 (p+1)*rho_max > 0.5p 且 W_max > 15.0、-log10 p_Gumbel > 10",
+    "detail": "legendre_parabola_field（Jacobsthal 二次和均匀平摊 vs 抛物线去切变）：p=23: 线谱峰均比=1.043478260870（精确 (p+1)/p=1.043478260870，误差 2.22e-16）；抛物线 (p+1)ρ_max=24.0000 > 11.5；W_max=18.8510；-log10 p=25.4475 -> OK；p=37: 线谱峰均比=1.027027027027（精确 (p+1)/p=1.027027027027，误差 2.22e-16）；抛物线 (p+1)ρ_max=38.0000 > 18.5；W_max=30.1416；-log10 p=46.1739 -> OK；p=53: 线谱峰均比=1.018867924528（精确 (p+1)/p=1.018867924528，误差 4.44e-16）；抛物线 (p+1)ρ_max=54.0000 > 26.5；W_max=42.5876；-log10 p=70.3416 -> OK；p=71: 线谱峰均比=1.014084507042（精确 (p+1)/p=1.014084507042，误差 0.00e+00）；抛物线 (p+1)ρ_max=72.0000 > 35.5；W_max=56.1438；-log10 p=97.6874 -> OK；p=101: 线谱峰均比=1.009900990099（精确 (p+1)/p=1.009900990099，误差 2.22e-16）；抛物线 (p+1)ρ_max=102.0000 > 50.5；W_max=77.9490；-log10 p=143.2088 -> OK；p=131: 线谱峰均比=1.007633587786（精确 (p+1)/p=1.007633587786，误差 2.22e-16）；抛物线 (p+1)ρ_max=132.0000 > 65.5；W_max=99.0050；-log10 p=188.4634 -> OK",
+    "checks": [
+     {
+      "name": "线性峰均比@p=23",
+      "value": 1.0434782608695654,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=23",
+      "value": 1.0434782608695654,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=23",
+      "value": 24.0,
+      "bound": "> 0.5p = 11.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=23",
+      "value": 18.85103348302556,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=23",
+      "value": 25.447532712993326,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比@p=37",
+      "value": 1.0270270270270272,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=37",
+      "value": 1.0270270270270272,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=37",
+      "value": 38.0,
+      "bound": "> 0.5p = 18.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=37",
+      "value": 30.141606308713058,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=37",
+      "value": 46.173896205969676,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比@p=53",
+      "value": 1.0188679245283023,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=53",
+      "value": 1.0188679245283023,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=53",
+      "value": 54.0,
+      "bound": "> 0.5p = 26.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=53",
+      "value": 42.5875716752701,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=53",
+      "value": 70.3416316545569,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比@p=71",
+      "value": 1.0140845070422535,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=71",
+      "value": 1.0140845070422535,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=71",
+      "value": 72.0,
+      "bound": "> 0.5p = 35.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=71",
+      "value": 56.143755383942626,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=71",
+      "value": 97.68739181328027,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比@p=101",
+      "value": 1.0099009900990101,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=101",
+      "value": 1.0099009900990101,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=101",
+      "value": 102.0,
+      "bound": "> 0.5p = 50.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=101",
+      "value": 77.94899684906433,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=101",
+      "value": 143.20877285670727,
+      "bound": "> 10.0",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比@p=131",
+      "value": 1.0076335877862597,
+      "bound": "== (p+1)/p，误差 < 1e-12",
+      "ok": true
+     },
+     {
+      "name": "线性峰均比 < 1.5@p=131",
+      "value": 1.0076335877862597,
+      "bound": "< 1.5",
+      "ok": true
+     },
+     {
+      "name": "抛物线 (p+1)rho_max@p=131",
+      "value": 131.99999999999997,
+      "bound": "> 0.5p = 65.5",
+      "ok": true
+     },
+     {
+      "name": "W_max@p=131",
+      "value": 99.00499529246453,
+      "bound": "> 15.0",
+      "ok": true
+     },
+     {
+      "name": "-log10 p_Gumbel@p=131",
+      "value": 188.4634343267246,
+      "bound": "> 10.0",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "D5_pseudorandom_null_band",
+    "module": "adtc_v3_number_theory",
+    "milestone": "M1",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "全 7 尺度上 pi_digits / sha256_prng / mobius_mu 的 p_Gumbel > 0.01；p=131 处 ΔW_max = W_max(Ulam) - max{W_max(π), W_max(SHA256)} > 10.0",
+    "detail": "全 7 尺度 pi_digits / sha256_prng / mobius_mu 的 p_Gumbel 最小值=0.029252（mobius_mu@p=37，要求 > 0.01）；p=131 分离度 ΔW_max = W_max(Ulam) - max{W_max(π), W_max(SHA256)} = 30.7486 - 4.1218 = 26.6268（要求 > 10.0）",
+    "checks": [
+     {
+      "name": "min p_Gumbel（7 尺度 × 3 对象）",
+      "value": 0.02925174123452677,
+      "bound": "> 0.01",
+      "ok": true
+     },
+     {
+      "name": "min p_Gumbel 出现位置",
+      "value": "mobius_mu@p=37",
+      "bound": "记录项",
+      "ok": true
+     },
+     {
+      "name": "ΔW_max@p=131",
+      "value": 26.626848043200294,
+      "bound": "> 10.0",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "E1_surrogate_spectrum_invariance",
+    "module": "adtc_v3_complexity",
+    "milestone": "M2",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "全部非零方差代理场（显式排除零方差 constant_field）的 2D 功率谱相对 L2 误差 < 1e-12，且 |H_2D(H) - H_2D(H_surr)| < 1e-12",
+    "detail": "显式排除零方差 constant_field 后，对 11 类非平凡对象的 110 个代理场：2D 功率谱相对 L2 误差最大值=9.100e-16（要求 < 1e-12）；|H_2D(H) - H_2D(H_surr)| 最大值=3.331e-16（要求 < 1e-12）",
+    "checks": [
+     {
+      "name": "参与对象数（已排除 constant_field）",
+      "value": 11,
+      "bound": "== 11",
+      "ok": true
+     },
+     {
+      "name": "max 功率谱相对 L2 误差",
+      "value": 9.10036111253e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     },
+     {
+      "name": "max |ΔH_2D|",
+      "value": 3.33066907388e-16,
+      "bound": "< 1e-12",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "E2_trivial_and_sine_eliminated",
+    "module": "adtc_v3_complexity",
+    "milestone": "M2",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "constant_field / single_sine_wave / dual_sine_grid 的 C_AD^(3) < 1e-5",
+    "detail": "constant_field C_AD^(3)=0.000e+00（要求 < 1e-5）；single_sine_wave C_AD^(3)=0.000e+00（要求 < 1e-5）；dual_sine_grid C_AD^(3)=0.000e+00（要求 < 1e-5）",
+    "checks": [
+     {
+      "name": "C_AD^(3)[constant_field]",
+      "value": 0.0,
+      "bound": "< 1e-5",
+      "ok": true
+     },
+     {
+      "name": "C_AD^(3)[single_sine_wave]",
+      "value": 0.0,
+      "bound": "< 1e-5",
+      "ok": true
+     },
+     {
+      "name": "C_AD^(3)[dual_sine_grid]",
+      "value": 0.0,
+      "bound": "< 1e-5",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "E3_noise_and_prng_suppressed",
+    "module": "adtc_v3_complexity",
+    "milestone": "M2",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "random_white_noise 与 sha256_prng 的 C_AD^(3) 均 < 0.25*min{C_AD^(3)(structured_scene), C_AD^(3)(rule110_ca)}",
+    "detail": "min{structured_scene=0.005303, rule110_ca=0.004725}=0.004725，阈值 0.25*min=0.001181；random_white_noise=0.000019（OK）；sha256_prng=0.000132（OK）",
+    "checks": [
+     {
+      "name": "min{structured_scene, rule110_ca}",
+      "value": 0.0047246493,
+      "bound": "记录项",
+      "ok": true
+     },
+     {
+      "name": "压制阈值 0.25*min",
+      "value": 0.001181162325,
+      "bound": "记录项",
+      "ok": true
+     },
+     {
+      "name": "C_AD^(3)[random_white_noise]",
+      "value": 1.90754e-05,
+      "bound": "< 0.001181",
+      "ok": true
+     },
+     {
+      "name": "C_AD^(3)[sha256_prng]",
+      "value": 0.0001320614,
+      "bound": "< 0.001181",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "E4_surrogate_adversarial_separation",
+    "module": "adtc_v3_complexity",
+    "milestone": "M2",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "structured_scene / shock_vortex_field / rule110_ca / ulam_prime_spiral 均满足 R_surr >= 2.0 且 Z_surr > 3.0；random_white_noise 与其代理场同量级（|Z_surr| < 3.0 或绝对差 < 1e-3）",
+    "detail": "structured_scene: C_AD^(3)=0.005303 vs 代理 0.000380±0.000231，R=13.97x（>=2.0 -> OK），Z=+21.33（>3.0 -> OK）；shock_vortex_field: C_AD^(3)=0.010992 vs 代理 0.002016±0.001758，R=5.45x（>=2.0 -> OK），Z=+5.10（>3.0 -> OK）；rule110_ca: C_AD^(3)=0.004725 vs 代理 0.000670±0.000253，R=7.05x（>=2.0 -> OK），Z=+16.02（>3.0 -> OK）；ulam_prime_spiral: C_AD^(3)=0.002551 vs 代理 0.000222±0.000120，R=11.48x（>=2.0 -> OK），Z=+19.43（>3.0 -> OK）；random_white_noise 与其代理场同量级：Z=-1.27（|Z|<3.0 -> OK），绝对差=7.270e-05（<1e-3 -> OK）",
+    "checks": [
+     {
+      "name": "R_surr[structured_scene]",
+      "value": 13.9676703656,
+      "bound": ">= 2.0",
+      "ok": true
+     },
+     {
+      "name": "Z_surr[structured_scene]",
+      "value": 21.3294808099,
+      "bound": "> 3.0",
+      "ok": true
+     },
+     {
+      "name": "R_surr[shock_vortex_field]",
+      "value": 5.4510192414,
+      "bound": ">= 2.0",
+      "ok": true
+     },
+     {
+      "name": "Z_surr[shock_vortex_field]",
+      "value": 5.1048693183,
+      "bound": "> 3.0",
+      "ok": true
+     },
+     {
+      "name": "R_surr[rule110_ca]",
+      "value": 7.0533370718,
+      "bound": ">= 2.0",
+      "ok": true
+     },
+     {
+      "name": "Z_surr[rule110_ca]",
+      "value": 16.0179828535,
+      "bound": "> 3.0",
+      "ok": true
+     },
+     {
+      "name": "R_surr[ulam_prime_spiral]",
+      "value": 11.4780575965,
+      "bound": ">= 2.0",
+      "ok": true
+     },
+     {
+      "name": "Z_surr[ulam_prime_spiral]",
+      "value": 19.4324784495,
+      "bound": "> 3.0",
+      "ok": true
+     },
+     {
+      "name": "random_white_noise |Z_surr| 或绝对差",
+      "value": {
+       "Z_surr": -1.2732574485,
+       "abs_diff": 7.27009e-05
+      },
+      "bound": "|Z| < 3.0 或 abs_diff < 1e-3",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "E5_complexity_ordering_preserved",
+    "module": "adtc_v3_complexity",
+    "milestone": "M2",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "C_AD^(3)(rule110_ca) > C_AD^(3)(rule30_ca) > C_AD^(3)(random_white_noise) > C_AD^(3)(single_sine_wave)",
+    "detail": "rule110_ca=0.004725 > rule30_ca=0.000875 > random_white_noise=0.000019 > single_sine_wave=0.000000 -> OK",
+    "checks": [
+     {
+      "name": "rule110_ca",
+      "value": 0.0047246493,
+      "bound": "> rule30_ca",
+      "ok": true
+     },
+     {
+      "name": "rule30_ca",
+      "value": 0.0008746679,
+      "bound": "> random_white_noise",
+      "ok": true
+     },
+     {
+      "name": "random_white_noise",
+      "value": 1.90754e-05,
+      "bound": "> single_sine_wave",
+      "ok": true
+     },
+     {
+      "name": "single_sine_wave",
+      "value": 0.0,
+      "bound": "记录项",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "F1_radon_gram_fft_identity",
+    "module": "adtc_v3_inverse",
+    "milestone": "M3",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "R_K^T R_K H 与 F^-1(M_K F(H)) 最大绝对误差 < 1e-12，且 M_K(0,0)=k/p 全部成立",
+    "detail": "27 个工况（4 场 × 6 视角 + 3 随机复现场）下 max|R_K^T R_K H - F^-1(M_K F(H))| = 3.553e-14（要求 < 1e-12）；M_K(0,0)=k/p 全部成立=True",
+    "checks": [
+     {
+      "name": "max_abs_error",
+      "value": 3.552713678800501e-14,
+      "bound": "< 1e-12",
+      "ok": true
+     },
+     {
+      "name": "dc_multiplier_ok",
+      "value": true,
+      "bound": "== True",
+      "ok": true
+     },
+     {
+      "name": "n_checks",
+      "value": 27,
+      "bound": ">= 1",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "F2_noisy_tomography_phase_gain",
+    "module": "adtc_v3_inverse",
+    "milestone": "M3",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "shock_vortex_field 与 structured_scene 上 sigma∈{2,5,10}、K∈{8,12,24} 共 18 工况：admm_tv_adtc 的 PSNR 严格高于 pocs_adtc 与 min_norm；sigma>=5 时 PSNR 增益 >= 3.0 dB、SSIM 增益 >= 0.08",
+    "detail": "共 18 个工况（2 场 × K∈[8, 12, 24] × σ∈[2.0, 5.0, 10.0]）全部满足 admm_tv_adtc PSNR 严格高于 pocs_adtc 与 min_norm；σ≥5 时最小 PSNR 增益=3.85 dB（要求 ≥ 3.0）、最小 SSIM 增益=0.1011（要求 ≥ 0.08）。shock_vortex_field K=8 σ=2: PSNR 24.81 dB（vs pocs +3.19 / vs min_norm +2.70），SSIM 0.9812（vs pocs +0.0182 / vs min_norm +0.0144）；shock_vortex_field K=8 σ=5: PSNR 20.76 dB（vs pocs +7.01 / vs min_norm +5.77），SSIM 0.9526（vs pocs +0.1402 / vs min_norm +0.1011）；shock_vortex_field K=8 σ=10: PSNR 16.46 dB（vs pocs +9.45 / vs min_norm +8.00），SSIM 0.8785（vs pocs +0.3886 / vs min_norm +0.3078）；shock_vortex_field K=12 σ=2: PSNR 24.41 dB（vs pocs +3.92 / vs min_norm +3.30），SSIM 0.9798（vs pocs +0.0266 / vs min_norm +0.0207）；shock_vortex_field K=12 σ=5: PSNR 18.36 dB（vs pocs +7.06 / vs min_norm +5.34），SSIM 0.9209（vs pocs +0.2102 / vs min_norm +0.1357）；shock_vortex_field K=12 σ=10: PSNR 15.21 dB（vs pocs +8.71 / vs min_norm +7.85），SSIM 0.8596（vs pocs +0.3747 / vs min_norm +0.3257）；shock_vortex_field K=24 σ=2: PSNR 23.03 dB（vs pocs +5.00 / vs min_norm +5.00），SSIM 0.9734（vs pocs +0.0503 / vs min_norm +0.0503）；shock_vortex_field K=24 σ=5: PSNR 17.24 dB（vs pocs +7.31 / vs min_norm +7.31），SSIM 0.9008（vs pocs +0.2487 / vs min_norm +0.2487）；shock_vortex_field K=24 σ=10: PSNR 12.78 dB（vs pocs +8.71 / vs min_norm +8.71），SSIM 0.7065（vs pocs +0.4094 / vs min_norm +0.4094）；structured_scene K=8 σ=2: PSNR 20.06 dB（vs pocs +1.06 / vs min_norm +0.90），SSIM 0.8629（vs pocs +0.0132 / vs min_norm +0.0109）；structured_scene K=8 σ=5: PSNR 17.87 dB（vs pocs +4.33 / vs min_norm +3.85），SSIM 0.7616（vs pocs +0.1616 / vs min_norm +0.1394）；structured_scene K=8 σ=10: PSNR 15.86 dB（vs pocs +8.45 / vs min_norm +7.38），SSIM 0.6080（vs pocs +0.3786 / vs min_norm +0.3317）；structured_scene K=12 σ=2: PSNR 20.68 dB（vs pocs +1.48 / vs min_norm +1.49），SSIM 0.8794（vs pocs +0.0200 / vs min_norm +0.0227）；structured_scene K=12 σ=5: PSNR 17.93 dB（vs pocs +6.13 / vs min_norm +5.25），SSIM 0.7646（vs pocs +0.2373 / vs min_norm +0.1879）；structured_scene K=12 σ=10: PSNR 14.46 dB（vs pocs +8.82 / vs min_norm +8.02），SSIM 0.6177（vs pocs +0.3798 / vs min_norm +0.3478）；structured_scene K=24 σ=2: PSNR 21.99 dB（vs pocs +4.26 / vs min_norm +4.26），SSIM 0.9127（vs pocs +0.0895 / vs min_norm +0.0895）；structured_scene K=24 σ=5: PSNR 16.37 dB（vs pocs +6.11 / vs min_norm +6.11），SSIM 0.7009（vs pocs +0.2752 / vs min_norm +0.2752）；structured_scene K=24 σ=10: PSNR 12.58 dB（vs pocs +8.99 / vs min_norm +8.99），SSIM 0.3851（vs pocs +0.2679 / vs min_norm +0.2679）",
+    "checks": [
+     {
+      "name": "工况数",
+      "value": 18,
+      "bound": "== 18",
+      "ok": true
+     },
+     {
+      "name": "工况集合覆盖",
+      "value": [
+       [
+        "shock_vortex_field",
+        8,
+        2.0
+       ],
+       [
+        "shock_vortex_field",
+        8,
+        5.0
+       ],
+       [
+        "shock_vortex_field",
+        8,
+        10.0
+       ],
+       [
+        "shock_vortex_field",
+        12,
+        2.0
+       ],
+       [
+        "shock_vortex_field",
+        12,
+        5.0
+       ],
+       [
+        "shock_vortex_field",
+        12,
+        10.0
+       ],
+       [
+        "shock_vortex_field",
+        24,
+        2.0
+       ],
+       [
+        "shock_vortex_field",
+        24,
+        5.0
+       ],
+       [
+        "shock_vortex_field",
+        24,
+        10.0
+       ],
+       [
+        "structured_scene",
+        8,
+        2.0
+       ],
+       [
+        "structured_scene",
+        8,
+        5.0
+       ],
+       [
+        "structured_scene",
+        8,
+        10.0
+       ],
+       [
+        "structured_scene",
+        12,
+        2.0
+       ],
+       [
+        "structured_scene",
+        12,
+        5.0
+       ],
+       [
+        "structured_scene",
+        12,
+        10.0
+       ],
+       [
+        "structured_scene",
+        24,
+        2.0
+       ],
+       [
+        "structured_scene",
+        24,
+        5.0
+       ],
+       [
+        "structured_scene",
+        24,
+        10.0
+       ]
+      ],
+      "bound": "== 2 场 × 3 K × 3 sigma",
+      "ok": true
+     },
+     {
+      "name": "全 18 工况最小 PSNR 增益（dB）",
+      "value": 0.8963,
+      "bound": "> 0（严格高于）",
+      "ok": true
+     },
+     {
+      "name": "sigma>=5 工况数",
+      "value": 12,
+      "bound": "== 12",
+      "ok": true
+     },
+     {
+      "name": "sigma>=5 最小 PSNR 增益（dB）",
+      "value": 3.8516,
+      "bound": ">= 3.0",
+      "ok": true
+     },
+     {
+      "name": "sigma>=5 最小 SSIM 增益",
+      "value": 0.101071,
+      "bound": ">= 0.08",
+      "ok": true
+     },
+     {
+      "name": "全部工况 passed 标记",
+      "value": true,
+      "bound": "== True",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "F3_multi_view_robust_triangulation",
+    "module": "adtc_v3_inverse",
+    "milestone": "M3",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "N_cam=6、sigma_pix=0.3 且每点 1 个外点视角下，Huber-IRLS 三角重建平均欧氏误差较普通 L2 降低 >= 70%",
+    "detail": "N_cam=6、σ_pix=0.3、每点 1 个离群视角（偏移 15.0 像素）下：普通 L2 交会平均欧氏误差=2.3145，Huber-IRLS=0.3367，降幅=85.45%（要求 ≥ 70.0%）",
+    "checks": [
+     {
+      "name": "目标工况存在",
+      "value": true,
+      "bound": "== True",
+      "ok": true
+     },
+     {
+      "name": "mean_err_l2",
+      "value": 2.31451,
+      "bound": "记录项",
+      "ok": true
+     },
+     {
+      "name": "mean_err_huber",
+      "value": 0.336732,
+      "bound": "记录项",
+      "ok": true
+     },
+     {
+      "name": "reduction_pct",
+      "value": 85.4513,
+      "bound": ">= 70.0",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "F4_noisy_extrinsic_self_calibration",
+    "module": "adtc_v3_inverse",
+    "milestone": "M3",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "保持基线长度 B0=23.0 的 5-DoF 外参扰动 + sigma_pix=0.15 + 10% 外点下，Huber-IRLS 5-DoF 自校准使内点 3D 重建 RMSE 与全点中位对极残差均降低 >= 60%",
+    "detail": "5-DoF 扰动（基线方向 4.0° 偏转 + 旋转 [0.05, -0.06, 0.05] rad）+ 像点噪声 σ_pix=0.15 + 12/120 外点下：内点 3D 重建 RMSE 7.6954 -> 0.7930（降幅 89.70%，要求 ≥ 60.0%）；全点中位对极残差 1.5380 -> 0.0711（降幅 95.38%，要求 ≥ 60.0%）；基线长度恒为 |O2*-O1|=23.000000000000（B_0=23.0，无塌缩）",
+    "checks": [
+     {
+      "name": "B0",
+      "value": 23.0,
+      "bound": "== 23.0",
+      "ok": true
+     },
+     {
+      "name": "校准后基线长度",
+      "value": 23.0,
+      "bound": "|Δ| < 1e-9（无塌缩）",
+      "ok": true
+     },
+     {
+      "name": "after.baseline_length",
+      "value": 23.0,
+      "bound": "|Δ| < 1e-9",
+      "ok": true
+     },
+     {
+      "name": "内点 3D 重建 RMSE 降幅（%）",
+      "value": 89.6952,
+      "bound": ">= 60.0",
+      "ok": true
+     },
+     {
+      "name": "全点中位对极残差降幅（%）",
+      "value": 95.378,
+      "bound": ">= 60.0",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "G1_sh_critical_slowing_down",
+    "module": "adtc_v3_pde_ews",
+    "milestone": "M4",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "亚临界弛豫标度指数 gamma_SH ∈ [0.90, 1.10]（R^2 > 0.98）；超临界振幅标度指数 beta ∈ [0.42, 0.58]（R^2 > 0.96）",
+    "detail": "gamma_SH=0.997040 in [0.90,1.10] (R^2=0.999999>0.98)；beta=0.499999 in [0.42,0.58] (R^2=1.000000>0.96)",
+    "checks": [
+     {
+      "name": "gamma_SH",
+      "value": 0.99703985,
+      "bound": "∈ [0.90, 1.10]",
+      "ok": true
+     },
+     {
+      "name": "gamma_SH R^2",
+      "value": 0.99999857,
+      "bound": "> 0.98",
+      "ok": true
+     },
+     {
+      "name": "beta",
+      "value": 0.49999934,
+      "bound": "∈ [0.42, 0.58]",
+      "ok": true
+     },
+     {
+      "name": "beta R^2",
+      "value": 1.0,
+      "bound": "> 0.96",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "G2_sh_ews_detection",
+    "module": "adtc_v3_pde_ews",
+    "milestone": "M4",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "慢坡穿越 r_c=0 前的预警窗内 Kendall tau(Var) > 0.65 且 tau(AC1) > 0.65（双侧 p < 1e-3）",
+    "detail": "预警窗 tau(Var)=0.7526>0.65 (p=2.81e-90)，tau(AC1)=0.8029>0.65 (p=1.71e-102)",
+    "checks": [
+     {
+      "name": "tau(Var)",
+      "value": 0.752598,
+      "bound": "> 0.65",
+      "ok": true
+     },
+     {
+      "name": "p_value(Var)",
+      "value": 2.81448e-90,
+      "bound": "< 1e-3",
+      "ok": true
+     },
+     {
+      "name": "tau(AC(1))",
+      "value": 0.802945,
+      "bound": "> 0.65",
+      "ok": true
+     },
+     {
+      "name": "p_value(AC(1))",
+      "value": 1.71062e-102,
+      "bound": "< 1e-3",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "G3_gray_scott_phase_classification",
+    "module": "adtc_v3_pde_ews",
+    "milestone": "M4",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "12 组 Gray–Scott 参数全部数值有限（无 NaN/Inf），自动分类器识别 4 类相态且分类一致率 >= 10/12（>= 83.3%）",
+    "detail": "12 组全部数值有限=True；分类一致率 12/12 >= 10/12；4 类相态全部出现=True",
+    "checks": [
+     {
+      "name": "all_finite",
+      "value": true,
+      "bound": "== True",
+      "ok": true
+     },
+     {
+      "name": "n_total",
+      "value": 12,
+      "bound": "== 12",
+      "ok": true
+     },
+     {
+      "name": "n_correct",
+      "value": 12,
+      "bound": ">= 10",
+      "ok": true
+     },
+     {
+      "name": "accuracy",
+      "value": 1.0,
+      "bound": ">= 10/12",
+      "ok": true
+     },
+     {
+      "name": "4 类相态均被正确识别",
+      "value": true,
+      "bound": "== True",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "G4_ns2d_cascade_and_conservation",
+    "module": "adtc_v3_pde_ews",
+    "milestone": "M4",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "2D NS 能量耗散平衡平均相对残差 < 0.03；末段惯性区能谱斜率 alpha_NS ∈ [-3.9, -2.3]",
+    "detail": "能量耗散平衡平均相对残差 1.070e-03 < 0.03；alpha_NS = -2.5392 in [-3.9,-2.3]",
+    "checks": [
+     {
+      "name": "mean_rel_residual",
+      "value": 0.00106987,
+      "bound": "< 0.03",
+      "ok": true
+     },
+     {
+      "name": "alpha_NS",
+      "value": -2.539185,
+      "bound": "∈ [-3.9, -2.3]",
+      "ok": true
+     }
+    ]
+   },
+   {
+    "id": "G5_ns2d_intermittency_curvature",
+    "module": "adtc_v3_pde_ews",
+    "milestone": "M4",
+    "declared_passed": true,
+    "recheck_passed": true,
+    "passed": true,
+    "criteria": "max_t Kurt(|grad omega|) > 5.0 且相对初态提升 >= 1.8x",
+    "detail": "max_t Kurt(|grad omega|) = 5.4178 > 5.0，相对初态提升 1.8812x >= 1.8x",
+    "checks": [
+     {
+      "name": "max_t Kurt(|grad omega|)",
+      "value": 5.417753,
+      "bound": "> 5.0",
+      "ok": true
+     },
+     {
+      "name": "相对初态提升倍数",
+      "value": 1.881224,
+      "bound": ">= 1.8",
+      "ok": true
+     }
+    ]
+   }
+  ]
+ },
+ "regression_v1_v2": {
+  "total": 18,
+  "passed": 18,
+  "all_runs_ok": true,
+  "isolation": "tempfile.TemporaryDirectory(prefix='adtc_v3_regression_')",
+  "cwd": "临时目录（脚本产物只写入临时目录，不触碰主工作区）",
+  "copied_dependencies": [
+   "adtc_core.py",
+   "run_benchmarks.py",
+   "adtc_v2_complexity.py",
+   "adtc_v2_inverse_pde.py"
+  ],
+  "runs": [
+   {
+    "key": "v1_run_benchmarks",
+    "label": "v1.0 run_benchmarks.py",
+    "script": "run_benchmarks.py",
+    "output_json": "benchmark_results.json",
+    "output_json_bytes": 197956,
+    "exit_code": 0,
+    "runtime_sec": 1.617,
+    "expected_total": 6,
+    "assertions_total": 6,
+    "assertions_passed": 6,
+    "output_finite": true,
+    "baseline_consistent": true,
+    "id_prefix_ok": true,
+    "declared_summary": {
+     "passed": 6,
+     "total": 6,
+     "all_passed": true
+    },
+    "assertions": [
+     {
+      "name": "A1_white_noise_B_D4",
+      "passed": true,
+      "detail": "20 次白噪声平均 B_D4 = 0.8549 ± 0.0230（理论 0.875，要求落在 [0.80, 0.94]）"
+     },
+     {
+      "name": "A2_diffusion_health",
+      "passed": true,
+      "detail": "9 类对象全部无 NaN/Inf 且 final_energy_surv <= 1.0001；最大 final_energy_surv = 0.351289，能量单调非增=True，异常对象=无"
+     },
+     {
+      "name": "A3_projective_cross_ratio",
+      "passed": true,
+      "detail": "4 条曲线交比残差最大值 = 3.553e-15（要求 < 1e-9）；样本 CR(D1)=1.411713307, CR(D2)=1.411713307"
+     },
+     {
+      "name": "A4_iso_luminance_rgb",
+      "passed": true,
+      "detail": "等亮度场亮度起伏=0.00e+00；单通道 H 的 J 能量=0.000e+00，三通道 RGB 的 J 能量=5.015e+02，增益倍数=5.015e+32"
+     },
+     {
+      "name": "A5_structured_vs_white_noise",
+      "passed": true,
+      "detail": "白噪声基线 ADPC=0.0510, P/M=1.666；structured_scene: ADPC比=1.57x, P/M比=7.13x | shock_vortex_field: ADPC比=4.22x, P/M比=14.12x | ulam_prime_spiral: ADPC比=2.25x, P/M比=2.11x"
+     },
+     {
+      "name": "A6_rule30_chirality",
+      "passed": true,
+      "detail": "Rule 30 有限尺寸手性/结构联合判据（三项均需满足）：\n      (i) 左右手性 anisotropy_lr = 0.1004 >= 1.8x 白噪声均值 0.0474（实测比值 2.12x）-> OK；\n      (ii) ADPC = 0.1177 >= 2.0x 白噪声均值 0.0510（实测比值 2.31x）-> OK；\n      (iii) 左右镜像破缺 B_mirror_x = 0.3277 < 白噪声均值 - 2.5*std = 0.3858 -> OK。\n      说明：23x23 小尺度下 Rule 30 的纯左右手性比值仅为 2.12x（左半区 11 列周期-2 条纹、右半区 10 列混沌，且受 23 步截断与角区填充限制），在更大网格（如 p>=101、演化步数 >= p）下左右半区统计充分分离，该比值将显著增大。"
+     }
+    ],
+    "stderr_tail": "",
+    "passed": true
+   },
+   {
+    "key": "v2_complexity",
+    "label": "v2.0 adtc_v2_complexity.py",
+    "script": "adtc_v2_complexity.py",
+    "output_json": "prime_tower_results.json",
+    "output_json_bytes": 133266,
+    "exit_code": 0,
+    "runtime_sec": 8.7603,
+    "expected_total": 7,
+    "assertions_total": 7,
+    "assertions_passed": 7,
+    "output_finite": true,
+    "baseline_consistent": true,
+    "id_prefix_ok": true,
+    "declared_summary": {
+     "passed": 7,
+     "total": 7,
+     "all_passed": true
+    },
+    "assertions": [
+     {
+      "name": "B1_sine_counterexample_eliminated",
+      "passed": true,
+      "detail": "single_sine_wave ADPC_v2=0.001334；vs shock_vortex_field 0.133640（比值 0.0100 < 0.35 -> OK）；vs rule110_ca 0.134862（比值 0.0099 < 0.50 -> OK）；较自身 ADPC_v1=0.003320 降幅 59.83% > 55% -> OK；H_2D_0=0.1106, 门控均值=0.4045"
+     },
+     {
+      "name": "B2_noise_suppressed",
+      "passed": true,
+      "detail": "random_white_noise ADPC_v2=0.015926（/rule110=0.1181 < 0.35 -> OK；/shock=0.1192 < 0.30 -> OK）；sha256_prng ADPC_v2=0.022723（/rule110=0.1685 < 0.35 -> OK；/shock=0.1700 < 0.30 -> OK）"
+     },
+     {
+      "name": "B3_v2_all_finite",
+      "passed": true,
+      "detail": "11 类对象的 110 项指标与逐步轨迹全部有限（无 NaN/Inf）；异常对象=无"
+     },
+     {
+      "name": "B4_burnside_exact_formula",
+      "passed": true,
+      "detail": "5 尺度白噪声均值 vs 精确闭式：B_D4 最大绝对误差=0.00423（要求 < 0.03）；B_mirror_x 最大绝对误差=0.02000（要求 < 0.04）"
+     },
+     {
+      "name": "B5_ulam_scaling",
+      "passed": true,
+      "detail": "ulam_prime_spiral: SL2_PM(p=71)=7.590 > 1.5×SL2_PM(p=11)=2.136（阈值 3.204 -> OK）；SL2_Z(p=71)=74.02 > 5.0 -> OK"
+     },
+     {
+      "name": "B6_rule30_large_scale_chirality",
+      "passed": true,
+      "detail": "rule30_ca 大尺度左右手性（任一大尺度满足即可）：p=53: A_LR=0.0614 / 白噪声均值 0.0239 = 2.57x (>= 2.8x -> NG)；p=71: A_LR=0.0494 / 白噪声均值 0.0149 = 3.31x (>= 2.8x -> OK)"
+     },
+     {
+      "name": "B7_pseudorandom_null_band",
+      "passed": true,
+      "detail": "5 尺度上 pi_digits / sha256_prng 的 |SL2_Z| 最大值=2.258（pi_digits@p=23），要求 < 4.0"
+     }
+    ],
+    "stderr_tail": "",
+    "passed": true
+   },
+   {
+    "key": "v2_inverse_pde",
+    "label": "v2.0 adtc_v2_inverse_pde.py",
+    "script": "adtc_v2_inverse_pde.py",
+    "output_json": "inverse_pde_results.json",
+    "output_json_bytes": 323829,
+    "exit_code": 0,
+    "runtime_sec": 2.2733,
+    "expected_total": 5,
+    "assertions_total": 5,
+    "assertions_passed": 5,
+    "output_finite": true,
+    "baseline_consistent": true,
+    "id_prefix_ok": true,
+    "declared_summary": {
+     "passed": 5,
+     "total": 5,
+     "all_passed": true
+    },
+    "assertions": [
+     {
+      "name": "C1_exact_radon_inverse",
+      "passed": true,
+      "detail": "4 类场满 24 视角闭式逆变换最大误差 = 5.222e-13（要求 < 1e-11）"
+     },
+     {
+      "name": "C2_pocs_beats_min_norm",
+      "passed": true,
+      "detail": "k=8：shock_vortex_field relL2 pocs=0.0538 < min_norm=0.0597；structured_scene relL2 pocs=0.1513 < min_norm=0.1618；两者均明显低于 random_white_noise 同 k=8 的 pocs=0.3560（min_norm=0.3517）"
+     },
+     {
+      "name": "C3_dual_zero_point",
+      "passed": true,
+      "detail": "20 个三维顶点最大欧氏误差 = 8.988e-14（要求 < 1e-11），对极残差 = 3.696e-14"
+     },
+     {
+      "name": "C4_burgers_shock_detection",
+      "passed": true,
+      "detail": "全程无 NaN/Inf=True；max_grad 峰值/初值=5.65x（>=1.5），mean_abs_K 峰值/初值=5.05x（>=1.5）"
+     },
+     {
+      "name": "C5_swift_hohenberg_transition",
+      "passed": true,
+      "detail": "全程无 NaN/Inf=True；var_u 放大=4.051e+05x（>=10x），SL2_PM 末帧比=7.76（>1.5）、峰值=11.84（>2.5）"
+     }
+    ],
+    "stderr_tail": "",
+    "passed": true
+   }
+  ]
+ },
+ "protected_files": {
+  "total": 13,
+  "matched_baseline": 13,
+  "unchanged": 13,
+  "all_ok": true,
+  "baseline_source": "内嵌 PROTECTED_BASELINE（13 个 v1.0/v2.0 受保护基线文件 SHA-256）",
+  "baseline_reference_file": "embedded:PROTECTED_BASELINE",
+  "baseline_reference_state": "embedded_only",
+  "baseline_reference_match": true,
+  "workspace_file_set_unchanged": true,
+  "files": [
+   {
+    "file": "THEORY.md",
+    "expected_sha256": "4ac2a2b68675a1a1ba3334c378b88552f1de2e0a6a47d8a5c591bca5a0a5d595",
+    "before_sha256": "4ac2a2b68675a1a1ba3334c378b88552f1de2e0a6a47d8a5c591bca5a0a5d595",
+    "after_sha256": "4ac2a2b68675a1a1ba3334c378b88552f1de2e0a6a47d8a5c591bca5a0a5d595",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "THEORY_V2.md",
+    "expected_sha256": "1a4c34bac66f8402197d257e80b8bb07e8172222ee1042a70ecc3e24885763cd",
+    "before_sha256": "1a4c34bac66f8402197d257e80b8bb07e8172222ee1042a70ecc3e24885763cd",
+    "after_sha256": "1a4c34bac66f8402197d257e80b8bb07e8172222ee1042a70ecc3e24885763cd",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "adtc_core.py",
+    "expected_sha256": "8aedf612b6a2e7a5506016916755a53f8a89fd0c9a3d671b2b612a726408f6d9",
+    "before_sha256": "8aedf612b6a2e7a5506016916755a53f8a89fd0c9a3d671b2b612a726408f6d9",
+    "after_sha256": "8aedf612b6a2e7a5506016916755a53f8a89fd0c9a3d671b2b612a726408f6d9",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "adtc_explorer.html",
+    "expected_sha256": "3968ffc573ca04c5f84b55c4906d00e024fefe0ad9484553c45bc9e163b9a2c7",
+    "before_sha256": "3968ffc573ca04c5f84b55c4906d00e024fefe0ad9484553c45bc9e163b9a2c7",
+    "after_sha256": "3968ffc573ca04c5f84b55c4906d00e024fefe0ad9484553c45bc9e163b9a2c7",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "adtc_v2_complexity.py",
+    "expected_sha256": "60edd5a9bc7d688bf56564b1a1c05bf07d88242665fe2c4d632204aef1c866a6",
+    "before_sha256": "60edd5a9bc7d688bf56564b1a1c05bf07d88242665fe2c4d632204aef1c866a6",
+    "after_sha256": "60edd5a9bc7d688bf56564b1a1c05bf07d88242665fe2c4d632204aef1c866a6",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "adtc_v2_inverse_pde.py",
+    "expected_sha256": "aa55efada4f99a2323fcf19cda30b9a5a6fed7c42238287a4d2c7c64ee683410",
+    "before_sha256": "aa55efada4f99a2323fcf19cda30b9a5a6fed7c42238287a4d2c7c64ee683410",
+    "after_sha256": "aa55efada4f99a2323fcf19cda30b9a5a6fed7c42238287a4d2c7c64ee683410",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "adtc_v2_lab.html",
+    "expected_sha256": "5b53b5eef86e849d72fe0bc577ffe735a08fa3b32681641f2a4f4695a7dade2e",
+    "before_sha256": "5b53b5eef86e849d72fe0bc577ffe735a08fa3b32681641f2a4f4695a7dade2e",
+    "after_sha256": "5b53b5eef86e849d72fe0bc577ffe735a08fa3b32681641f2a4f4695a7dade2e",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "benchmark_results.json",
+    "expected_sha256": "f56d9b964e072792e9744a831d9939734b3c32ab9737ec847ecbbf0717a003d9",
+    "before_sha256": "f56d9b964e072792e9744a831d9939734b3c32ab9737ec847ecbbf0717a003d9",
+    "after_sha256": "f56d9b964e072792e9744a831d9939734b3c32ab9737ec847ecbbf0717a003d9",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "build_explorer.py",
+    "expected_sha256": "accf77af6e2b729844f8fe4e8f2a31dc68b58469ffb911ff7f6a5dbc623d0919",
+    "before_sha256": "accf77af6e2b729844f8fe4e8f2a31dc68b58469ffb911ff7f6a5dbc623d0919",
+    "after_sha256": "accf77af6e2b729844f8fe4e8f2a31dc68b58469ffb911ff7f6a5dbc623d0919",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "build_explorer_v2.py",
+    "expected_sha256": "96f0257a265d24dbea1a6840bc29eb4754177425db37d8588320a36cf5e516a6",
+    "before_sha256": "96f0257a265d24dbea1a6840bc29eb4754177425db37d8588320a36cf5e516a6",
+    "after_sha256": "96f0257a265d24dbea1a6840bc29eb4754177425db37d8588320a36cf5e516a6",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "inverse_pde_results.json",
+    "expected_sha256": "132beb30ffcee19a4fbbbd8dec60bbac44d132b79588ee42c9a8eaa1320d3e37",
+    "before_sha256": "132beb30ffcee19a4fbbbd8dec60bbac44d132b79588ee42c9a8eaa1320d3e37",
+    "after_sha256": "132beb30ffcee19a4fbbbd8dec60bbac44d132b79588ee42c9a8eaa1320d3e37",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "prime_tower_results.json",
+    "expected_sha256": "72232fd60beedd334873e7c6e3429f7ddc933488c05d0f0e26d4512a7b2ca5c7",
+    "before_sha256": "72232fd60beedd334873e7c6e3429f7ddc933488c05d0f0e26d4512a7b2ca5c7",
+    "after_sha256": "72232fd60beedd334873e7c6e3429f7ddc933488c05d0f0e26d4512a7b2ca5c7",
+    "match_baseline": true,
+    "unchanged": true
+   },
+   {
+    "file": "run_benchmarks.py",
+    "expected_sha256": "c0c51d134be5e1d03dfc1c3dafde97735e93d3ea02d57424167dd54c58ba455c",
+    "before_sha256": "c0c51d134be5e1d03dfc1c3dafde97735e93d3ea02d57424167dd54c58ba455c",
+    "after_sha256": "c0c51d134be5e1d03dfc1c3dafde97735e93d3ea02d57424167dd54c58ba455c",
+    "match_baseline": true,
+    "unchanged": true
+   }
+  ]
+ },
+ "gates": {
+  "v3_assertions_all_green": true,
+  "v1_v2_regression_all_green": true,
+  "protected_13_of_13_unchanged": true,
+  "workspace_file_set_unchanged": true
+ },
+ "all_passed": true,
+ "runtime_sec": 12.7991
+}
